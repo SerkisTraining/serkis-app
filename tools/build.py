@@ -114,6 +114,7 @@ self.addEventListener("fetch",e=>{
 open(os.path.join(OUT, "sw.js"), "w").write(sw)
 
 # pagina cliente: sempre in docs/c/
+PRIVACY_EMAIL = "s.pretta98@gmail.com"
 BACKEND = re.search(r'const DEFAULT_BACKEND="([^"]+)"', js).group(1)
 import hashlib
 client = put_logos(rd("src/client.html")).replace("%%SCHEDA%%", rd("src/scheda.js")).replace("%%BACKEND%%", BACKEND)
@@ -122,6 +123,14 @@ os.makedirs(os.path.join(ROOT, "docs/c"), exist_ok=True)
 open(os.path.join(ROOT, "docs/c/index.html"), "w", encoding="utf-8").write(client)
 shutil.copy(os.path.join(ROOT, "brand/svg/icona-app-notte.svg"), os.path.join(ROOT, "docs/c/favicon.svg"))
 shutil.copy(os.path.join(ROOT, "docs/icons/apple-touch-icon.png"), os.path.join(ROOT, "docs/c/icon.png"))
+# Questionario di candidatura (pagina pubblica) e informativa privacy: docs/candidatura/
+import datetime
+CD = os.path.join(ROOT, "docs/candidatura"); os.makedirs(CD, exist_ok=True)
+def plain(name): return re.sub(r'\s(width|height)="[^"]*"', "", rd("brand/svg/" + name + ".svg"), count=2)
+cand = rd("src/candidatura.html").replace("%%LOGO%%", plain("logo-orizzontale-per-sfondi-scuri")).replace("%%ICON%%", plain("icona-trasparente-per-sfondi-chiari")).replace("%%BACKEND%%", BACKEND)
+open(os.path.join(CD, "index.html"), "w", encoding="utf-8").write(cand)
+priv = rd("src/privacy.html").replace("%%LOGO%%", plain("logo-orizzontale-per-sfondi-scuri")).replace("%%EMAIL%%", PRIVACY_EMAIL).replace("%%DATA%%", datetime.date.today().strftime("%d/%m/%Y"))
+open(os.path.join(CD, "privacy.html"), "w", encoding="utf-8").write(priv)
 if BETA:
     print("build ok", VER, len(app_html), "· pagina cliente", len(client))
     sys.exit(0)

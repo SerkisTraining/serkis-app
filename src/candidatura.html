@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candidatura coaching Serkistraining</title>
+<meta name="theme-color" content="#131B2C">
+<meta name="description" content="Candidati al coaching online di Serkistraining: 6 domande, poi una call con Serkis.">
+<link rel="icon" href="../c/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&display=swap">
+<style>
+/* VOICE: diretto, da coach, poche parole per schermata
+   IDEA: la barra di avanzamento del marchio fa da guida, il punto giallo avanza a ogni domanda
+   PICTURE: il modulo stesso, una domanda alla volta, sotto una testata Notte
+   COLOUR and TYPE: Notte dominante, Bianco di fondo, Giallo solo come accento; Saira Condensed titoli, Inter testo
+   LAYOUT: colonna unica da telefono, max 560px, pulsante fisso in basso */
+:root{color-scheme:light;--notte:#131B2C;--cem:#B8B3A9;--cemc:#DCD8D0;--y:#F2C200;--graf:#4B4945;--bianco:#F5F3EF;--line:#E3DFD8;--ink:#131B2C;--mut:#6B6862;--err:#B54708}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bianco);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--notte);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.hero{background:var(--notte);color:var(--bianco);padding:22px 22px 20px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:18px}
+.hero .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo svg{display:block;width:150px;height:auto}
+.step{font-family:"Saira Condensed",sans-serif;font-size:15px;font-weight:600;color:var(--cem);white-space:nowrap}
+.track{position:relative;height:6px;border-radius:99px;background:rgba(184,179,169,.28)}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--bianco);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px var(--notte);transition:left .45s cubic-bezier(.2,.7,.2,1)}
+.body{flex:1;padding:26px 22px 24px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:"Saira Condensed",sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:40px;font-weight:700}
+h2{font-size:32px;font-weight:600}
+.sub{margin:-6px 0 0;color:var(--graf);font-size:15px}
+.intro{display:flex;flex-direction:column;gap:16px}
+.intro p{margin:0;color:var(--graf)}
+.me{display:flex;align-items:center;gap:12px}
+.me img{width:56px;height:56px;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.08);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--cemc)}
+.me div,.how div{display:flex;flex-direction:column;gap:1px}
+.me b{font-size:16px}.me span{font-size:14px;color:var(--mut)}
+.how{list-style:none;margin:4px 0 0;padding:6px 16px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.how li{display:flex;align-items:center;gap:14px;padding:12px 0}
+.how li+li{border-top:1px solid var(--line)}
+.how i{width:32px;height:32px;flex:none;border-radius:50%;background:var(--notte);color:var(--bianco);font-style:normal;font-family:"Saira Condensed",sans-serif;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
+.how li:first-child i{background:var(--y);color:var(--notte)}
+.how b{font-size:16px;font-weight:600}.how span{font-size:14px;color:var(--mut)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;border:1.5px solid var(--line);border-radius:18px;background:#fff;text-align:left;transition:background-color .18s,border-color .18s,color .18s,transform .12s}
+.opt:active{transform:scale(.985)}
+.opt .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.opt .tx b{font-size:16px;font-weight:600}
+.opt .tx small{font-size:14px;color:var(--mut);line-height:1.4}
+.opt .dot{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--cem);display:flex;align-items:center;justify-content:center}
+.opt.sq .dot{border-radius:7px}
+.opt.on{background:var(--notte);border-color:var(--notte);color:var(--bianco)}
+.opt.on .tx small{color:var(--cemc)}
+.opt.on .dot{border-color:var(--y);background:var(--y)}
+.opt.on .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--notte)}
+.opt.sq.on .dot::after{width:10px;height:6px;border-radius:0;background:none;border:solid var(--notte);border-width:0 0 2.5px 2.5px;transform:translate(0,-1px) rotate(-45deg)}
+.opt.sq{min-height:56px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:10px 16px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font-size:15px;font-weight:500;transition:background-color .18s,border-color .18s,color .18s}
+.chip.on{background:var(--notte);border-color:var(--notte);color:var(--bianco)}
+.chip.on::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 2px 0;border-radius:50%;background:var(--y)}
+.lbl{font-family:"Saira Condensed",sans-serif;font-size:17px;font-weight:600;margin:4px 0 -6px;color:var(--graf)}
+.opts+.lbl{margin-top:8px}
+.lbl small{font-family:Inter,sans-serif;font-weight:400;font-size:14px;color:var(--mut)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grid4 .chip{padding:10px 4px;border-radius:16px;font-size:17px;font-weight:600}
+.grid4 .chip.on::before,.grid5 .chip.on::before{display:none}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.grid5 .chip{padding:10px 2px;border-radius:16px;font-size:16px;font-weight:600}
+textarea,input[type=text],input[type=tel]{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:#fff;font-size:16px;line-height:1.45;transition:border-color .18s}
+textarea{resize:none}
+textarea:focus,input:focus{outline:none;border-color:var(--notte)}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:600;font-size:15px}
+.field label small{font-weight:400;color:var(--mut)}
+.box{padding:16px;border-radius:18px;background:#fff;border:1.5px solid var(--y);display:flex;flex-direction:column;gap:10px}
+.consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--graf);line-height:1.45;cursor:pointer}
+.consent input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--notte)}
+.err{font-size:14px;color:var(--err)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.consent a,.card a{color:var(--notte);font-weight:600;text-underline-offset:2px}
+.foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 22px 18px;background:linear-gradient(rgba(245,243,239,0),var(--bianco) 30%)}
+.btn{flex:1;height:56px;border-radius:16px;border:0;font-size:16px;font-weight:600;background:var(--y);color:var(--notte);transition:opacity .18s,transform .12s}
+.btn:active{transform:scale(.97)}
+.btn[aria-disabled=true]{background:var(--cemc);color:var(--mut)}
+.btn.back{flex:none;width:56px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center}
+.ok{display:flex;flex-direction:column;gap:18px}
+.ok .ic svg{width:84px;height:84px;display:block}
+.card{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.card .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;font-size:14px}
+.card .row span{color:var(--mut)}
+.tag{align-self:flex-start;padding:4px 12px;border-radius:99px;background:var(--notte);color:var(--bianco);font-family:"Saira Condensed",sans-serif;font-size:15px;font-weight:600}
+.note{font-size:13px;color:var(--mut)}
+.in{animation:in .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:380px){h1{font-size:34px}h2{font-size:28px}.logo svg{width:128px}}
+</style></head><body>
+<div class="app">
+  <header class="hero">
+    <div class="top"><span class="logo" aria-label="Serkistraining">%%LOGO%%</span><span class="step" id="step"></span></div>
+    <div class="track" aria-hidden="true"><i id="bar"></i><b id="dot"></b></div>
+  </header>
+  <main class="body" id="main"></main>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+{
+const ICON=`%%ICON%%`;
+const BACKEND="%%BACKEND%%";
+const T0=Date.now();
+let sending=false,sendErr=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const A={motivo:null,ob:[],obTx:"",esp:null,inf:null,infTx:"",gg:null,dove:[],call:[],sito:"",nome:"",wa:"",ig:"",ok:false};
+const MOTIVI=[["forza","Forza e calisthenics","Skill, più forza, più massa muscolare"],["corr","Correttivo","Dolori, postura, ritorno da un infortunio"],["entrambi","Entrambi","Allenarmi forte risolvendo un fastidio"],["boh","Non lo so ancora","Ne parliamo in call"]];
+const OB_F=[["Forza generale",""],["Street lifting",""],["Skill","Front lever, verticale, planche…"],["Ipertrofia ed estetica","Più massa muscolare"]];
+const OB_C=[["Allenarmi senza dolore",""],["Tornare dopo un infortunio",""],["Migliorare postura e mobilità",""]];
+const ESP=[["zero","Non mi alleno o ho appena iniziato",""],["6m","Da meno di 6 mesi",""],["2a","Da 6 mesi a 2 anni",""],["2p","Da più di 2 anni",""]];
+const INF=[["no","No, niente",""],["pass","Sì, in passato","Oggi sto bene"],["ora","Sì, adesso","Ho fastidi o limitazioni"]];
+const DOVE=["Sala pesi","Palestra di calisthenics","Parchetto","A casa"];
+const CALL=["Mattina","Pausa pranzo","Pomeriggio","Sera"];
+const obGroups=()=>A.motivo==="forza"?[["",OB_F]]:A.motivo==="corr"?[["",OB_C]]:[["Forza",OB_F],["Correttivo",OB_C]];
+const STEPS=["intro","motivo","ob","esp","inf","tempo","call","contatti","fine"];
+let i=0;
+const $=id=>document.getElementById(id);
+
+function opt(k,v,b,s,on,sq){return`<button class="opt${sq?" sq":""}${on?" on":""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><span class="dot"></span><span class="tx"><b>${esc(b)}</b>${s?`<small>${esc(s)}</small>`:""}</span></button>`}
+function chip(k,v,on,cls){return`<button class="chip${cls?" "+cls:""}${on?" on":""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}
+
+const V={
+intro:()=>`<div class="intro"><div class="me"><img src="../c/serkis.jpg" alt="Serkis" width="56" height="56"><div><b>Ciao, sono Serkis</b><span>Coach di calisthenics e forza</span></div></div><h1>Candidatura coaching</h1><p>Prima di iniziare voglio capire da dove parti e cosa cerchi. Bastano due minuti.</p><ol class="how"><li><i>1</i><div><b>Rispondi a 6 domande</b><span>Obiettivi, esperienza, eventuali fastidi</span></div></li><li><i>2</i><div><b>Ti scrivo su WhatsApp</b><span>Leggo ogni risposta, entro 24 ore</span></div></li><li><i>3</i><div><b>Facciamo una call</b><span>Circa 20 minuti per approfondire</span></div></li></ol></div>`,
+motivo:()=>`<h2>Per cosa mi contatti?</h2><div class="opts">${MOTIVI.map(m=>opt("motivo",m[0],m[1],m[2],A.motivo===m[0])).join("")}</div>`,
+ob:()=>`<h2>Dove vuoi arrivare?</h2><p class="sub">Scegli al massimo due obiettivi.</p>${obGroups().map(([g,L])=>`${g?`<div class="lbl">${g}</div>`:""}<div class="opts">${L.map(o=>opt("ob",o[0],o[0],o[1],A.ob.includes(o[0]),true)).join("")}</div>`).join("")}<div class="field"><label for="obTx">Vuoi aggiungere qualcosa? <small>(facoltativo)</small></label><textarea id="obTx" data-t="obTx" rows="3" placeholder="Dimmi di più…">${esc(A.obTx)}</textarea></div>`,
+esp:()=>`<h2>Da quanto ti alleni con costanza?</h2><div class="opts">${ESP.map(e=>opt("esp",e[0],e[1],e[2],A.esp===e[0])).join("")}</div>`,
+inf:()=>`<h2>Hai dolori, fastidi o infortuni?</h2>${A.motivo==="corr"||A.motivo==="entrambi"?`<p class="sub">Qui mi servono più dettagli possibili: è il punto da cui partiamo.</p>`:""}<div class="opts">${INF.map(e=>opt("inf",e[0],e[1],e[2],A.inf===e[0])).join("")}</div>${A.inf&&A.inf!=="no"?`<div class="box field in"><label for="infTx">Dove, da quanto e cosa ti limita?</label><textarea id="infTx" data-t="infTx" rows="3" placeholder="Es. spalla destra da 3 mesi, fastidio nelle trazioni e nei piegamenti">${esc(A.infTx)}</textarea></div>`:""}`,
+tempo:()=>`<h2>Tempo e attrezzatura</h2><div class="lbl">Giorni a settimana</div><div class="grid4">${["2","3","4","5+"].map(g=>chip("gg",g,A.gg===g)).join("")}</div><div class="lbl">Dove ti alleni <small>(anche più di uno)</small></div><div class="opts">${DOVE.map(d=>opt("dove",d,d,"",A.dove.includes(d),true)).join("")}</div>`,
+call:()=>`<h2>Quando preferisci la call?</h2><p class="sub">Dura circa 20 minuti. Scegli le fasce che ti vanno bene.</p><div class="opts">${CALL.map(c=>opt("call",c,c,"",A.call.includes(c),true)).join("")}</div>`,
+contatti:()=>`<h2>Dove ti ricontatto?</h2><div class="field"><label for="nome">Nome e cognome</label><input type="text" id="nome" data-t="nome" autocomplete="name" value="${esc(A.nome)}"></div><div class="field"><label for="wa">Numero WhatsApp</label><input type="tel" id="wa" data-t="wa" autocomplete="tel" inputmode="tel" placeholder="+39 …" value="${esc(A.wa)}"></div><div class="field"><label for="ig">Instagram <small>(facoltativo)</small></label><input type="text" id="ig" data-t="ig" autocapitalize="none" placeholder="@nomeutente" value="${esc(A.ig)}"></div><label class="consent"><input type="checkbox" id="okp" ${A.ok?"checked":""}><span>Acconsento al trattamento dei miei dati, compresi quelli sulla salute, per valutare la candidatura, secondo l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a>.</span></label><input type="text" id="sito" data-t="sito" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">${sendErr?`<div class="err">${esc(sendErr)}</div>`:""}`,
+fine:()=>`<div class="ok in"><div class="ic">${ICON}</div><h1>Ricevuto, ${esc((A.nome||"").trim().split(" ")[0])}</h1><p class="sub" style="margin:0">Leggo le tue risposte e ti scrivo su WhatsApp entro 24 ore per fissare la call.</p><div class="card"><b style="font-weight:600">Nel frattempo</b><span style="font-size:15px;color:var(--graf)">Se non ricevi il mio messaggio, scrivimi su Instagram a <a href="https://instagram.com/serkistraining" target="_blank" rel="noopener">@serkistraining</a>.</span></div></div>`
+};
+function valid(){const s=STEPS[i];
+  if(s==="motivo")return!!A.motivo;
+  if(s==="ob")return A.ob.length>0||A.obTx.trim().length>3;
+  if(s==="esp")return!!A.esp;
+  if(s==="inf")return!!A.inf&&(A.inf==="no"||A.infTx.trim().length>3);
+  if(s==="tempo")return!!A.gg&&A.dove.length>0;
+  if(s==="call")return A.call.length>0;
+  if(s==="contatti")return A.nome.trim().length>2&&A.wa.replace(/\D/g,"").length>=8&&A.ok;
+  return true}
+function hint(){const s=STEPS[i];return{motivo:"Scegli un'opzione",ob:"Scegli un obiettivo",esp:"Scegli un'opzione",inf:A.inf&&A.inf!=="no"?"Scrivi dove e da quanto":"Scegli un'opzione",tempo:!A.gg?"Scegli i giorni":"Scegli dove ti alleni",call:"Scegli almeno una fascia",contatti:!A.ok&&A.nome&&A.wa?"Serve il consenso":"Nome e WhatsApp"}[s]}
+function foot(){const s=STEPS[i];
+  if(s==="fine")return"";
+  const ok=valid()&&!sending,lab=s==="intro"?"Iniziamo":s==="contatti"?(sending?"Invio…":valid()?"Invia la candidatura":hint()):ok?"Avanti":hint();
+  return(i>0?`<button class="btn back" data-a="back" aria-label="Indietro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>`:"")+`<button class="btn" data-a="next" aria-disabled="${!ok}">${lab}</button>`}
+function head(){const n=6,q=Math.min(Math.max(i-1,0),n);const p=STEPS[i]==="intro"?0:STEPS[i]==="contatti"?100*6/7:STEPS[i]==="fine"?100:100*(i-1)/7+100/14;
+  $("bar").style.width=p+"%";$("dot").style.left=p+"%";
+  $("step").textContent=STEPS[i]==="intro"?"":STEPS[i]==="contatti"?"ULTIMO PASSO":STEPS[i]==="fine"?"INVIATO":"DOMANDA "+(i)+" / "+n}
+function render(anim){$("main").innerHTML=V[STEPS[i]]();$("foot").innerHTML=foot();head();if(anim){$("main").classList.remove("in");void $("main").offsetWidth;$("main").classList.add("in")}}
+async function send(){
+  sending=true;sendErr=null;$("foot").innerHTML=foot();
+  const lbl=(L,v)=>(L.find(x=>x[0]===v)||[])[1]||"";
+  const data={motivo:lbl(MOTIVI,A.motivo),motivoKey:A.motivo,obiettivi:A.ob,obiettiviNota:A.obTx.trim(),esperienza:lbl(ESP,A.esp),infortuni:lbl(INF,A.inf),infortuniKey:A.inf,infortuniNota:A.inf==="no"?"":A.infTx.trim(),giorni:A.gg,dove:A.dove,call:A.call,nome:A.nome.trim(),whatsapp:A.wa.trim(),instagram:A.ig.trim(),consenso:A.ok};
+  try{
+    const r=await fetch(BACKEND,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"c_candidatura",data,hp:A.sito,ms:Date.now()-T0}),redirect:"follow"});
+    const j=await r.json();if(!j||j.error)throw new Error(j&&j.error||"x");
+    sending=false;go(1);
+  }catch(e){sending=false;sendErr="Invio non riuscito. Controlla la connessione e riprova: le risposte restano qui.";render()}
+}
+function go(d){i=Math.max(0,Math.min(STEPS.length-1,i+d));render(true);window.scrollTo(0,0)}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-k],[data-a]");if(!b)return;
+  if(b.dataset.a==="next"){if(!valid()||sending)return;if(STEPS[i]==="contatti"){send();return}go(1);return}
+  if(b.dataset.a==="back"){go(-1);return}
+  const k=b.dataset.k,v=b.dataset.v;
+  if(k==="motivo"){if(A.motivo!==v)A.ob=[];A.motivo=v}
+  else if(k==="esp"||k==="gg")A[k]=v;
+  else if(k==="inf"){A.inf=v;render();const t=$("infTx");if(t)t.focus({preventScroll:true});return}
+  else if(k==="ob"){if(A.ob.includes(v))A.ob=A.ob.filter(x=>x!==v);else{A.ob.push(v);if(A.ob.length>2)A.ob.shift()}}
+  else if(k==="dove"||k==="call"){A[k]=A[k].includes(v)?A[k].filter(x=>x!==v):[...A[k],v]}
+  const y=window.scrollY;render();window.scrollTo(0,y);
+});
+document.addEventListener("input",e=>{const t=e.target.dataset&&e.target.dataset.t;if(t)A[t]=e.target.value;if(e.target.id==="okp")A.ok=e.target.checked;$("foot").innerHTML=foot()});
+document.addEventListener("change",e=>{if(e.target.id==="okp"){A.ok=e.target.checked;$("foot").innerHTML=foot()}});
+render();
+}
+</script>
+</body></html>

@@ -875,6 +875,7 @@ function clientSheet_(c) {
 }
 
 const CLIENT_ACTIONS = {
+  c_candidatura: function (req) { return candidatura_(req); },
   c_load: function (req) {
     const c = clientByToken_(req.token);
     if (!c || !c.active) return { error: "Link non valido o disattivato. Chiedi al tuo coach un link nuovo.", code: "token" };
@@ -1448,4 +1449,58 @@ function provaNuovoStile() {
   const copy = DriveApp.getFileById(t.id).makeCopy("PROVA STILE da cancellare");
   Logger.log("Fogli aggiornati: " + stileFile_(copy.getId()));
   Logger.log("Apri la copia: " + copy.getUrl());
+}
+
+
+/* ---------- candidature dal questionario ---------- */
+// Pagina pubblica: serkistraining.github.io/serkis-app/candidatura/
+// Ogni candidatura va nel foglio "Candidature" del file SERKIS APP — Note e arriva una mail a DIGEST_TO.
+const CAND_HEAD = ["Data", "Etichetta", "Nome", "WhatsApp", "Instagram", "Motivo", "Obiettivi", "Obiettivi · nota", "Esperienza", "Infortuni", "Infortuni · dettagli", "Giorni/sett.", "Dove si allena", "Call", "Consenso", "Stato"];
+function candSheet_() {
+  const ss = SpreadsheetApp.openById(CONFIG.NOTES_ID);
+  let sh = ss.getSheetByName("Candidature");
+  if (!sh) {
+    sh = ss.insertSheet("Candidature");
+    sh.getRange(1, 1, 1, CAND_HEAD.length).setValues([CAND_HEAD]).setFontWeight("bold").setBackground("#131B2C").setFontColor("#F5F3EF");
+    sh.setFrozenRows(1);
+    sh.getRange("A:P").setNumberFormat("@").setWrap(true).setVerticalAlignment("top");
+    sh.setColumnWidths(1, CAND_HEAD.length, 150);
+  }
+  return sh;
+}
+function candidatura_(req) {
+  const d = req.data || {};
+  // Filtro anti-spam: campo nascosto compilato o invio in meno di 8 secondi → risposta ok, ma non salvo nulla
+  if (req.hp || (req.ms && req.ms < 8000)) return { ok: true };
+  const s = function (v, n) { return String(v == null ? "" : v).replace(/^[=+\-@]/, "'$&").slice(0, n || 300); };
+  const L = function (v) { return (Array.isArray(v) ? v : []).map(function (x) { return s(x, 60); }).join(", "); };
+  if (!s(d.nome).trim() || String(d.whatsapp || "").replace(/\D/g, "").length < 8 || d.consenso !== true) return { error: "Mancano nome, WhatsApp o consenso." };
+  const tag = { forza: "FORZA", corr: "CORRETTIVO", entrambi: "FORZA + CORRETTIVO" }[d.motivoKey] || "DA CAPIRE IN CALL";
+  const when = Utilities.formatDate(new Date(), "Europe/Rome", "dd/MM/yyyy HH:mm");
+  const row = [when, tag, s(d.nome, 80), s(d.whatsapp, 30), s(d.instagram, 60), s(d.motivo, 60), L(d.obiettivi), s(d.obiettiviNota, 600),
+    s(d.esperienza, 60), s(d.infortuni, 60), s(d.infortuniNota, 800), s(d.giorni, 4), L(d.dove), L(d.call), "Sì · " + when, "Da contattare"];
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { candSheet_().appendRow(row); } finally { lock.releaseLock(); }
+  try {
+    const wa = String(d.whatsapp || "").replace(/\D/g, "").replace(/^00/, "");
+    const waNum = wa.length === 10 && wa[0] === "3" ? "39" + wa : wa;
+    const lines = [["Motivo", row[5]], ["Obiettivi", [row[6], row[7]].filter(String).join(" · ")], ["Esperienza", row[8]],
+      ["Infortuni", [row[9], row[10]].filter(String).join(" · ")], ["Tempo", row[11] + " giorni · " + row[12]], ["Call", row[13]],
+      ["Contatti", [row[2], row[3], row[4]].filter(String).join(" · ")]];
+    const esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    const html = '<div style="font-family:Arial,sans-serif;max-width:560px;color:#131B2C">' +
+      '<div style="display:inline-block;padding:4px 12px;border-radius:99px;background:#131B2C;color:#F5F3EF;font-weight:bold;font-size:13px">' + tag + '</div>' +
+      '<h2 style="margin:12px 0 4px">' + esc(row[2]) + '</h2><table style="border-collapse:collapse;font-size:14px">' +
+      lines.map(function (l) { return '<tr><td style="padding:6px 14px 6px 0;color:#6B6862;vertical-align:top;white-space:nowrap">' + l[0] + '</td><td style="padding:6px 0">' + esc(l[1] || "—") + '</td></tr>'; }).join("") +
+      '</table><p style="margin-top:18px"><a href="https://wa.me/' + waNum + '" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#F2C200;color:#131B2C;font-weight:bold;text-decoration:none">Scrivi su WhatsApp</a>' +
+      ' &nbsp; <a href="https://docs.google.com/spreadsheets/d/' + CONFIG.NOTES_ID + '" style="color:#131B2C">Apri le candidature</a></p></div>';
+    MailApp.sendEmail({ to: DIGEST_TO, subject: "Nuova candidatura · " + tag + " · " + row[2], htmlBody: html,
+      body: lines.map(function (l) { return l[0] + ": " + l[1]; }).join("\n"), name: "Serkis Coach" });
+  } catch (e) { }
+  return { ok: true };
+}
+// Prova dall'editor: Esegui → provaCandidatura (scrive una riga di prova e manda la mail)
+function provaCandidatura() {
+  Logger.log(JSON.stringify(candidatura_({ ms: 60000, data: { nome: "Prova Questionario", whatsapp: "+39 333 0000000", motivoKey: "forza", motivo: "Forza e calisthenics",
+    obiettivi: ["Street lifting"], esperienza: "Da 6 mesi a 2 anni", infortuni: "No, niente", giorni: "3", dove: ["Parchetto"], call: ["Sera"], consenso: true } })));
 }
