@@ -1472,7 +1472,7 @@ function candidatura_(req) {
   const d = req.data || {};
   // Filtro anti-spam: campo nascosto compilato o invio in meno di 8 secondi → risposta ok, ma non salvo nulla
   if (req.hp || (req.ms && req.ms < 8000)) return { ok: true };
-  const s = function (v, n) { return String(v == null ? "" : v).replace(/^[=\-@]/, "'$&").slice(0, n || 300); };
+  const s = function (v, n) { return String(v == null ? "" : v).replace(/^[=+\-@]/, "'$&").slice(0, n || 300); };
   const L = function (v) { return (Array.isArray(v) ? v : []).map(function (x) { return s(x, 60); }).join(", "); };
   if (!s(d.nome).trim() || String(d.whatsapp || "").replace(/\D/g, "").length < 8 || d.consenso !== true) return { error: "Mancano nome, WhatsApp o consenso." };
   const tag = { forza: "FORZA", corr: "CORRETTIVO", entrambi: "FORZA + CORRETTIVO" }[d.motivoKey] || "DA CAPIRE IN CALL";
