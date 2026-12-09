@@ -105,6 +105,12 @@ a.lk{color:var(--y);text-decoration:underline;text-underline-offset:2px;word-bre
 .grp .gt b{font-size:15px}.grp .gt small{font-size:12px;color:var(--mut);line-height:1.35}
 .grp .gb{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .grp .gb .opt{height:46px;font-size:16px}
+.pt{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
+.pt.ok{border-color:rgba(242,194,48,.4)}
+.pt-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;font-family:"Space Grotesk",sans-serif}
+.pt-n{width:28px;height:28px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--s3);color:var(--mut)}
+.pt.ok .pt-n{background:var(--y);color:var(--on-y)}
+.pt .grp{background:var(--bg)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g2 .opt{font-size:14px;min-height:48px;height:auto;padding:6px 8px}
 .box{padding:16px;border-radius:18px;background:var(--s1);border:1px solid var(--line2)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g3 .opt{font-size:14px}
@@ -304,8 +310,10 @@ const editable=w=>S.cur===0?w===1:(w===S.cur||w===S.cur-1);
 function fkey(d,i,w){return d+":"+i+":"+w}
 function form(d,i,w){
   const k=fkey(d,i,w);if(S.forms[k])return S.forms[k];
-  const prev=SK.unline(SK.readFb(item(d,i).fb,w));
-  S.forms[k]=prev&&!prev.free?Object.assign({},prev):{};return S.forms[k];
+  const G=SK.groupOf(item(d,i).name),prev=SK.unline(SK.readFb(item(d,i).fb,w),G);
+  const f=prev&&!prev.free?Object.assign({},prev):{};
+  if(G)f.parts=G.map((_,k)=>Object.assign({},(f.parts||[])[k]||{}));
+  S.forms[k]=f;return f;
 }
 function sent(d,i,w){return SK.readFb(item(d,i).fb,w)}
 function kgLast(s){const m=String(s).match(/([\d,]+)\s*kg(?![\s\S]*kg)/i);return m?parseFloat(m[1].replace(",",".")):null}
@@ -315,7 +323,20 @@ function change(it,w){
   return"Cambia";
 }
 function splitRest(t){const rest=[],body=[];t.split("\n").forEach(l=>{/^\s*(rest|recupero)\b/i.test(l)?rest.push(l.trim()):body.push(l)});return{body:body.join("\n").trim(),rest}}
-function canSave(f){return f.skip?!!(f.why&&f.why.trim()):!!(f.rpe&&f.tec&&(!f.part||f.partWhy))}
+function canSave(f){if(f.skip)return!!(f.why&&f.why.trim());const ok=f.parts?f.parts.every(p=>p.skip?!!(p.why&&p.why.trim()):p.rpe&&p.tec):!!(f.rpe&&f.tec);return ok&&(!f.part||!!f.partWhy)}
+// Superset, jump set, circuito: un riquadro per esercizio con fatica, tecnica e fastidio
+const RPE_G=[["Facile","1–4","ne avevi ancora tante",[1,2,3,4]],["Medio","5–7","impegnativo, ma con margine",[5,6,7]],["Duro","8–10","al limite o quasi",[8,9,10]]];
+function rateHtml(p,k,open,small){
+  const pa=k==null?"":` data-p="${k}"`,id=k==null?"":" "+(k+1);
+  return`<div class="q"><div class="q-h">${small?"Fatica":"Quanto è stata dura?"}<span>${p.rpe?"RPE "+p.rpe+" · "+SK.word(p.rpe)[0].toUpperCase()+SK.word(p.rpe).slice(1):""}</span></div>
+      ${small?"":`<div class="hint">Pensa alla fatica generale, soprattutto nell'ultima serie.</div>`}
+      ${RPE_G.map(g=>`<div class="grp ${p.rpe&&g[3].includes(p.rpe)?"on":""}"><div class="gt"><span><b>${g[0]}</b> <small>${g[1]}</small></span><small>${g[2]}</small></div><div class="gb">${g[3].map(n=>`<button class="opt ${p.rpe===n?"on":""}" data-a="rpe" data-v="${n}"${pa} aria-label="RPE ${n}${id?" esercizio"+id:""}">${n}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="q"><div class="q-h">${small?"Tecnica":"Come ti sei "+(S.g==="f"?"sentita":"sentito")+" tecnicamente?"}</div><div class="g3">${["Pulita","Così così","Da rivedere"].map(t=>`<button class="opt ${p.tec===t?"on":""}" data-a="tec" data-v="${t}"${pa}>${t}</button>`).join("")}</div></div>
+    <div class="q"><button class="sw" data-a="pain"${pa} style="min-height:48px"><span>Fastidio o dolore?</span><span style="font-size:14px;color:var(--mut)">${p.pain!=null?p.pain+" / 10":open?"Chiudi":"Segnala"}</span></button>
+      ${open?`<div class="g6">${Array.from({length:11},(_,n)=>`<button class="opt ${p.pain===n?"on":""} ${n>5?"hi":""}" data-a="painv" data-v="${n}"${pa} aria-label="Fastidio ${n} su 10${id?" esercizio"+id:""}">${n}</button>`).join("")}</div>`:""}</div>`;
+}
+function pkey(d,i,w,k){return fkey(d,i,w)+(k==null?"":":"+k)}
+function painIsOpen(d,i,w,k,p){const s=S.pain[pkey(d,i,w,k)];return s!=null?s:(p&&p.pain!=null)||/fastidi|dolor/i.test(item(d,i).note)}
 function weekLabel(w){
   if(S.cur===0)return w===1?"La scheda inizia "+fd(S.start)+" · se parti prima, compila qui":"Anteprima · il feedback si apre quando ci arrivi";
   if(w===S.cur)return S.ended?"Ultima settimana · completa i feedback che mancano":"Settimana in corso · compila il feedback qui";
@@ -328,7 +349,7 @@ const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)")
 function anim(sel,cls){const el=typeof sel==="string"?document.querySelector(sel):sel;if(!el||calm())return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);const end=e=>{if(e.target!==el)return;el.classList.remove(cls);el.removeEventListener("animationend",end)};el.addEventListener("animationend",end)}
 const prog={};
 function slideBars(){document.querySelectorAll("[data-bar]").forEach(el=>{const k=el.dataset.bar,to=el.style.width;if(prog[k]!=null&&prog[k]!==to&&!calm()){el.style.transition="none";el.style.width=prog[k];void el.offsetWidth;el.style.transition="";el.style.width=to}prog[k]=to})}
-function tapped(b){if(!b||calm())return;const sel="[data-a=\""+b.dataset.a+"\"]"+(b.dataset.v!=null?"[data-v=\""+b.dataset.v+"\"]":"")+(b.dataset.w!=null?"[data-w=\""+b.dataset.w+"\"]":"")+(b.dataset.d!=null?"[data-d=\""+b.dataset.d+"\"]":"");const n=document.querySelector(sel);if(n)anim(n,"tap")}
+function tapped(b){if(!b||calm())return;const sel="[data-a=\""+b.dataset.a+"\"]"+(b.dataset.v!=null?"[data-v=\""+b.dataset.v+"\"]":"")+(b.dataset.w!=null?"[data-w=\""+b.dataset.w+"\"]":"")+(b.dataset.d!=null?"[data-d=\""+b.dataset.d+"\"]":"")+(b.dataset.p!=null?"[data-p=\""+b.dataset.p+"\"]":"");const n=document.querySelector(sel);if(n)anim(n,"tap")}
 
 /* ---------- viste ---------- */
 let lastKey="";
@@ -484,22 +505,19 @@ function vEx(){
   const dose=splitRest(SK.doseFor(it.dose,w)),c=change(it,w),v=SK.video(it.note,S.dur),meth=SK.methodsIn(it.dose,S.P.methods);
   const ed=editable(w),f=ed?form(d,i,w):null,was=sent(d,i,w),lf=lastFb(d,i,w);
   const lastBox=lf?`<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><div class="lbl">LA VOLTA SCORSA · SETT. ${lf.k}</div><div class="quote">“${esc(lf.s)}”</div></div>`:"";
-  const painOpen=S.pain[fkey(d,i,w)]!=null?S.pain[fkey(d,i,w)]:(f&&f.pain!=null)||/fastidi|dolor/i.test(it.note);
+  const G=SK.groupOf(it.name);
   let fb="";
   if(ed){
-    const groups=[["Facile","1–4","ne avevi ancora tante",[1,2,3,4]],["Medio","5–7","impegnativo, ma con margine",[5,6,7]],["Duro","8–10","al limite o quasi",[8,9,10]]];
-    const wasFree=SK.unline(was);
+    const wasFree=SK.unline(was,G);
     fb=`${lastBox}
     <div class="sep"></div>
     ${wasFree&&wasFree.free?`<div class="was">Nel foglio per questa settimana c'è già scritto: “${esc(was)}”. Se invii, la sostituisci.</div>`:""}
-    ${f.skip?"":`<div class="q"><div class="q-h">Quanto è stata dura?<span>${f.rpe?"RPE "+f.rpe+" · "+SK.word(f.rpe)[0].toUpperCase()+SK.word(f.rpe).slice(1):""}</span></div>
-      <div class="hint">Pensa alla fatica generale, soprattutto nell'ultima serie.</div>
-      ${groups.map(g=>`<div class="grp ${f.rpe&&g[3].includes(f.rpe)?"on":""}"><div class="gt"><span><b>${g[0]}</b> <small>${g[1]}</small></span><small>${g[2]}</small></div><div class="gb">${g[3].map(n=>`<button class="opt ${f.rpe===n?"on":""}" data-a="rpe" data-v="${n}" aria-label="RPE ${n}">${n}</button>`).join("")}</div></div>`).join("")}</div>
-    <div class="q"><div class="q-h">Come ti sei ${S.g==="f"?"sentita":"sentito"} tecnicamente?</div><div class="g3">${["Pulita","Così così","Da rivedere"].map(t=>`<button class="opt ${f.tec===t?"on":""}" data-a="tec" data-v="${t}">${t}</button>`).join("")}</div></div>
-    <div class="q"><button class="sw" data-a="pain" style="min-height:48px"><span>Fastidio o dolore?</span><span style="font-size:14px;color:var(--mut)">${f.pain!=null?f.pain+" / 10":painOpen?"Chiudi":"Segnala"}</span></button>
-      ${painOpen?`<div class="g6">${Array.from({length:11},(_,n)=>`<button class="opt ${f.pain===n?"on":""} ${n>5?"hi":""}" data-a="painv" data-v="${n}" aria-label="Fastidio ${n} su 10">${n}</button>`).join("")}</div>`:""}</div>
-    <div class="q"><label class="f" for="nota">Nota <span style="font-weight:400;color:var(--mut);font-size:14px">(facoltativa)</span></label><textarea id="nota" rows="3" data-in="nota" placeholder="Carichi usati, sensazioni, cosa è andato bene o male">${esc(f.nota||"")}</textarea></div><div class="sep"></div>`}
-    <button class="sw" data-a="skip" role="switch" aria-checked="${!!f.skip}"><span style="font-size:15px">Ho saltato questo esercizio</span><span class="tr ${f.skip?"on":""}"><i></i></span></button>
+    ${f.skip?"":`${G?`<div class="hint" style="margin-top:-6px">Sono ${G.length} esercizi insieme: valuta ognuno per conto suo.</div>
+      ${G.map((n,k)=>{const p=f.parts[k],dn=p.skip?!!(p.why&&p.why.trim()):p.rpe&&p.tec;return`<div class="pt ${dn?"ok":""}"><div class="pt-h"><span class="pt-n">${dn?(p.skip?"–":"✓"):k+1}</span>${esc(n)}</div>${p.skip?"":rateHtml(p,k,painIsOpen(d,i,w,k,p),true)}
+        <button class="sw" data-a="pskip" data-p="${k}" role="switch" aria-checked="${!!p.skip}" style="min-height:48px"><span style="font-size:15px">Ho saltato ${esc(n)}</span><span class="tr ${p.skip?"on":""}"><i></i></span></button>
+        ${p.skip?`<div class="q"><label class="f" for="pwhy${k}">Perché? <span style="font-weight:400;color:var(--y);font-size:14px">(obbligatorio)</span></label><textarea id="pwhy${k}" class="req" rows="2" data-in="why" data-p="${k}" placeholder="Es. fastidio alla spalla, attrezzo occupato">${esc(p.why||"")}</textarea></div>`:""}</div>`}).join("")}`:rateHtml(f,null,painIsOpen(d,i,w,null,f),false)}
+    <div class="q"><label class="f" for="nota">Nota <span style="font-weight:400;color:var(--mut);font-size:14px">(facoltativa)</span></label><textarea id="nota" rows="3" data-in="nota" placeholder="${G?"Sul blocco intero: carichi, giri, pause, sensazioni":"Carichi usati, sensazioni, cosa è andato bene o male"}">${esc(f.nota||"")}</textarea></div><div class="sep"></div>`}
+    <button class="sw" data-a="skip" role="switch" aria-checked="${!!f.skip}"><span style="font-size:15px">${G?"Ho saltato questo blocco":"Ho saltato questo esercizio"}</span><span class="tr ${f.skip?"on":""}"><i></i></span></button>
     ${f.skip?`<div class="q box"><label class="f" for="why">Perché l'hai saltato? <span style="font-weight:400;color:var(--y);font-size:14px">(obbligatorio)</span></label><textarea id="why" class="req" rows="3" data-in="why" placeholder="Es. fastidio alla spalla, poco tempo, attrezzo occupato">${esc(f.why||"")}</textarea></div>`:
     `<button class="sw" data-a="part" role="switch" aria-checked="${!!f.part}"><span style="font-size:15px">Non ho completato tutto lo schema</span><span class="tr ${f.part?"on":""}"><i></i></span></button>
     ${f.part?`<div class="q box"><div class="q-h">Cosa ti ha fermato?</div><div class="hint">Capita. Mi serve per calibrare la prossima settimana.</div>
@@ -530,7 +548,7 @@ function foot(){
   const prev=`<button class="btn sq" data-a="prev" aria-label="Esercizio precedente">${IC.back}</button>`;
   if(!editable(w))return prev+`<button class="btn" data-a="next">${last?"Torna alla settimana":"Esercizio successivo"}</button>`;
   const f=form(d,i,w),ok=canSave(f);
-  const lbl=S.saving?"Salvo…":ok?(last?"Salva e chiudi la giornata":"Salva e avanti"):(f.skip?"Scrivi perché l'hai saltato":f.rpe&&f.tec&&f.part?"Scegli cosa ti ha fermato":"Scegli fatica e tecnica");
+  const lbl=S.saving?"Salvo…":ok?(last?"Salva e chiudi la giornata":"Salva e avanti"):(f.skip?"Scrivi perché l'hai saltato":(f.parts?f.parts.every(p=>p.skip?!!(p.why&&p.why.trim()):p.rpe&&p.tec):f.rpe&&f.tec)&&f.part?"Scegli cosa ti ha fermato":f.parts?"Completa ogni esercizio (o segna il motivo se saltato)":"Scegli fatica e tecnica");
   return prev+`<button class="btn ${ok?"pri":"off"}" data-a="save" ${ok&&!S.saving?"":"aria-disabled=\"true\""}>${lbl}</button>`;
 }
 function vDone(){
@@ -550,12 +568,16 @@ async function save(){
   const d=S.day,i=S.idx,w=S.week,it=item(d,i),f=form(d,i,w),D=days()[d];
   if(!canSave(f)||S.saving)return;
   S.saving=true;S.err=null;$("#foot").innerHTML=foot();
-  const text=SK.line(f);
+  const G=SK.groupOf(it.name),allSkip=G&&!f.skip&&f.parts.every(p=>p.skip);
+  const P=G&&!f.skip&&!allSkip?f.parts.filter(p=>!p.skip):null,text=SK.line(f,G);
+  const TEC=["Pulita","Così così","Da rivedere"],pains=P?P.map(p=>p.pain).filter(x=>x!=null):[];
+  // nel registro una riga per blocco: RPE più alto, tecnica peggiore, fastidio più alto; il dettaglio va nella nota
+  const rpe=f.skip||allSkip?null:P?Math.max(...P.map(p=>p.rpe)):f.rpe,tec=f.skip||allSkip?"":P?TEC[Math.max(...P.map(p=>TEC.indexOf(p.tec)))]:f.tec,pain=f.skip||allSkip?null:P?(pains.length?Math.max(...pains):null):f.pain;
   const others=D.items.every((_,k)=>k===i||sent(d,k,w)),already=!!sent(d,i,w);
   try{
     const r=await call("c_save",{sheetId:S.sh.id,tab:S.sh.tab,row:it.row,col:it.col,week:w,text,dayDone:others&&!already,
       summary:D.items.map((x,k)=>x.name+": "+(k===i?text:sent(d,k,w))).join("\n"),
-      meta:{day:D.label,exercise:it.name,rpe:f.skip?null:f.rpe,tec:f.skip?"":f.tec,pain:f.skip?null:f.pain,skip:!!f.skip,why:f.skip?f.why||"":f.part?"Non chiuso: "+[f.partWhy,f.partDone].filter(Boolean).join(" · "):"",nota:f.skip?"":f.nota||""}});
+      meta:{day:D.label,exercise:it.name,rpe,tec,pain,skip:!!(f.skip||allSkip),why:f.skip?f.why||"":allSkip?G.map((n,k)=>n+": "+f.parts[k].why).join(" · "):f.part?"Non chiuso: "+[f.partWhy,f.partDone].filter(Boolean).join(" · "):"",nota:f.skip?"":G?G.map((n,k)=>{const q=f.parts[k];return q.skip?n+" saltato ("+q.why+")":n+" RPE "+q.rpe+(q.tec!=="Pulita"?" tecnica "+q.tec.toLowerCase():"")+(q.pain!=null?" fastidio "+q.pain+"/10":"")}).join(" · ")+(f.nota?" · "+f.nota:""):f.nota||""}});
     it.fb=r.cell;S.saving=false;
     if(others){S.screen="done";render();window.scrollTo(0,0);anim(".scroll","in-u")}
     else{const nx=D.items.findIndex((_,k)=>k>i&&!sent(d,k,w));go(nx>=0?nx:Math.min(i+1,D.items.length-1))}
@@ -564,6 +586,7 @@ async function save(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   const f=()=>form(S.day,S.idx,S.week);
+  const tgt=x=>x.dataset.p!=null&&f().parts?f().parts[+x.dataset.p]:f();
   switch(a){
     case"retry":S.screen="load";render();load();break;
     case"nb":S.nbOpen=!S.nbOpen;render();if(S.nbOpen)anim(".nb-b","fd");break;
@@ -578,12 +601,13 @@ document.addEventListener("click",e=>{
     case"note":S.note=!S.note;render();if(S.note)anim(".fold>div","fd");break;
     case"gloss":S.gloss=S.gloss===b.dataset.v?null:b.dataset.v;render();if(S.gloss)anim(".gloss","fd");break;
     case"skip":f().skip=!f().skip;render();if(f().skip){anim(".box","fd");const t=$("#why");if(t)t.scrollIntoView({block:"center",behavior:"smooth"})}break;
-    case"rpe":f().rpe=+b.dataset.v;render();tapped(b);break;
-    case"tec":f().tec=b.dataset.v;render();tapped(b);break;
+    case"pskip":{const t=tgt(b);t.skip=!t.skip;render();if(t.skip){const x=$("#pwhy"+b.dataset.p);if(x)x.scrollIntoView({block:"center",behavior:"smooth"})}break}
+    case"rpe":tgt(b).rpe=+b.dataset.v;render();tapped(b);break;
+    case"tec":tgt(b).tec=b.dataset.v;render();tapped(b);break;
     case"part":f().part=!f().part;if(!f().part){f().partWhy=null;f().partDone=""}render();if(f().part)anim(".box","fd");break;
-    case"partwhy":{f().partWhy=b.dataset.v;if(b.dataset.v==="Fastidio")S.pain[fkey(S.day,S.idx,S.week)]=true;render();tapped(b);break}
-    case"pain":{const k=fkey(S.day,S.idx,S.week);const open=S.pain[k]!=null?S.pain[k]:(f().pain!=null)||/fastidi|dolor/i.test(item(S.day,S.idx).note);S.pain[k]=!open;if(open)f().pain=null;render();if(!open)anim(".g6","fd");break}
-    case"painv":{const n=+b.dataset.v;f().pain=f().pain===n?null:n;render();tapped(b);break}
+    case"partwhy":{f().partWhy=b.dataset.v;if(b.dataset.v==="Fastidio"&&!f().parts)S.pain[fkey(S.day,S.idx,S.week)]=true;render();tapped(b);break}
+    case"pain":{const pk=b.dataset.p!=null?+b.dataset.p:null,t=tgt(b),open=painIsOpen(S.day,S.idx,S.week,pk,t);S.pain[pkey(S.day,S.idx,S.week,pk)]=!open;if(open)t.pain=null;render();if(!open)anim(".g6","fd");break}
+    case"painv":{const n=+b.dataset.v,t=tgt(b);t.pain=t.pain===n?null:n;render();tapped(b);break}
     case"save":save();break;
     case"mode":S.mode=b.dataset.v;S.screen=S.mode==="test"?"tday":"day";render();window.scrollTo(0,0);anim(".list","fd");break;
     case"topen":tGo(+b.dataset.i);break;
@@ -597,7 +621,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{const tk=e.target.dataset&&e.target.dataset.tin;
   if(tk){const f=tf(S.tidx);if(tk==="nota"||tk==="why")f[tk]=e.target.value;else f.v[tk==="_"?"":tk]=e.target.value;tPrevUpd();return}
-  const k=e.target.dataset&&e.target.dataset.in;if(!k)return;form(S.day,S.idx,S.week)[k]=e.target.value;const ft=$("#foot");if(ft)ft.innerHTML=foot()});
+  const k=e.target.dataset&&e.target.dataset.in;if(!k)return;const F=form(S.day,S.idx,S.week);(e.target.dataset.p!=null&&F.parts?F.parts[+e.target.dataset.p]:F)[k]=e.target.value;const ft=$("#foot");if(ft)ft.innerHTML=foot()});
 window.addEventListener("hashchange",()=>{S.screen="load";render();load()});
 load();
 </script>

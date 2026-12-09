@@ -1172,22 +1172,30 @@ function digest_() {
         recent.forEach(function (w) {
           const s = SK.readFb(it.fb, w); if (!s) return;
           const pm = s.match(/fastidio\s*(\d{1,2})\s*\/\s*10/i);
-          if ((pm && +pm[1] > 0) || (!pm && /dolor|fastidi|male\b|infortun/i.test(s))) S.dolore.push({ a: a, t: name + " · sett. " + w + ": " + (pm ? "fastidio " + pm[1] + "/10" : s.slice(0, 120)) });
+          const pp = /‖/.test(s) ? s.split(/\s*‖\s*/).map(function (x) { const m = x.match(/^([^:]{1,60}):.*?fastidio\s*(\d{1,2})\s*\/\s*10/i); return m && +m[2] > 0 ? m[1] + " fastidio " + m[2] + "/10" : null; }).filter(Boolean) : [];
+          if (pp.length) S.dolore.push({ a: a, t: name + " · sett. " + w + ": " + pp.join(", ") });
+          else if ((pm && +pm[1] > 0) || (!pm && /dolor|fastidi|male\b|infortun/i.test(s))) S.dolore.push({ a: a, t: name + " · sett. " + w + ": " + (pm ? "fastidio " + pm[1] + "/10" : s.slice(0, 120)) });
+          if (/‖/.test(s)) s.split(/\s*‖\s*/).forEach(function (x) { const m = x.match(/^([^:]{1,60}):\s*SALTATO\s*·?\s*(.*)$/i); if (m) S.saltati.push({ a: a, t: m[1] + " (in " + name + ") saltato in sett. " + w + (m[2] && m[2] !== "—" ? " (" + m[2] + ")" : "") }); });
           if (/^SALTATO/i.test(s)) S.saltati.push({ a: a, t: name + " saltato in sett. " + w + (s.replace(/^SALTATO\s*·?\s*/i, "") ? " (" + s.replace(/^SALTATO\s*·?\s*/i, "") + ")" : "") });
-          const nc = s.match(/non chiuso:?\s*([^·]*)/i);
+          const nc = s.match(/non chiuso:?\s*([^·‖]*)/i);
           if (nc) S.saltati.push({ a: a, t: name + " non completato in sett. " + w + (nc[1].trim() ? " (" + nc[1].trim() + ")" : "") });
         });
-        // RPE 10, oppure sotto 5, per 2 settimane di fila o più, ancora in corso
-        let r10 = 0, rLow = 0;
-        for (let w = 1; w <= cur; w++) {
-          const r = SK.rpeOf(SK.readFb(it.fb, w));
-          r10 = r === 10 ? r10 + 1 : (r == null ? r10 : 0);
-          rLow = (r != null && r < 5) ? rLow + 1 : (r == null ? rLow : 0);
-          if (w >= cur - 1 && r != null) {
-            if (r === 10 && r10 >= 2) S.rpe.push({ a: a, t: name + ": RPE 10 per " + r10 + " settimane di fila (fino alla sett. " + w + ")", k: a.id + name + "h" });
-            if (r < 5 && rLow >= 2) S.rpe.push({ a: a, t: name + ": RPE sotto 5 per " + rLow + " settimane di fila (fino alla sett. " + w + ")", k: a.id + name + "l" });
+        // RPE 10, oppure sotto 5, per 2 settimane di fila o più, ancora in corso.
+        // Superset, jump set e circuiti: controllo esercizio per esercizio (serve scheda.js aggiornato con SK.groupOf)
+        const G = SK.groupOf ? SK.groupOf(name) : null;
+        (G || [null]).forEach(function (pn, pk) {
+          const lab = pn == null ? name : pn + " (in " + name + ")";
+          let r10 = 0, rLow = 0;
+          for (let w = 1; w <= cur; w++) {
+            const s = SK.readFb(it.fb, w), r = SK.rpeOf(pn == null ? s : SK.partOf(s, pn, pk));
+            r10 = r === 10 ? r10 + 1 : (r == null ? r10 : 0);
+            rLow = (r != null && r < 5) ? rLow + 1 : (r == null ? rLow : 0);
+            if (w >= cur - 1 && r != null) {
+              if (r === 10 && r10 >= 2) S.rpe.push({ a: a, t: lab + ": RPE 10 per " + r10 + " settimane di fila (fino alla sett. " + w + ")", k: a.id + lab + "h" });
+              if (r < 5 && rLow >= 2) S.rpe.push({ a: a, t: lab + ": RPE sotto 5 per " + rLow + " settimane di fila (fino alla sett. " + w + ")", k: a.id + lab + "l" });
+            }
           }
-        }
+        });
       });
     });
     if (cur >= 3 && lastFb <= cur - 2 && !(dur && week > dur)) S.fermi.push({ a: a, t: lastFb ? "ultimo feedback in sett. " + lastFb + ", ora siamo alla " + cur : "nessun feedback, siamo alla sett. " + cur });

@@ -1159,20 +1159,51 @@ const SK=(()=>{
   }
   function fbWeeks(cell){return(String(cell||"").match(/^\s*(?:Sett\.?\s*|S)(\d+)\s*(?::|│)/gm)||[]).length}
 
+  // Superset, jump set, circuiti: esercizi nella stessa riga, uniti da "+" (nel foglio anche "SS" o "+" su una riga a sé).
+  // Ogni esercizio ha il suo RPE, la sua tecnica e il suo fastidio; nota, "saltato" e "non completato" valgono per il blocco.
+  // Nel foglio: "Trazioni: RPE 8 (duro) · tecnica pulita ‖ Dip: RPE 6 (medio) · tecnica così così ‖ nota"
+  const SEP=" ‖ ";
+  function groupOf(name){const p=String(name||"").split(/\s+\+\s+/).map(s=>s.trim()).filter(Boolean);return p.length>=2&&p.length<=6?p:null}
+  const isSplit=s=>/‖/.test(String(s||""));
+  // Testo della settimana per un esercizio del blocco (k = posizione). Feedback scritti prima, senza divisione: valgono per il blocco intero (solo sul primo).
+  function partOf(s,name,k){
+    s=clean(s);if(!s)return"";
+    if(!isSplit(s))return k?"":s;
+    const segs=s.split(/\s*‖\s*/),low=String(name||"").toLowerCase();
+    const hit=segs.find(x=>x.toLowerCase().startsWith(low+":"));
+    const named=segs.filter(x=>/^[^:]{1,60}:\s*(RPE\s*\d|SALTATO)/i.test(x));
+    const g=hit||named[k]||"";
+    return g.replace(/^[^:]{1,60}:\s*/,"");
+  }
+  function rpeMax(s){const all=[...String(s||"").matchAll(/\bRPE\s*(\d{1,2})\b/gi)].map(m=>+m[1]);return all.length?Math.max(...all):null}
+
   // Testo che va nel foglio, e lettura al contrario per riprendere un feedback già inviato
   const PART_WHY=["Carico troppo alto","Stanchezza","Fastidio","Tecnica che cedeva","Poco tempo","Altro"];
   // Maschile o femminile: scelto dal coach, altrimenti indovinato dal nome
   const MALE_A=/^(andrea|luca|nicola|mattia|elia|tobia|enea|gianluca|gianmattia|zaccaria|isaia|geremia|giosia|joshua|battista|evangelista|nicolò|nicolo)$/i;
   function genderOf(name,set){if(set==="f"||set==="m")return set;const n=String(name||"").trim().split(/\s+/)[0]||"";if(MALE_A.test(n))return"m";return /a$/i.test(n)?"f":"m"}
   function word(n){return n<=4?"facile":n<=7?"medio":"duro"}
-  function line(f){
+  function seg(p){if(p.skip)return"SALTATO · "+(clean(p.why)||"—");return[`RPE ${p.rpe} (${word(p.rpe)})`,`tecnica ${p.tec.toLowerCase()}`,p.pain!=null?`fastidio ${p.pain}/10`:null].filter(Boolean).join(" · ")}
+  function partTxt(f){return f.part?"non chiuso: "+([f.partWhy?f.partWhy.toLowerCase():null,clean(f.partDone)?"fatto "+clean(f.partDone).replace(/\s+·\s+/g,", "):null].filter(Boolean).join(", ")||"—"):null}
+  function line(f,names){
     if(f.skip)return"SALTATO · "+clean(f.why);
-    const part=f.part?"non chiuso: "+([f.partWhy?f.partWhy.toLowerCase():null,clean(f.partDone)?"fatto "+clean(f.partDone).replace(/\s+·\s+/g,", "):null].filter(Boolean).join(", ")||"—"):null;
-    return[`RPE ${f.rpe} (${word(f.rpe)})`,`tecnica ${f.tec.toLowerCase()}`,part,f.pain!=null?`fastidio ${f.pain}/10`:null,clean(f.nota)||null].filter(Boolean).join(" · ");
+    if(names&&f.parts){
+      const tail=[partTxt(f),clean(f.nota)||null].filter(Boolean).join(" · ");
+      return names.map((n,k)=>n+": "+seg(f.parts[k])).join(SEP)+(tail?SEP+tail:"");
+    }
+    return[`RPE ${f.rpe} (${word(f.rpe)})`,`tecnica ${f.tec.toLowerCase()}`,partTxt(f),f.pain!=null?`fastidio ${f.pain}/10`:null,clean(f.nota)||null].filter(Boolean).join(" · ");
   }
-  function unline(s){
+  function unline(s,names){
     s=clean(s);if(!s)return null;
     const sk=s.match(/^SALTATO\s*·?\s*(.*)$/i);if(sk)return{skip:true,why:sk[1]};
+    if(names){
+      if(!isSplit(s))return{free:s};
+      const f={parts:names.map((n,k)=>{const one=unline(partOf(s,n,k));return!one||one.free?{}:one.skip?{skip:true,why:one.why==="—"?"":one.why}:{rpe:one.rpe,tec:one.tec,pain:one.pain}})};
+      const tail=s.split(/\s*‖\s*/).filter(x=>!/^[^:]{1,60}:\s*(RPE\s*\d|SALTATO)/i.test(x)).join(" · ");
+      const t=tail?unline("RPE 1 · "+tail):null;
+      if(t){if(t.part){f.part=true;f.partWhy=t.partWhy;f.partDone=t.partDone}f.nota=t.nota||""}
+      return f;
+    }
     const f={},parts=s.split(" · ");const rest=[];
     parts.forEach(p=>{let m;
       if((m=p.match(/^RPE\s*(\d{1,2})/i)))f.rpe=+m[1];
@@ -1241,25 +1272,35 @@ const SK=(()=>{
     return Object.keys(methods).filter(k=>new RegExp("(^|[^A-Za-zÀ-ü])"+k.replace(/[-\s]+/g,"[\\s-]*")+"(?![A-Za-zÀ-ü])","i").test(t));
   }
 
-  // Avvisi: stesso esercizio a RPE 10 (o a RPE ≤6) per 3 settimane di fila, ed esercizi saltati
+  // Avvisi: stesso esercizio a RPE 10 (o a RPE ≤6) per 3 settimane di fila, ed esercizi saltati.
+  // Nei blocchi (superset, jump set, circuiti) l'RPE si controlla esercizio per esercizio.
   function alerts(P,upto){
     const out=[];
     P.days.forEach(d=>d.items.forEach(it=>{
-      let run10=0,runLow=0,best10=0,bestLow=0,end10=0,endLow=0,runPart=0,partWarned=false;
+      let runPart=0,partWarned=false;
       for(let w=1;w<=(upto||12);w++){
-        const s=readFb(it.fb,w),r=rpeOf(s);
-        if(r===10){run10++;if(run10>=best10){best10=run10;end10=w}}else run10=0;
-        if(r!=null&&r<=6){runLow++;if(runLow>=bestLow){bestLow=runLow;endLow=w}}else runLow=0;
-        if(/(^|·\s*)non chiuso/i.test(s)){runPart++;if(runPart>=2&&!partWarned){partWarned=true;out.push({kind:"part",level:"warn",day:d.label,ex:it.name,week:w,text:it.name+": schema non completato per 2 settimane di fila (fino alla sett. "+w+")"})}}else runPart=0;
+        const s=readFb(it.fb,w);
+        if(/(^|·\s*|‖\s*)non chiuso/i.test(s)){runPart++;if(runPart>=2&&!partWarned){partWarned=true;out.push({kind:"part",level:"warn",day:d.label,ex:it.name,week:w,text:it.name+": schema non completato per 2 settimane di fila (fino alla sett. "+w+")"})}}else runPart=0;
         if(/^SALTATO/i.test(s))out.push({kind:"skip",level:"warn",day:d.label,ex:it.name,week:w,text:it.name+": saltato in sett. "+w+(s.replace(/^SALTATO\s*·?\s*/i,"")?" ("+s.replace(/^SALTATO\s*·?\s*/i,"")+")":"")});
       }
-      if(best10>=3)out.push({kind:"hard",level:"bad",day:d.label,ex:it.name,week:end10,text:it.name+": RPE 10 per "+best10+" settimane di fila (fino alla sett. "+end10+")"});
-      if(bestLow>=3)out.push({kind:"easy",level:"warn",day:d.label,ex:it.name,week:endLow,text:it.name+": RPE 6 o meno per "+bestLow+" settimane di fila (fino alla sett. "+endLow+")"});
+      const G=groupOf(it.name);
+      if(G)for(let w=1;w<=(upto||12);w++){const s=readFb(it.fb,w);if(!isSplit(s))continue;G.forEach((pn,k)=>{const t=partOf(s,pn,k);if(/^SALTATO/i.test(t)){const why=t.replace(/^SALTATO\s*·?\s*/i,"").replace(/^—$/,"");out.push({kind:"skip",level:"warn",day:d.label,ex:it.name,part:pn,week:w,text:pn+" (in "+it.name+"): saltato in sett. "+w+(why?" ("+why+")":"")})}})}
+      (G||[null]).forEach((pn,k)=>{
+        let run10=0,runLow=0,best10=0,bestLow=0,end10=0,endLow=0;
+        for(let w=1;w<=(upto||12);w++){
+          const s=readFb(it.fb,w),r=rpeOf(pn==null?s:partOf(s,pn,k));
+          if(r===10){run10++;if(run10>=best10){best10=run10;end10=w}}else run10=0;
+          if(r!=null&&r<=6){runLow++;if(runLow>=bestLow){bestLow=runLow;endLow=w}}else runLow=0;
+        }
+        const lab=pn==null?it.name:pn+" (in "+it.name+")";
+        if(best10>=3)out.push({kind:"hard",level:"bad",day:d.label,ex:it.name,part:pn,week:end10,text:lab+": RPE 10 per "+best10+" settimane di fila (fino alla sett. "+end10+")"});
+        if(bestLow>=3)out.push({kind:"easy",level:"warn",day:d.label,ex:it.name,part:pn,week:endLow,text:lab+": RPE 6 o meno per "+bestLow+" settimane di fila (fino alla sett. "+endLow+")"});
+      });
     }));
     return out;
   }
 
-  return{PART_WHY,genderOf,doseFor,hasWeeks,video,readFb,fbWeeks,line,unline,rpeOf,word,parse,methodsIn,alerts};
+  return{PART_WHY,genderOf,doseFor,hasWeeks,video,readFb,fbWeeks,line,unline,rpeOf,rpeMax,word,parse,methodsIn,alerts,groupOf,partOf};
 })();
 if(typeof module!=="undefined")module.exports=SK;
 
@@ -2598,8 +2639,8 @@ function tabFeedback(a){
   const w=V.week,D=P.days[Math.min(V.day,P.days.length-1)];
   const kg=s=>{const m=String(s).match(/([\d,]+)\s*kg(?![\s\S]*kg)/i);return m?parseFloat(m[1].replace(",",".")):null};
   const chg=(it,n)=>{if(n<2)return"";const x=SK.doseFor(it.dose,n-1),y=SK.doseFor(it.dose,n);if(x===y)return"";const p=kg(x),q=kg(y);return p!=null&&q!=null&&p!==q?(q>p?"+":"")+String(+(q-p).toFixed(2)).replace(".",",")+" kg":"cambia"};
-  const al=SK.alerts(P,dur),flag=(it,n)=>{const f=SK.readFb(it.fb,n),r=SK.rpeOf(f);
-    if(al.some(x=>x.ex===it.name&&x.kind==="hard"&&n<=x.week&&r===10))return"bad";if(/^SALTATO/i.test(f)||/(^|·\s*)non chiuso/i.test(f))return"warn";if(tone(f)==="bad")return"bad";if(r===10||tone(f)==="warn")return"warn";return f?"ok":""};
+  const al=SK.alerts(P,dur),flag=(it,n)=>{const f=SK.readFb(it.fb,n),r=SK.rpeMax(f);
+    if(al.some(x=>x.ex===it.name&&x.kind==="hard"&&n<=x.week&&r===10))return"bad";if(/(^|‖\s*[^‖:]{1,60}:\s*)SALTATO/i.test(f)||/(^|·\s*)non chiuso/i.test(f))return"warn";if(tone(f)==="bad")return"bad";if(r===10||tone(f)==="warn")return"warn";return f?"ok":""};
   const dates=sessionDates(a,w);
   let h=run?`<div class="banner">Stai guardando i feedback della scheda in corso. La nuova parte il ${fd(a.startD)}.<button class="btn sm" type="button" data-act="alt-off">Torna alla scheda nuova</button></div>`:"";
   h+=`<div class="fb-bar"><div class="seg2">${P.days.map((d,k)=>`<button type="button" data-fbday="${k}" class="${D===d?"on":""}">${esc(d.label)}</button>`).join("")}</div>
