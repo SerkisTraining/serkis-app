@@ -155,6 +155,11 @@ const SK=(()=>{
         out.nb=txt.split("\n").map(l=>l.replace(/^[•·\-\s]+/,"").trim()).filter(Boolean).map(l=>{const m=l.match(/^([^:]{2,40}):\s*(.+)$/);return m?{t:m[1].trim()+":",d:m[2].trim()}:{t:"",d:l}});
         continue;
       }
+      // Legenda del template Simonkey: "Nome: descrizione" riga per riga, nella cella sotto "LEGENDA…" (anche in colonne a destra)
+      const lg=row.findIndex(c=>/^LEGENDA/i.test(c));
+      if(lg>=0){const nx=(rows[r+1]||[])[lg]||"";nx.split("\n").forEach(l=>{const m=l.trim().match(/^([^:]{1,30}):\s*(.+)$/);if(m)out.methods[m[1].trim().toUpperCase()]=m[2].trim()});
+        if(first===lg){r++;cur=null;continue}}
+      if(/^IMPORTANTE\s*:/i.test(row[first])){row[first].split(/\n\s*\n/).forEach(b=>{const m=b.trim().match(/^([^:]{2,40}):\s*([\s\S]+)$/);out.nb.push(m?{t:m[1].trim()+":",d:m[2].trim()}:{t:"",d:b.trim()})});continue}
       if(/^METODI PRESENTI/i.test(row[first])){
         const nx=(rows[r+1]||[]).find(c=>c)||"";
         nx.split(/\n\s*\n/).forEach(b=>{const m=b.trim().match(/^([A-ZÀ-Ü][A-ZÀ-Ü0-9 \-]{1,24}):\s*([\s\S]+)$/);if(m)out.methods[m[1].trim().toUpperCase()]=m[2].trim()});
@@ -168,6 +173,8 @@ const SK=(()=>{
         out.days.push(cur);pendingDay=null;continue;
       }
       if(dm&&row.filter(c=>c).length<=3+12){pendingDay=dayName(dm);cur=null;continue}
+      // sezione con nome libero (es. "SPALLA", "MOBILITÀ") sopra la riga ESERCIZIO/FEEDBACK
+      if(row.filter(c=>c).length===1&&/^[A-ZÀ-Ü][A-ZÀ-Ü0-9 '\-]{2,24}$/.test(row[first].trim())&&(rows[r+1]||[]).some(c=>/^ESERCIZIO/i.test(c))){const t=row[first].trim().toLowerCase();pendingDay=t[0].toUpperCase()+t.slice(1);cur=null;continue}
       if(!cur)continue;
       let name=row[cur.cols.name]||"",dose=cur.cols.dose>=0?row[cur.cols.dose]||"":"";
       if(!name)continue;

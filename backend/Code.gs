@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.1";
+const VERSION = "2.2";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -117,7 +117,9 @@ const ACTIONS = {
   fbLog: fbLog_,
   notionSchema: notionSchema_,
   athleteNew: athleteNew_,
-  clientTest: clientTest_
+  clientTest: clientTest_,
+  athleteSet: athleteSet_,
+  dayMark: dayMark_
 };
 
 function out_(o) {
@@ -1512,4 +1514,63 @@ function candidatura_(req) {
 function provaCandidatura() {
   Logger.log(JSON.stringify(candidatura_({ ms: 60000, data: { nome: "Prova Questionario", whatsapp: "+39 333 0000000", motivoKey: "forza", motivo: "Forza e calisthenics",
     obiettivi: ["Street lifting"], esperienza: "Da 6 mesi a 2 anni", infortuni: "No, niente", giorni: "3", dove: ["Parchetto"], call: ["Sera"], consenso: true } })));
+}
+
+
+/* ---------- 2.2 · dall'app senza aprire Notion e Fogli ---------- */
+// Stato e durata della scheda in Notion; test segnato come fatto nel registro Clienti
+function athleteSet_(req) {
+  if (!req.athleteId) throw new Error("Atleta mancante");
+  const out = { ok: true };
+  const props = {};
+  if (req.status) props[req.src === "vf" ? "Stato" : "Status programma"] = { status: { name: String(req.status) } };
+  if (req.weeks && req.src !== "vf") {
+    const w = Math.max(1, Math.min(16, parseInt(req.weeks, 10)));
+    const map = { 4: "4 sett", 5: "5 set", 6: "6 set", 8: "8 set" };
+    props["Durata scheda"] = { select: { name: map[w] || (w + " set") } };
+  }
+  if (Object.keys(props).length) {
+    let r = notion_("/v1/pages/" + req.athleteId, "patch", { properties: props });
+    // "Stato" delle pagine Kineva può essere una select invece di uno status
+    if (r.code !== 200 && req.src === "vf" && props["Stato"]) r = notion_("/v1/pages/" + req.athleteId, "patch", { properties: { "Stato": { select: { name: String(req.status) } } } });
+    if (r.code !== 200) throw notionErr_(r);
+    CacheService.getScriptCache().remove("athletes");
+  }
+  if (req.testDone != null) {
+    clientLink_({ athleteId: req.athleteId, athleteName: req.athleteName, create: true });
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const sh = tab_("Clienti", CL_COLS), all = rows_(sh, CL_COLS.length);
+      clHdr_(sh);
+      for (let i = 0; i < all.length; i++) if (all[i][1] === req.athleteId) {
+        sh.getRange(i + 2, 15).setNumberFormat("@").setValue(req.testDone ? new Date().toISOString() : "");
+        const n = clientRow_(rows_(sh, CL_COLS.length)[i], i); n.url = clientUrl_(n.token); out.client = n;
+        break;
+      }
+    } finally { lock.releaseLock(); }
+  }
+  return out;
+}
+
+// Giornata segnata come fatta dal coach: una riga nel foglio Feedback, come quando la chiude l'atleta
+function dayMark_(req) {
+  if (!req.athleteId || !req.day || !req.week) throw new Error("Dati mancanti");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = tab_("Feedback", FB_COLS);
+    const MARK = "Segnata dal coach";
+    if (req.undo) {
+      const all = rows_(sh, FB_COLS.length);
+      for (let i = all.length - 1; i >= 0; i--) {
+        const r = all[i];
+        if (r[1] === req.athleteId && String(r[6]) === String(req.week) && r[5] === req.day && r[13] === MARK) sh.deleteRow(i + 2);
+      }
+      return { ok: true };
+    }
+    const at = req.date ? String(req.date).slice(0, 10) + "T12:00:00.000Z" : new Date().toISOString();
+    const row = [at, req.athleteId, req.athleteName || "", req.sheetId || "", req.tab || "", req.day, String(req.week), "", "", "", "", "", "", MARK];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat("@").setValues([row]);
+    const o = {}; FB_COLS.forEach(function (k, j) { o[k] = row[j]; });
+    return { entry: o };
+  } finally { lock.releaseLock(); }
 }
