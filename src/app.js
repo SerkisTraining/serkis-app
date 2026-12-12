@@ -1087,7 +1087,7 @@ function boardItems(){
     else if(isTest(a))fare.push({a,u:3,ty:"test",lv:"warn",t:"Test da fare · "+SEDE[a.sede],btn:`<button class="mini pri" type="button" data-new="${testNew(a)}" data-aid="${a.id}">Test</button>`});
     else if(isTodo(a))fare.push({a,u:4,ty:"scheda",lv:"",t:a.status+" · "+SEDE[a.sede],btn:`<button class="mini" type="button" data-id="${a.id}">Apri</button>`});
     if(sc&&sc.rank===2)arrivo.push({a,u:+a.wk.end,ty:"cal",lv:"info",t:"Penultima · finisce "+GIORNI[a.wk.end.getDay()].slice(0,3)+" "+fd(a.wk.end)});
-    if(sg.level==="bad"||sg.level==="warn"){const at=alertAt(a,sg.reasons[0]);guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,t:sg.reasons[0]+(at?" · arrivato "+arrOf(at):""),btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`})}
+    if(sg.level==="bad"||sg.level==="warn"){const at=alertAt(a,sg.reasons[0]);guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,date:at?arrOf(at):"",chips:[[sg.reasons[0],sg.level]].concat(/dolor|fastidio/i.test(sg.reasons.join(" "))?[]:[]),t:sg.reasons.length>1?sg.reasons.slice(1,3).join(" · "):"",btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`})}
   });
   const by=(x,y)=>x.u-y.u||x.a.name.localeCompare(y.a.name,"it");
   return{fare:fare.sort(by),arrivo:arrivo.sort(by),attesa:attesa.sort(by),guarda:guarda.sort(by)};
@@ -1102,7 +1102,8 @@ const OI={
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
   fb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'
 };
-function bItem(x){return`<div class="bi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b><small>${esc(x.t)}</small></button>${x.btn||""}</div>`}
+function bItem(x){if(x.chips)return`<div class="bi gi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><span class="gi-h"><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b>${x.date?`<span class="gi-d">${esc(x.date)}</span>`:""}</span><span class="gi-c">${x.chips.map(c=>`<span class="${c[1]}">${esc(c[0])}</span>`).join("")}</span>${x.t?`<small>${esc(x.t)}</small>`:""}</button>${x.btn||""}</div>`;
+  return`<div class="bi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b><small>${esc(x.t)}</small></button>${x.btn||""}</div>`}
 function oSub(label,n){return`<div class="osub"><span>${label}</span><span>${n}</span></div>`}
 function oList(items,empty){return items.length?`<div class="olist">${items.map(bItem).join("")}</div>`:`<p class="oempty">${empty}</p>`}
 function viewOggi(){
@@ -1112,7 +1113,13 @@ function viewOggi(){
   if(!S.athletes.length)return head+(S.load.state==="error"?`<div class="notice err">${esc(errText(S.load.err,S.mode==="claude"?"Notion":"Il backend"))}<br><button class="btn sm" type="button" data-act="reload">Riprova</button></div>`:`<p class="loading">Leggo atleti e schede…</p>`);
   const B=boardItems(),hasFb=!!(S.adapter&&S.adapter.caps.client),cut=fbCut(fbSeen());
   const ses=hasFb?fbSessions().filter(s=>s.at>new Date(Date.now()-2*864e5).toISOString()).slice(0,8):[];
-  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",t:(s.day||"Allenamento")+" · S"+s.week+" · arrivato "+arrOf(s.at)+(s.avg!=null?" · RPE medio "+String(s.avg).replace(".",","):"")}});
+  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};const ch=[];
+    ch.push(s.painMax>0?["Dolore "+s.painEx.slice(0,2).join(", "),s.painMax>=4?"bad":"warn"]:["Nessun dolore","ok"]);
+    if(s.avg!=null)ch.push(["RPE "+String(s.avg).replace(".",",")+(s.hard.length?" · 10 su "+s.hard.join(", "):""),s.hard.length?"bad":s.avg>=8?"warn":""]);
+    if(s.skip.length)ch.push(["Saltato: "+s.skip.join(", "),"warn"]);
+    if(s.tec.length)ch.push(["Tecnica da rivedere: "+s.tec.join(", "),"warn"]);
+    if(s.part.length)ch.push(["Non chiuso: "+s.part.join(", "),"warn"]);
+    return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",date:arrOf(s.at),chips:ch,t:(s.day||"Allenamento")+" · sett. "+s.week+(s.note?" · «"+s.note+"»":"")}});
   const nNew=rec.filter(x=>x.isNew).length,bad=B.guarda.some(x=>x.lv==="bad");
   const max=S.todoAll?99:8,tab=S.oggiTab==="f"?"f":"s",ff=S.oggiFbf||"tutto";
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
@@ -1216,6 +1223,7 @@ function fbSessions(){
     const by={};s.rows.sort((a,b)=>a.at.localeCompare(b.at)).forEach(r=>{by[r.exercise||r.at]=r});const R=Object.values(by);
     const rp=R.map(r=>parseFloat(r.rpe)).filter(n=>!isNaN(n));
     s.hard=R.filter(r=>+r.rpe===10).map(r=>r.exercise);s.skip=R.filter(r=>r.skip==="si").map(r=>r.exercise+(r.why?": "+r.why:""));
+    s.painMax=R.reduce((m,r)=>Math.max(m,parseFloat(r.pain)||0),0);s.painEx=R.filter(r=>+r.pain>0).sort((a,b)=>b.pain-a.pain).map(r=>r.exercise+" "+r.pain+"/10");
     s.pain=R.filter(r=>+r.pain>=4).map(r=>r.exercise+" "+r.pain+"/10");s.avg=rp.length?Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10:null;
     s.tec=R.filter(r=>/rivedere/i.test(r.tec)).map(r=>r.exercise);
     s.part=R.filter(r=>r.skip!=="si"&&/^Non chiuso/i.test(r.why)).map(r=>r.exercise+(r.why.replace(/^Non chiuso:?\s*/i,"")?": "+r.why.replace(/^Non chiuso:?\s*/i,"").toLowerCase():""));
