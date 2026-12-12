@@ -2024,6 +2024,8 @@ function cacheLoad(){
 }
 function setSheet(aid,r){const P=parseSheet(r.values);const old=S.sheets[aid];S.sheets[aid]={status:"ok",id:r.id,tab:r.tab,tabs:r.tabs||(old&&old.id===r.id?old.tabs:null),values:r.values,url:r.url,P,an:analyze(P),picked:r.picked||null}}
 // File con più schede su fogli diversi: la scheda attuale è il foglio più recente (data nel foglio, stimata se manca)
+// Data di inizio scritta in intestazione (es. "6 settimane · 14/12/2026 - 24/01/2027" del template nuovo)
+function headDate(v){for(const row of (v||[]).slice(0,12))for(const c of (row||[])){const m=String(c||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1])}return null}
 const resolving={};let resolveQ=Promise.resolve();
 function resolveTab(a){
   const sh=S.sheets[a.id];if(!sh||sh.status!=="ok"||resolving[a.id+sh.id])return;
@@ -2035,7 +2037,7 @@ function resolveTab(a){
       let tabs=sh.tabs;if(!tabs&&S.adapter.tabs){try{tabs=(await S.adapter.tabs(sh.id)).map(t=>t.name)}catch(e){}}
       if(!tabs||tabs.length<2)return;
       const B=await S.adapter.bundle([sh.id],{maxTabs:12,maxRows:220});const b=B&&B.find(x=>x&&x.id===sh.id);if(!b||!b.tabs)return;
-      const its=[];b.tabs.forEach((t,idx)=>{try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||null,values:t.values})}catch(e){}});
+      const its=[];b.tabs.forEach((t,idx)=>{try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||headDate(t.values),values:t.values})}catch(e){}});
       if(its.length<2)return;
       const fl=S.files[a.id],fm=(fl&&fl.list&&fl.list.find(f=>f.id===sh.id))||{};
       inferDates({created:fm.created||b.created,updated:fm.updated||b.updated},its);
