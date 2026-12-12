@@ -1087,7 +1087,7 @@ function boardItems(){
     else if(isTest(a))fare.push({a,u:3,ty:"test",lv:"warn",t:"Test da fare · "+SEDE[a.sede],btn:`<button class="mini pri" type="button" data-new="${testNew(a)}" data-aid="${a.id}">Test</button>`});
     else if(isTodo(a))fare.push({a,u:4,ty:"scheda",lv:"",t:a.status+" · "+SEDE[a.sede],btn:`<button class="mini" type="button" data-id="${a.id}">Apri</button>`});
     if(sc&&sc.rank===2)arrivo.push({a,u:+a.wk.end,ty:"cal",lv:"info",t:"Penultima · finisce "+GIORNI[a.wk.end.getDay()].slice(0,3)+" "+fd(a.wk.end)});
-    if(sg.level==="bad"||sg.level==="warn")guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,t:sg.reasons[0],btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`});
+    if(sg.level==="bad"||sg.level==="warn"){const at=alertAt(a,sg.reasons[0]);guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,t:sg.reasons[0]+(at?" · arrivato "+arrOf(at):""),btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`})}
   });
   const by=(x,y)=>x.u-y.u||x.a.name.localeCompare(y.a.name,"it");
   return{fare:fare.sort(by),arrivo:arrivo.sort(by),attesa:attesa.sort(by),guarda:guarda.sort(by)};
@@ -1112,7 +1112,7 @@ function viewOggi(){
   if(!S.athletes.length)return head+(S.load.state==="error"?`<div class="notice err">${esc(errText(S.load.err,S.mode==="claude"?"Notion":"Il backend"))}<br><button class="btn sm" type="button" data-act="reload">Riprova</button></div>`:`<p class="loading">Leggo atleti e schede…</p>`);
   const B=boardItems(),hasFb=!!(S.adapter&&S.adapter.caps.client),cut=fbCut(fbSeen());
   const ses=hasFb?fbSessions().filter(s=>s.at>new Date(Date.now()-2*864e5).toISOString()).slice(0,8):[];
-  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",t:(s.day||"Allenamento")+" · S"+s.week+" · "+whenOf(s.at)+(s.avg!=null?" · RPE medio "+String(s.avg).replace(".",","):"")}});
+  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",t:(s.day||"Allenamento")+" · S"+s.week+" · arrivato "+arrOf(s.at)+(s.avg!=null?" · RPE medio "+String(s.avg).replace(".",","):"")}});
   const nNew=rec.filter(x=>x.isNew).length,bad=B.guarda.some(x=>x.lv==="bad");
   const max=S.todoAll?99:8,tab=S.oggiTab==="f"?"f":"s",ff=S.oggiFbf||"tutto";
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
@@ -1228,6 +1228,12 @@ function fbSeen(){return store.get("fbseen",null)}
 function fbCut(v){return v||new Date(Date.now()-3*864e5).toISOString()}
 function fbNewCount(){const seen=fbSeen();return fbSessions().filter(s=>s.at>fbCut(seen)).length}
 function markFbSeen(){S.fbPrevSeen=fbCut(fbSeen());const ses=fbSessions();if(ses.length)store.set("fbseen",ses[0].at)}
+// Data d'arrivo di un feedback: "oggi 18:02 · 12/12", "ieri 09:10 · 11/12", "mer 10/12 18:30"
+function arrOf(iso){const d=new Date(iso);if(isNaN(d))return"";const t=today(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),df=Math.round((t-dd)/86400000),hm=p2(d.getHours())+":"+p2(d.getMinutes());
+  return(df===0?"oggi ":df===1?"ieri ":["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" ")+fd(d)+(d.getUTCHours()===12&&d.getUTCMinutes()===0?"":" "+hm)}
+// Quando è arrivato il feedback che ha fatto scattare l'avviso: la settimana citata nell'avviso, altrimenti l'ultimo feedback
+function alertAt(a,reason){if(/nessun|manca|non (ha|si allena|riesco)|senza/i.test(reason||""))return null;const m=String(reason||"").match(/sett\.\s*(\d+)/i);const L=S.fbLog.filter(x=>x.athleteId===a.id&&x.nota!=="Segnata dal coach"&&(!m||+x.week===+m[1]));
+  const n=coachSignal(a.id);if(!L.length)return n&&n.createdAt||null;return L.reduce((x,y)=>y.at>x?y.at:x,L[0].at)}
 function whenOf(iso){const d=new Date(iso);if(isNaN(d))return"";const t=today(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),df=Math.round((t-dd)/86400000);
   const hm=p2(d.getHours())+":"+p2(d.getMinutes());return df===0?"oggi "+hm:df===1?"ieri "+hm:df<7?["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" "+hm:fd(d)}
 function fbItem(s){
