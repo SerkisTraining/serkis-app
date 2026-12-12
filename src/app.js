@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const VERSION="3.4";
+const VERSION="3.5";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -1425,7 +1425,8 @@ function curSession(a){const t=S.tests[a.id];if(!t||!t.sessions||!t.sessions.len
 // Mandare il test al link del cliente: lo compila dal telefono, i risultati vanno nella colonna RISULTATO
 function testClientCard(a,ses){
   if(!S.adapter.caps.client||!S.adapter.clientTest)return"";
-  const secs=ses.P.sections.filter(x=>x.cols.some(c=>c.key==="ris"));if(!secs.length)return"";
+  const secs=ses.P.sections.filter(x=>x.cols.some(c=>c.key==="ris"));
+  if(!secs.length)return ses.P.sections.length?`<section class="cl-panel"><div class="cl-h"><h3>Test dal link cliente</h3><span class="pill warn">Non si può mandare</span></div><p class="hint">In questo foglio manca la colonna <b>RISULTATO</b> accanto a ESERCIZIO: senza, l'atleta non vede il test dal suo link. Aggiungi un'intestazione RISULTATO in ogni tabella (G1, G2…) e ricarica.</p></section>`:"";
   let tot=0,n=0;secs.forEach(sec=>sec.items.forEach(it=>{if(it.empty)return;tot++;if(cellOf(sec,it,"ris"))n++}));
   const c=S.clients[a.id],on=!!(c&&c.testSheet===ses.fileId&&(c.testTab||"")===(ses.tab||""));
   if(S.clientsState!=="ok"&&!c)return`<section class="cl-panel"><p class="loading">Controllo il link cliente…</p></section>`;

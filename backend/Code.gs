@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.0";
+const VERSION = "2.1";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -990,6 +990,7 @@ function testParse_(v) {
     if (!isHdr(r)) continue;
     const ei = u.indexOf("ESERCIZIO"), ri = u.findIndex(function (x) { return /^RISULTATO/.test(x); });
     const pi = u.findIndex(function (x) { return /^(PROTOCOLLO|SCHEMA)/.test(x); });
+    const ni = u.findIndex(function (x) { return /^NOTE/.test(x); });
     let title = "";
     for (let j = r - 1; j >= 0 && j >= r - 2; j--) { const f = (v[j] || []).map(String).filter(function (x) { return x.trim(); })[0]; if (f) { title = f.trim(); break; } }
     const g = { title: title && title.length <= 40 ? title : "Test " + (out.groups.length + 1), items: [] };
@@ -998,7 +999,7 @@ function testParse_(v) {
       if (isHdr(k) || isHdr(k + 1) || /OSSERVAZIONI GENERALI/.test(up(k).join(" "))) break;
       const rr = (v[k] || []).map(function (x) { return String(x == null ? "" : x).trim(); });
       if (!rr[ei]) continue;
-      g.items.push({ row: k + 1, col: ri + 1, ncol: ei + 1, name: rr[ei], prot: pi >= 0 ? (rr[pi] || "") : "", res: rr[ri] || "" });
+      g.items.push({ row: k + 1, col: ri + 1, ncol: ei + 1, name: rr[ei], prot: pi >= 0 ? (rr[pi] || "") : "", note: ni >= 0 && ni !== ri ? (rr[ni] || "") : "", res: rr[ri] || "" });
     }
     if (g.items.length) out.groups.push(g);
     r = k - 1;

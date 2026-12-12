@@ -424,6 +424,7 @@ function tEx(){
     <h1 class="ex-h1">${esc(x.name)}</h1>
     ${watch(x.links)}
     <div class="dose"><div class="lbl">PROTOCOLLO</div><div class="t">${x.prot?linkify(x.prot):"Segui le indicazioni del coach."}</div></div>
+    ${x.note?`<div class="dose"><div class="lbl">NOTA DEL COACH</div><div class="t">${linkify(x.note)}</div></div>`:""}
     ${pv?`<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><div class="lbl">L'ULTIMA VOLTA${/\d/.test(pv.when)?" · "+esc(pv.when):""}</div><div class="quote">“${esc(pv.res)}”</div></div>`:""}
     <div class="video">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">MANDA VIDEO</div><div style="font-size:14px;line-height:1.4">Registra questa prova e mandami il video su WhatsApp.</div></div></div>
     ${r?`<div class="was">Hai già inviato: “${esc(r)}”. Se invii di nuovo, lo sostituisci.</div>`:""}
