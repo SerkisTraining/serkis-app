@@ -422,7 +422,7 @@ function pinClient(a){
 }
 function signalOf(a){const c=coachSignal(a.id);if(c)return{level:c.signal,reasons:[c.text||"Segnale impostato da te"],manual:true,date:c.createdAt};return autoSignal(a)}
 const LV={ok:"Va bene",warn:"Da guardare",bad:"Attenzione",none:"Senza dati"};
-const isTest=a=>a.status==="Mandare test/testare";
+const isTest=a=>a.status==="Mandare test/testare"||a.status==="Testando";
 const isTodo=a=>a.status==="Da fare"||a.status==="In coda";
 // Da fare: scheda finita o all'ultima settimana, avviso rosso, test, atleta nuovo. In arrivo: penultima settimana.
 function bucket(a){
@@ -1036,7 +1036,7 @@ function testDoneOf(a){const c=S.clients[a.id];if(!c||!c.testDone)return null;co
   const d0=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(a.startD&&a.startD>=d0)return null;return d}
 function testSentOf(a){const c=S.clients[a.id];return!!(c&&c.testSheet&&!c.testDone)}
 /* ---- 3.6 · stato, settimane, giornate e test dall'app ---- */
-const STATI_C=[["Da fare","Scheda da preparare","bad"],["In coda","In attesa di partire",""],["Da mandare","Scheda pronta da inviare","warn"],["Mandare test/testare","Settimana test","info"],["In corso","Scheda in corso","ok"],["Fine collaborazione","Non più attivo",""]];
+const STATI_C=[["Da fare","Scheda da preparare","bad"],["In coda","In attesa di partire",""],["Da mandare","Scheda pronta da inviare","warn"],["Mandare test/testare","Settimana test","info"],["Testando","Sta facendo i test","info"],["In corso","Scheda in corso","ok"],["Fine collaborazione","Non più attivo",""]];
 function statiOf(a){if(a.src!=="vf")return STATI_C;const seen=[...new Set(S.athletes.filter(x=>x.src==="vf"&&x.status&&x.status!=="—").map(x=>x.status))];return seen.map(v=>[v,"",""])}
 function stCls(st){const x=STATI_C.find(y=>y[0]===st);return x?x[2]:""}
 function refreshA(a){a.wk=weekInfo(a.startD,a.dur);a.active=a.status!=="Fine collaborazione"}
@@ -1053,6 +1053,7 @@ function lunedi(){
   const dec=[],mt=[],ms=[];
   S.athletes.filter(a=>a.active).forEach(a=>{
     const sc=a.wk&&a.wk.scad,last=!!(sc&&sc.rank<=1);
+    if(a.status==="Testando"){const td=testDoneOf(a);ms.push({a,tag:"Settimana test",tl:"info",t:(td?"Test compilati il "+fd(td):"Sta facendo i test")+" · scheda per lunedì "+fd(nextMonday())});return}
     if(isTest(a)){if(testSentOf(a))ms.push({a,tag:"Settimana test",tl:"info",t:"Test mandato · scheda per lunedì "+fd(nextMonday())});else mt.push({a,tag:last?"Ultima sett.":"Test",tl:"warn",t:last?"Finisce "+fd(a.wk.end)+" · test da lunedì "+fd(nextMonday()):"Status: test da fare",undo:last});return}
     if(isTodo(a)){const td=testDoneOf(a);ms.push({a,tag:td?"Test fatti":last?"Ultima sett.":a.status,tl:td?"info":last?"warn":"",t:td?"Test compilati il "+fd(td)+" · prepara la scheda":last?"Finisce "+fd(a.wk.end)+" · scheda nuova da lunedì "+fd(nextMonday()):SEDE[a.sede],undo:last&&!td});return}
     if(last&&a.status==="In corso")dec.push({a,t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
