@@ -1050,23 +1050,28 @@ async function setAthlete(a,o,msg){
 }
 // Schede per il lunedì dopo: chi è all'ultima settimana (decidi tu), test da mandare, schede da mandare
 function lunedi(){
+  // Data della scheda nuova: lunedì dopo la fine della scheda; se in mezzo c'è la settimana di test, il lunedì dopo ancora
+  const nm=nextMonday(),mon=d=>addDays(d,-((d.getDay()+6)%7)),mx=d=>d<nm?nm:d;
+  const dueOf=a=>a.wk&&a.wk.end?mon(addDays(a.wk.end,1)):nm;
   const dec=[],mt=[],ms=[];
   S.athletes.filter(a=>a.active).forEach(a=>{
-    const sc=a.wk&&a.wk.scad,last=!!(sc&&sc.rank<=1);
-    if(a.status==="Testando"){const td=testDoneOf(a);ms.push({a,tag:"Settimana test",tl:"info",t:(td?"Test compilati il "+fd(td):"Sta facendo i test")+" · scheda per lunedì "+fd(nextMonday())});return}
-    if(isTest(a)){if(testSentOf(a))ms.push({a,tag:"Settimana test",tl:"info",t:"Test mandato · scheda per lunedì "+fd(nextMonday())});else mt.push({a,tag:last?"Ultima sett.":"Test",tl:"warn",t:last?"Finisce "+fd(a.wk.end)+" · test da lunedì "+fd(nextMonday()):"Status: test da fare",undo:last});return}
-    if(isTodo(a)){const td=testDoneOf(a);ms.push({a,tag:td?"Test fatti":last?"Ultima sett.":a.status,tl:td?"info":last?"warn":"",t:td?"Test compilati il "+fd(td)+" · prepara la scheda":last?"Finisce "+fd(a.wk.end)+" · scheda nuova da lunedì "+fd(nextMonday()):SEDE[a.sede],undo:last&&!td});return}
-    if(last&&a.status==="In corso")dec.push({a,t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
+    const sc=a.wk&&a.wk.scad,last=!!(sc&&sc.rank<=1),due=dueOf(a),td=testDoneOf(a),sent=testSentOf(a);
+    const tw=a.status==="Testando"||isTest(a)&&sent||isTodo(a)&&(sent||td);
+    if(tw){const d=mx(td?nm:addDays(due,7)),inTest=due<=today()||a.status==="Testando";
+      ms.push({a,d,tag:td?"Test fatti":inTest?"Settimana test":"Test dal "+fd(due),tl:"info",t:(td?"Test compilati il "+fd(td):inTest?"Sta facendo i test":"Test mandati · li fa dal "+fd(due))+" · scheda per lunedì "+fd(d),undo:isTodo(a)&&last&&!td&&!sent});return}
+    if(isTest(a)){mt.push({a,d:mx(due),tag:last?"Ultima sett.":"Test",tl:"warn",t:last?"Finisce "+fd(a.wk.end)+" · test da lunedì "+fd(mx(due)):"Status: test da fare",undo:last});return}
+    if(isTodo(a)){const d=mx(due);ms.push({a,d,tag:last?"Ultima sett.":a.status,tl:last?"warn":"",t:(last?"Finisce "+fd(a.wk.end)+" · ":"")+"scheda per lunedì "+fd(d),undo:last});return}
+    if(last&&a.status==="In corso")dec.push({a,d:mx(due),t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
   });
-  const by=(x,y)=>x.a.name.localeCompare(y.a.name,"it");
-  return{dec:dec.sort(by),mt:mt.sort(by),ms:ms.sort(by)};
+  const by=(x,y)=>(x.d-y.d)||x.a.name.localeCompare(y.a.name,"it");
+  return{dec:dec.sort(by),mt:mt.sort(by),ms:ms.sort(by),nm};
 }
 function lunItem(x,kind){
   const set=S.adapter&&S.adapter.caps.set,busy=S.busySet===x.a.id?"disabled":"";
   let btn="";
   if(kind==="dec")btn=set?`<span class="lu-b"><button class="mini" type="button" data-dec="test" data-aid="${x.a.id}" ${busy}>Manda test</button><button class="mini pri" type="button" data-dec="nuova" data-aid="${x.a.id}" ${busy}>Scheda nuova</button></span>`:`<button class="mini" type="button" data-id="${x.a.id}">Apri</button>`;
   else if(kind==="mt")btn=`<button class="mini pri" type="button" data-new="${testNew(x.a)}" data-aid="${x.a.id}">Prepara test</button>`;
-  else btn=`<button class="mini pri" type="button" data-new="scheda" data-aid="${x.a.id}" data-ndate="${iso(nextMonday())}">Prepara</button>`;
+  else btn=`<button class="mini pri" type="button" data-new="scheda" data-aid="${x.a.id}" data-ndate="${iso(x.d||nextMonday())}">Prepara</button>`;
   const undo=x.undo&&set?`<button class="mini lu-u" type="button" data-dec="undo" data-aid="${x.a.id}" title="Annulla la scelta" aria-label="Annulla la scelta" ${busy}>↺</button>`:"";
   return`<div class="bi"><button class="who" type="button" data-id="${x.a.id}"><b>${esc(x.a.name)}${x.tag?` <span class="pill ${x.tl}">${esc(x.tag)}</span>`:""}</b><small>${esc(x.t)}</small></button>${undo}${btn}</div>`;
 }
@@ -1113,14 +1118,14 @@ function viewOggi(){
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
   let h=head;
   const LU=lunedi(),nm=fd(nextMonday());
-  h+=`<div class="kp"><button class="k y" type="button" data-otab="s"><b>${LU.ms.length}</b><span>schede da fare per lunedì ${nm}</span></button><button class="k" type="button" data-otab="s"><b>${LU.mt.length}</b><span>test da mandare</span></button><button class="k${LU.dec.length?" r":""}" type="button" data-otab="s"><b>${LU.dec.length}</b><span>da decidere: test o scheda</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
+  h+=`<div class="kp"><button class="k y" type="button" data-otab="s"><b>${LU.ms.filter(x=>+x.d===+LU.nm).length}</b><span>schede per lunedì ${nm}${LU.ms.some(x=>+x.d>+LU.nm)?` · +${LU.ms.filter(x=>+x.d>+LU.nm).length} dopo`:""}</span></button><button class="k" type="button" data-otab="s"><b>${LU.mt.length}</b><span>test da mandare</span></button><button class="k${LU.dec.length?" r":""}" type="button" data-otab="s"><b>${LU.dec.length}</b><span>da decidere: test o scheda</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
   h+=`<div class="oseg" role="tablist" aria-label="Sezione">
     <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>per lunedì ${nm}</small></button>
     <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Da guardare</b><small>${B.guarda.length} avvisi${hasFb?" · "+nNew+" nuov"+(nNew===1?"o":"i"):""}</small>${bad?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
   </div>`;
   h+=`<div class="oggi2" data-tab="${tab}">`;
   const lul=(L,k,empty)=>L.length?`<div class="olist">${L.map(x=>lunItem(x,k)).join("")}</div>`:`<p class="oempty">${empty}</p>`;
-  h+=`<section class="obox o-sch" aria-label="Schede per lunedì"><div class="oh">${ic("scheda")}<h2>Schede per lunedì ${nm}</h2><span class="ocnt">${LU.dec.length+LU.mt.length+LU.ms.length}</span></div>`+
+  h+=`<section class="obox o-sch" aria-label="Schede per lunedì"><div class="oh">${ic("scheda")}<h2>Prossime schede</h2><span class="ocnt">${LU.dec.length+LU.mt.length+LU.ms.length}</span></div>`+
     oSub("Da decidere · ultima settimana",LU.dec.length)+lul(LU.dec,"dec","Niente da decidere.")+
     `<div class="ocols"><div>`+oSub("Mandare i test",LU.mt.length)+lul(LU.mt,"mt","Nessun test da mandare.")+
     `</div><div>`+oSub("Mandare la scheda",LU.ms.length)+lul(LU.ms,"ms","Nessuna scheda da mandare.")+
