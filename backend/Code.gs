@@ -921,6 +921,22 @@ function clientSheet_(c) {
   return out;
 }
 
+// Almeno un esercizio scritto sotto un'intestazione ESERCIZIO (senza: il cliente non vedrebbe la scheda)
+function hasEx_(values) {
+  const v = values || [];
+  for (let r = 0; r < v.length; r++) {
+    const row = v[r] || [];
+    for (let c = 0; c < row.length; c++) {
+      if (String(row[c] || "").trim().toUpperCase() !== "ESERCIZIO") continue;
+      // righe della tabella: fino alla prima riga del tutto vuota
+      for (let k = r + 1; k < v.length && (v[k] || []).some(function (x) { return String(x || "").trim(); }); k++) {
+        if (String((v[k] || [])[c] || "").trim()) return true;
+      }
+    }
+  }
+  return false;
+}
+
 const CLIENT_ACTIONS = {
   c_candidatura: function (req) { return candidatura_(req); },
   c_load: function (req) {
@@ -933,7 +949,7 @@ const CLIENT_ACTIONS = {
     try {
       let why = "";
       if (err) why = "errore: " + (err.message || err);
-      else if (r && r.sheet && !SK.parse(r.sheet.values).days.length) why = "nel foglio \"" + r.sheet.tab + "\" non trovo esercizi";
+      else if (r && r.sheet && !hasEx_(r.sheet.values)) why = "nel foglio \"" + r.sheet.tab + "\" non trovo esercizi";
       const ck = "warn:" + c.athleteId, cache = CacheService.getScriptCache();
       if (why && !cache.get(ck)) {
         cache.put(ck, "1", 21600);
