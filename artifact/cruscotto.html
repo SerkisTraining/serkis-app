@@ -1001,6 +1001,146 @@ body[data-view="oggi"] .main::after,body[data-view="impostazioni"] .main::after{
   .cal-past{display:block;width:100%;margin:0 0 8px;border:1px dashed var(--line-2);background:none;border-radius:11px;padding:8px;font-size:13px;font-weight:600;color:var(--ink-2)}
   .cal:not(.show-past) .cal-r.past{display:none}
 }
+
+/* ===== 3.6 · Oggi a contatori, schede per lunedì, stato e settimane dall'app ===== */
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kp .k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
+.kp .k b{font-family:var(--f-d);font-size:32px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.kp .k span{font-size:13px;color:var(--ink-2);font-weight:500;line-height:1.25}
+.kp .k.y{background:var(--y);border-color:var(--y);color:var(--y-ink)}.kp .k.y span{color:var(--y-ink)}
+.kp .k.r b{color:var(--bad)}.kp .k.b b{color:var(--info)}
+@media (max-width:700px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp .k b{font-size:26px}}
+.o-sch .ocols{margin-top:2px}
+.lu-b{display:flex;gap:6px;flex:none}
+.lu-u{padding:3px 8px}
+.bi .who b .pill{font-size:10.5px;padding:1px 7px;vertical-align:1px}
+@media (max-width:959px){.olist .bi:has(.lu-b){flex-wrap:wrap}.olist .bi .lu-b{width:100%;justify-content:flex-end}}
+/* stato */
+.stbtn{gap:6px}.stbtn svg{width:14px;height:14px}
+.stbtn.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.stbtn.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.stbtn.info{background:var(--info-soft);color:var(--info);border-color:transparent}.stbtn.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.st-panel{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}
+.st-panel .cl-h{margin-bottom:8px}.st-panel .cl-h .mut{font-size:12.5px;margin-left:auto}
+.st-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.st-o{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--bg-2);border-radius:11px;padding:8px 11px;min-height:44px}
+.st-o b{font-size:13.5px}.st-o small{font-size:12px;color:var(--ink-3)}
+.st-o[aria-pressed="true"]{border-color:var(--ink);background:var(--raised);box-shadow:inset 3px 0 0 var(--y)}
+/* settimane */
+.wkc{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}
+.wkc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.wkc-h h3{margin:0;font-family:var(--f-d);font-size:15px;font-weight:600}.wkc-h .mut{font-size:12.5px}
+.wkc-a{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wkc-q{font-size:13px;font-weight:600}
+.wkc-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin-bottom:8px}
+.wkc-w button{border:1px solid var(--line);background:var(--bg-2);border-radius:10px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;min-height:44px}
+.wkc-w b{font-size:12.5px}.wkc-w small{font-size:10.5px;color:var(--ink-3);min-height:1em}
+.wkc-w button.done{background:var(--ok-soft);border-color:transparent}.wkc-w button.done small{color:var(--ok)}
+.wkc-w button.now{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}.wkc-w button.now small{color:var(--on-ink);opacity:.75}
+.wkc-w button.sel{box-shadow:0 0 0 2px var(--y)}
+.wkc-d{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px}
+.wd{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--bg-2)}
+.wd span{display:flex;flex-direction:column;min-width:0}.wd b{font-size:13.5px}.wd small{font-size:12px;color:var(--ink-3)}
+.wd.ok{background:var(--ok-soft);border-color:transparent}.wd.ok small{color:var(--ok)}
+.wkc-t{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:8px;padding:8px 10px;border-radius:11px;background:var(--info-soft);color:var(--info);font-size:13px}
+/* chiudi colonne: solo computer, nella pagina atleta */
+.colbtn{display:none}
+@media (min-width:960px){
+  body[data-view="atleta"] .colbtn{display:inline-flex}
+  body.cols-off[data-view="atleta"] .shell{grid-template-columns:minmax(0,1fr)}
+  body.cols-off[data-view="atleta"] .side{display:none}
+  body.cols-off[data-view="atleta"]{--rail:76px}
+  body.cols-off[data-view="atleta"] .tabbar{padding-inline:12px}
+  body.cols-off[data-view="atleta"] .rail-brand,body.cols-off[data-view="atleta"] .rail-toggle{display:none}
+  body.cols-off[data-view="atleta"] .tb{justify-content:center;padding:11px 0;gap:0}
+  body.cols-off[data-view="atleta"] .tb>span:not(.pl),body.cols-off[data-view="atleta"] #tb-impostazioni span{display:none}
+  body.cols-off[data-view="atleta"] .badge{position:absolute;top:5px;left:auto;right:9px;min-width:17px;height:17px;font-size:10.5px;padding:0 4px;margin:0}
+}
+/* Da guardare: data e dolore leggibili subito */
+.bi.gi{align-items:flex-start;padding-block:10px}
+.bi.gi .who{gap:5px}
+.gi-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gi-h b{font-size:14px}
+.gi-d{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gi-c{display:flex;flex-wrap:wrap;gap:4px}
+.gi-c span{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--raised);color:var(--ink-2);line-height:1.35}
+.gi-c .bad{background:var(--bad-soft);color:var(--bad)}.gi-c .warn{background:var(--warn-soft);color:var(--warn)}.gi-c .ok{background:var(--ok-soft);color:var(--ok)}
+.bi.gi small{-webkit-line-clamp:2}
+/* ===== 3.7 · Coaching e Kineva separati, settimana in corso in primo piano, gestione con Simo, bozze ===== */
+:root{--kin-h:#2E7D6B;--kin-t:#E9F3EF;--kin-l:#B5D6CB;--kin-x:#1F5F50;--kin-d:#123F35}
+:root[data-theme="dark"]{--kin-h:#3E9A84;--kin-t:rgba(62,154,132,.10);--kin-l:rgba(62,154,132,.35);--kin-x:#8FD6C2;--kin-d:#8FD6C2}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--kin-h:#3E9A84;--kin-t:rgba(62,154,132,.10);--kin-l:rgba(62,154,132,.35);--kin-x:#8FD6C2;--kin-d:#8FD6C2}}
+.kp.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){.kp.kp5{grid-template-columns:repeat(2,minmax(0,1fr))}.kp.kp5 .k.tot{grid-column:1/-1}}
+.kp .k.tot{background:#131B2C;border-color:#131B2C;color:#F5F3EF}.kp .k.tot b{color:#F2C200}.kp .k.tot span{color:#F5F3EF}
+.kp .k.kc{border-top:4px solid var(--sch-h)}.kp .k.kk{border-top:4px solid var(--kin-h)}
+.lanes{display:flex;flex-wrap:wrap;gap:12px;padding:10px 10px 0;align-items:flex-start}
+.lane{flex:1 1 320px;min-width:0;border:1px solid;border-radius:16px;overflow:hidden;padding-bottom:10px}
+.lane.l-c{background:var(--surface);border-color:var(--sch-l)}
+.lane.l-k{background:var(--kin-t);border-color:var(--kin-l)}
+.lh{display:flex;align-items:baseline;gap:8px;padding:8px 12px}
+.lh h2{margin:0;font-family:var(--f-d);font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.lh small{font-size:12px;font-weight:600}
+.l-c .lh{background:var(--sch-h);color:var(--sch-ink)}.l-k .lh{background:var(--kin-h);color:#fff}
+.lnow-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 12px 7px}
+.lnow-h b{font-family:var(--f-d);font-size:14.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.lnow-h small{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink-3)}
+.lcnt{min-width:24px;height:22px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;background:#131B2C;color:#fff}
+.l-k .lcnt{background:var(--kin-d);color:#fff}
+:root[data-theme="dark"] .lcnt{background:var(--ink);color:var(--on-ink)}
+.olist.lnow{border:2px solid #131B2C;margin:0 8px}.l-k .olist.lnow{border-color:var(--kin-d)}
+:root[data-theme="dark"] .olist.lnow{border-color:var(--line-2)}
+.lane .oempty{margin:0 8px}
+.lnext{margin:12px 8px 0;padding:9px 11px;border:1px dashed var(--line-2);border-radius:12px;background:var(--bg-2)}
+.l-k .lnext{border-color:var(--kin-l);background:transparent}
+.lnext-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.lnext-h span{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.lnext-h small{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--ink-2);display:inline-flex;gap:5px;align-items:baseline}
+.lchip span{color:var(--ink-3);font-size:11.5px}
+.lchip:hover{border-color:var(--line-2);color:var(--ink)}
+.own{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;vertical-align:1px;white-space:nowrap}
+.own.mine{background:var(--raised);color:var(--ink-2);border:1px solid var(--line)}
+.own.sim{background:var(--info-soft);color:var(--info)}
+.o-sch .ofil{padding:10px 10px 0}
+.o-sch .ofil button[aria-pressed="true"]{background:#131B2C;border-color:#131B2C;color:#fff}
+/* pagina atleta: gestione e schede nel file */
+.a2{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:flex-start}
+.gcard{flex:1 1 300px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:column;gap:7px}
+.fcard{flex:2 1 420px}
+.gcard h3{margin:0;font-family:var(--f-d);font-size:15px;font-weight:600}
+.fc-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.gseg{align-self:flex-start}.gseg button{min-height:36px}
+.glab{font-size:12.5px;font-weight:600;color:var(--ink-3);margin-top:2px}
+.gsplit{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:13.5px/1.5 var(--f-b);padding:8px 10px}
+.ft{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px}
+.ft.old{opacity:.65}
+.ft-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ft-h span:first-child{display:flex;flex-direction:column;min-width:0}.ft-h b{font-size:13.5px}.ft-h small{font-size:12px;color:var(--ink-3)}
+.ft.draft{border:2px dashed var(--line-2);border-radius:12px;padding:9px 11px;background:var(--bg-2);margin-top:4px}
+.ft-c{display:flex;flex-wrap:wrap;gap:6px}
+.ftk{border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--ink-2);min-height:32px}
+.ftk.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.ft .ed-row{gap:6px;align-items:center}
+a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.sted{margin:4px 0 8px;padding:10px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.sted-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sted-l{font-size:12.5px;font-weight:600;color:var(--ink-3);min-width:130px}
+.sted-d{display:flex;align-items:center;gap:6px}.sted-d .mini{min-width:36px;min-height:34px;justify-content:center;font-size:15px}
+.sted-d .inp{min-height:34px}
+.sted .hint{margin:0}
+/* Nuovo: dove creo la scheda */
+.wopts{display:flex;flex-direction:column;gap:6px}
+.wopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px}
+.wopt b{font-size:14px}.wopt small{font-size:12.5px;color:var(--ink-3)}
+.wopt[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 11px}
+.o-sch{background:var(--bg-2);border-color:var(--line)}
+.o-sch .oh{background:#131B2C;color:#F5F3EF}
+.o-sch .ocnt{background:#F2C200;color:#131B2C}
+.bi-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 1px}.bi-tags:empty{display:none}
+.bi-tags .own{margin-left:0}
+.l-c .lh{background:#F2C200;color:#131B2C}.lane.l-c{border-color:#EAD38A;background:#FFFCF0}
+:root[data-theme="dark"] .lane.l-c{background:rgba(242,194,0,.05);border-color:rgba(242,194,0,.3)}
+.kp .k.kc{border-top-color:#F2C200}
 </style>
 <header class="bar gut">
   <div class="bar-in">
@@ -1220,6 +1360,11 @@ const SK=(()=>{
         out.nb=txt.split("\n").map(l=>l.replace(/^[•·\-\s]+/,"").trim()).filter(Boolean).map(l=>{const m=l.match(/^([^:]{2,40}):\s*(.+)$/);return m?{t:m[1].trim()+":",d:m[2].trim()}:{t:"",d:l}});
         continue;
       }
+      // Legenda del template Simonkey: "Nome: descrizione" riga per riga, nella cella sotto "LEGENDA…" (anche in colonne a destra)
+      const lg=row.findIndex(c=>/^LEGENDA/i.test(c));
+      if(lg>=0){const nx=(rows[r+1]||[])[lg]||"";nx.split("\n").forEach(l=>{const m=l.trim().match(/^([^:]{1,30}):\s*(.+)$/);if(m)out.methods[m[1].trim().toUpperCase()]=m[2].trim()});
+        if(first===lg){r++;cur=null;continue}}
+      if(/^IMPORTANTE\s*:/i.test(row[first])){row[first].split(/\n\s*\n/).forEach(b=>{const m=b.trim().match(/^([^:]{2,40}):\s*([\s\S]+)$/);out.nb.push(m?{t:m[1].trim()+":",d:m[2].trim()}:{t:"",d:b.trim()})});continue}
       if(/^METODI PRESENTI/i.test(row[first])){
         const nx=(rows[r+1]||[]).find(c=>c)||"";
         nx.split(/\n\s*\n/).forEach(b=>{const m=b.trim().match(/^([A-ZÀ-Ü][A-ZÀ-Ü0-9 \-]{1,24}):\s*([\s\S]+)$/);if(m)out.methods[m[1].trim().toUpperCase()]=m[2].trim()});
@@ -1233,6 +1378,8 @@ const SK=(()=>{
         out.days.push(cur);pendingDay=null;continue;
       }
       if(dm&&row.filter(c=>c).length<=3+12){pendingDay=dayName(dm);cur=null;continue}
+      // sezione con nome libero (es. "SPALLA", "MOBILITÀ") sopra la riga ESERCIZIO/FEEDBACK
+      if(row.filter(c=>c).length===1&&/^[A-ZÀ-Ü][A-ZÀ-Ü0-9 '\-]{2,24}$/.test(row[first].trim())&&(rows[r+1]||[]).some(c=>/^ESERCIZIO/i.test(c))){const t=row[first].trim().toLowerCase();pendingDay=t[0].toUpperCase()+t.slice(1);cur=null;continue}
       if(!cur)continue;
       let name=row[cur.cols.name]||"",dose=cur.cols.dose>=0?row[cur.cols.dose]||"":"";
       if(!name)continue;
@@ -1290,7 +1437,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.5";
+const VERSION="3.7";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -1330,13 +1477,14 @@ const S={
   load:{state:"idle",err:null,at:null},edit:null,editErr:null,saving:false,
   templates:null,tplErr:null,nSchema:null,nSchemaErr:null,nSchemaLoading:false,nuovo:null,created:null,creating:false,createErr:null,
   drafts:{},extra:{},nav:0,delArm:null,unlinkArm:false,setupErr:null,setupBusy:false,
-  clients:{},clientsState:"idle",clientOpen:false,clientBusy:false,fbLog:[],fbView:{mode:"week",week:null,day:0},pinned:{}
+  clients:{},gest:{},bozze:[],ftabs:{},oggiOwn:store.get("oggiOwn","tutti"),clientsState:"idle",clientOpen:false,clientBusy:false,fbLog:[],fbView:{mode:"week",week:null,day:0},pinned:{}
 };
 function applyTheme(t){document.documentElement.dataset.theme=t||"light";const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#131B2C"}
 applyTheme(store.get("theme","light"));
+function applyCols(){document.body.classList.toggle("cols-off",!!store.get("colsOff",false))}
 function applyRail(){const m=!!store.get("railMini",true);document.body.classList.toggle("rail-mini",m);const b=document.querySelector(".rail-toggle");if(b){b.setAttribute("aria-label",m?"Apri la barra laterale":"Chiudi la barra laterale");b.setAttribute("aria-expanded",String(!m))}
   document.querySelectorAll(".tb").forEach(t=>{const l=t.querySelector("span:not(.pl)");if(l)t.title=m?l.textContent:""})}
-document.addEventListener("DOMContentLoaded",applyRail);if(document.readyState!=="loading")setTimeout(applyRail,0);
+document.addEventListener("DOMContentLoaded",()=>{applyRail();applyCols()});if(document.readyState!=="loading")setTimeout(()=>{applyRail();applyCols()},0);
 (function(){const p=store.get("prefs",{});if(p.sede)S.filter.sede=p.sede;if(p.stato)S.filter.stato=p.stato;if(p.sort)S.sort=p.sort;if(p.tab)S.tab=p.tab})();
 function savePrefs(){store.set("prefs",{sede:S.filter.sede,stato:S.filter.stato,sort:S.sort,tab:S.tab})}
 
@@ -1420,6 +1568,7 @@ function colKey(label){
   if(u==="VOCE")return"ex";
   if(u.startsWith("SCHEMA")||/^(SET|SERIE)\s*[X×]\s*(REP|RIP)/.test(u))return"schema";if(u.startsWith("NOTE"))return"note";if(u.startsWith("FEEDBACK"))return"fb";
   if(/^SETT(IMANA)?\.?\s*#?\s*\d+$/.test(u))return"fb";
+  if(u==="DATI CLIENTE")return"cli";if(u==="DA SEGNARE")return"seg";if(u==="N°"||u==="N")return"num";
   if(u.startsWith("PROTOCOLLO"))return"prot";if(u.startsWith("RISULTATO"))return"ris";if(u==="SERIE")return"serie";
   if(u.startsWith("RIP"))return"rip";if(u.startsWith("RECUPERO"))return"rec";if(u.startsWith("TIPOLOGIA"))return"tipo";
   return"x";
@@ -1490,6 +1639,8 @@ function parseSheet(values){
       if(key!=="x"||adjacent||c===exCol)cols.push({c,label:t,key,week:key==="fb"?((t.match(/(\d+)\s*$/)||[])[1]?+(t.match(/(\d+)\s*$/)[1]):null):null});
     }
     if(slotCol<0&&exCol>0&&!row[exCol-1].trim())slotCol=exCol-1;
+    // template Simonkey: "GIORNO N" sta nella riga sotto le intestazioni
+    if(!title){const nx=(rows[i+1]||[]).filter(x=>x.trim());if(nx.length===1&&/^(GIORNO|SEDUTA|DAY)\s*\d+$/i.test(nx[0].trim()))title="Giorno "+nx[0].trim().replace(/^\D+/,"")}
     if(!title){
       for(let j=i-1;j>=0&&j>=i-3;j--){const f=rows[j].find(x=>x.trim());if(!f)continue;const t=f.trim();
         if(t.length<=60&&!/^(NOME|DATA|PERIODO)\b/i.test(t)&&!t.includes(":")&&!/^[─—-]+/.test(t)&&!/^➍|giornata no/i.test(t)){title=t;break}}
@@ -1708,7 +1859,7 @@ function pinClient(a){
 }
 function signalOf(a){const c=coachSignal(a.id);if(c)return{level:c.signal,reasons:[c.text||"Segnale impostato da te"],manual:true,date:c.createdAt};return autoSignal(a)}
 const LV={ok:"Va bene",warn:"Da guardare",bad:"Attenzione",none:"Senza dati"};
-const isTest=a=>a.status==="Mandare test/testare";
+const isTest=a=>a.status==="Mandare test/testare"||a.status==="Testando";
 const isTodo=a=>a.status==="Da fare"||a.status==="In coda";
 // Da fare: scheda finita o all'ultima settimana, avviso rosso, test, atleta nuovo. In arrivo: penultima settimana.
 function bucket(a){
@@ -1776,7 +1927,7 @@ function scriptAdapter(cfg){
     return j;
   }
   return{
-    kind:"script",batch:6,caps:{ai:false,notionWrite:true,client:true},
+    kind:"script",batch:6,caps:{ai:false,notionWrite:true,client:true,set:true},
     ping:()=>call("ping",{},20000),
     athletes:async fresh=>(await call("athletes",{fresh})).athletes,
     sheets:async(ids,fresh,gids)=>(await call("sheets",{ids,fresh,gids:gids||{}})).sheets,
@@ -1792,13 +1943,19 @@ function scriptAdapter(cfg){
     noteAdd:async n=>(await call("noteAdd",{note:n})).note,
     noteDel:n=>call("noteDel",{id:n.id}),
     clients:async()=>(await call("clients")).clients,
+    clientsAll:()=>call("clients"),
+    gestSet:(a,o)=>call("gestSet",Object.assign({athleteId:a.id,athleteName:a.name},o)),
+    draftSet:o=>call("draftSet",o,60000),
+    fileTabs:async id=>call("fileTabs",{sheetId:id},60000),
     clientLink:async(a,create)=>(await call("clientLink",{athleteId:a.id,athleteName:a.name,create:!!create})).client,
     clientSet:async(token,o)=>(await call("clientSet",Object.assign({token},o))).client,
     clientPin:(a,sheetId,tab,sig)=>call("clientPin",{athleteId:a.id,sheetId,tab,sig}),
     fbLog:async since=>(await call("fbLog",{since})).log,
     notionSchema:()=>call("notionSchema",{},60000),
     athleteNew:req=>call("athleteNew",req,90000),
-    clientTest:async(a,sheetId,tab,off)=>(await call("clientTest",{athleteId:a.id,athleteName:a.name,sheetId,tab,off:!!off})).client
+    clientTest:async(a,sheetId,tab,off)=>(await call("clientTest",{athleteId:a.id,athleteName:a.name,sheetId,tab,off:!!off})).client,
+    athleteSet:(a,o)=>call("athleteSet",Object.assign({athleteId:a.id,athleteName:a.name,src:a.src},o),60000),
+    dayMark:(a,o)=>call("dayMark",Object.assign({athleteId:a.id,athleteName:a.name},o))
   };
 }
 function claudeAdapter(mcp,sample){
@@ -1932,6 +2089,8 @@ function cacheLoad(){
 }
 function setSheet(aid,r){const P=parseSheet(r.values);const old=S.sheets[aid];S.sheets[aid]={status:"ok",id:r.id,tab:r.tab,tabs:r.tabs||(old&&old.id===r.id?old.tabs:null),values:r.values,url:r.url,P,an:analyze(P),picked:r.picked||null}}
 // File con più schede su fogli diversi: la scheda attuale è il foglio più recente (data nel foglio, stimata se manca)
+// Data di inizio scritta in intestazione (es. "6 settimane · 14/12/2026 - 24/01/2027" del template nuovo)
+function headDate(v){for(const row of (v||[]).slice(0,12))for(const c of (row||[])){const m=String(c||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1])}return null}
 const resolving={};let resolveQ=Promise.resolve();
 function resolveTab(a){
   const sh=S.sheets[a.id];if(!sh||sh.status!=="ok"||resolving[a.id+sh.id])return;
@@ -1943,7 +2102,7 @@ function resolveTab(a){
       let tabs=sh.tabs;if(!tabs&&S.adapter.tabs){try{tabs=(await S.adapter.tabs(sh.id)).map(t=>t.name)}catch(e){}}
       if(!tabs||tabs.length<2)return;
       const B=await S.adapter.bundle([sh.id],{maxTabs:12,maxRows:220});const b=B&&B.find(x=>x&&x.id===sh.id);if(!b||!b.tabs)return;
-      const its=[];b.tabs.forEach((t,idx)=>{try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||null,values:t.values})}catch(e){}});
+      const its=[];b.tabs.forEach((t,idx)=>{if(isHiddenDraft(sh.id,t.gid))return;try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||headDate(t.values),values:t.values})}catch(e){}});
       if(its.length<2)return;
       const fl=S.files[a.id],fm=(fl&&fl.list&&fl.list.find(f=>f.id===sh.id))||{};
       inferDates({created:fm.created||b.created,updated:fm.updated||b.updated},its);
@@ -1978,8 +2137,10 @@ async function loadClients(){
   S.clientsState="loading";
   try{
     const since=iso(addDays(today(),-120));
-    const [cl,lg]=await Promise.all([S.adapter.clients(),S.adapter.fbLog(since).catch(()=>[])]);
+    const [all,lg]=await Promise.all([S.adapter.clientsAll?S.adapter.clientsAll():S.adapter.clients().then(c=>({clients:c})),S.adapter.fbLog(since).catch(()=>[])]);
+    const cl=all.clients||[];
     S.clients={};cl.forEach(c=>{S.clients[c.athleteId]=c});S.fbLog=lg||[];S.clientsState="ok";
+    S.gest={};(all.gest||[]).forEach(g=>{S.gest[g.athleteId]=g});S.bozze=all.drafts||[];
   }catch(e){S.clientsState="error"}
   renderSoon();
 }
@@ -2135,9 +2296,18 @@ function defaultTitle(n){
   return"VF – "+a.name;
 }
 function notionDefault(a,kind){if(!a)return false;if(kind==="vf")return!a.valId;if(kind!=="scheda")return false;return!a.sheetId||!!(a.wk&&a.wk.scad&&a.wk.scad.rank<=1)}
+// 3.7 · file del cliente dove aggiungere il foglio nuovo (scheda: file della scheda attuale · test: ultimo file test)
+function nuovoTarget(n){
+  const a=n&&n.aid&&n.aid!=="__new"?byId(n.aid):null;if(!a)return null;
+  if(n.kind==="scheda"&&a.sheetId&&a.src==="coach"){const F=S.ftabs[a.id];return{id:a.sheetId,title:F&&F.title||"il file della scheda attuale"}}
+  if(/^test/.test(n.kind)){const c=S.clients[a.id];if(c&&c.testSheet)return{id:c.testSheet,title:"il file dei test"};
+    const fl=S.files[a.id];const f=fl&&fl.list&&fl.list.find(x=>x.kind==="test");if(f)return{id:f.id,title:f.title}}
+  return null;
+}
+function defaultTab(n){return n.kind==="scheda"?"Scheda dal "+fd(pd(n.date)):fdy(pd(n.date))}
 function initNuovo(kind,aid){
   const a=byId(aid);
-  S.nuovo={nc:null,kind:kind||"scheda",aid:aid||"",tpl:"",date:iso(kind&&kind!=="scheda"?today():nextMonday()),weeks:(a&&a.dur)||6,title:"",titleEdited:false,notion:notionDefault(a,kind||"scheda")};
+  S.nuovo={nc:null,kind:kind||"scheda",aid:aid||"",tpl:"",date:iso(kind&&kind!=="scheda"?today():nextMonday()),weeks:(a&&a.dur)||6,title:"",titleEdited:false,notion:notionDefault(a,kind||"scheda"),where:"same",tab:"",tabEdited:false};
   S.created=null;S.createErr=null;
   if(S.nuovo.kind==="cliente")ncStart(S.nuovo);
 }
@@ -2224,11 +2394,15 @@ async function doCreate(){
     try{a=await newAthlete(n);n.aid=a.id;n.nc=null}
     catch(e){S.createErr=e&&e.code==="input"?e.message:"Cliente non creato: "+errText(e,"Notion");S.creating=false;S.creatingStep=null;render();return}
   }
-  S.creatingStep="Creo il file…";render();
+  const tg=!isNew&&n.where==="same"&&(kind==="scheda"||kind==="test")?nuovoTarget(n):null;
+  const tabName=tg?((n.tabEdited?n.tab:defaultTab(n)).trim()||defaultTab(n)):"";
+  S.creatingStep=tg?"Aggiungo il foglio nel file…":"Creo il file…";render();
   try{
     const res=await S.adapter.create({templateId:tpl.id,kind,title,name:a.name,startDate:n.date,weeks:+n.weeks||6,
-      athleteId:a.id,src:a.src,setNotion:S.adapter.caps.notionWrite&&(isNew||n.notion)&&(kind==="scheda"||kind==="vf")});
-    S.created={id:res.id,url:res.url,title,kind,aid:a.id,name:a.name,notion:res.notion||{},isNew};
+      athleteId:a.id,src:a.src,intoId:tg?tg.id:null,tabName,setNotion:!tg&&S.adapter.caps.notionWrite&&(isNew||n.notion)&&(kind==="scheda"||kind==="vf")});
+    S.created={id:res.id,url:res.url,title:tg?tabName:title,kind,aid:a.id,name:a.name,notion:res.notion||{},isNew,same:!!tg,fileTitle:tg?tg.title:"",gid:res.gid||null,draft:!!res.draft};
+    if(res.draft)S.bozze=(S.bozze||[]).concat([res.draft]);
+    if(tg){delete S.ftabs[a.id];delete S.tests[a.id];S.creating=false;S.creatingStep=null;render();return}
     (S.extra[a.id]=S.extra[a.id]||[]).unshift({id:res.id,title,url:res.url,updated:new Date().toISOString(),lk:kind==="test"?"test":kind});
     delete S.files[a.id];delete S.tests[a.id];
     if(isNew||(res.notion&&res.notion.ok)){loadAll(true)}
@@ -2319,6 +2493,69 @@ function renderMain(){
 function testDoneOf(a){const c=S.clients[a.id];if(!c||!c.testDone)return null;const d=new Date(c.testDone);if(isNaN(d)||Date.now()-d>30*864e5)return null;
   const d0=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(a.startD&&a.startD>=d0)return null;return d}
 function testSentOf(a){const c=S.clients[a.id];return!!(c&&c.testSheet&&!c.testDone)}
+/* ---- 3.6 · stato, settimane, giornate e test dall'app ---- */
+const STATI_C=[["Da fare","Scheda da preparare","bad"],["In coda","In attesa di partire",""],["Da mandare","Scheda pronta da inviare","warn"],["Mandare test/testare","Settimana test","info"],["Testando","Sta facendo i test","info"],["In corso","Scheda in corso","ok"],["Fine collaborazione","Non più attivo",""]];
+function statiOf(a){if(a.src!=="vf")return STATI_C;const seen=[...new Set(S.athletes.filter(x=>x.src==="vf"&&x.status&&x.status!=="—").map(x=>x.status))];return seen.map(v=>[v,"",""])}
+function stCls(st){const x=STATI_C.find(y=>y[0]===st);return x?x[2]:""}
+function refreshA(a){a.wk=weekInfo(a.startD,a.dur);a.active=a.status!=="Fine collaborazione"}
+async function setAthlete(a,o,msg){
+  if(!S.adapter||!S.adapter.caps.set){toast("Disponibile solo nell'app");return false}
+  const prev={status:a.status,dur:a.dur};
+  if(o.status)a.status=o.status;if(o.weeks)a.dur=o.weeks;refreshA(a);S.busySet=a.id;render();
+  try{const r=await S.adapter.athleteSet(a,o);if(r&&r.client)S.clients[a.id]=Object.assign(S.clients[a.id]||{},r.client);toast(msg||"Salvato in Notion");return true}
+  catch(e){a.status=prev.status;a.dur=prev.dur;refreshA(a);toast("Non riesco a salvare: "+errText(e));return false}
+  finally{S.busySet=null;render()}
+}
+/* ---- 3.7 · Coaching e Kineva separati, gestione con Simo, bozze ---- */
+let _vfSrc=null,_vfSet=new Set();
+function vfNames(){if(_vfSrc!==S.athletes){_vfSrc=S.athletes;_vfSet=new Set(S.athletes.filter(x=>x.src==="vf").map(x=>norm(x.name).trim()))}return _vfSet}
+// Kineva: le persone del database Kineva (anche quando la scheda arriva dal Coaching). Le segue solo Serkis.
+function isKineva(a){return a.src==="vf"||/KINEVA/i.test(a.tag||"")||vfNames().has(norm(a.name).trim())}
+function gestOf(a){return(S.gest&&S.gest[a.id])||null}
+function shared(a){const g=gestOf(a);return!isKineva(a)&&!!g&&g.own==="simo"}
+function ownBadge(a){if(isKineva(a)||S.clientsState!=="ok")return"";const g=gestOf(a);
+  return shared(a)?`<span class="own sim">Con Simo${g.linkBy?" · link "+(g.linkBy==="simo"?"Simo":"mio"):""}</span>`:`<span class="own mine">Mia</span>`}
+function toccaMe(a){const g=gestOf(a);return!shared(a)||g.linkBy!=="simo"}
+function ownPass(a){const f=S.oggiOwn;if(f==="me")return toccaMe(a);if(f==="solo")return!shared(a);if(f==="simo")return shared(a);return true}
+function bozzeOf(a){return(S.bozze||[]).filter(d=>d.athleteId===a.id)}
+function openBozza(a){return bozzeOf(a).find(d=>!d.publishedAt)}
+function isHiddenDraft(sheetId,gid){return(S.bozze||[]).some(d=>d.sheetId===sheetId&&String(d.gid)===String(gid)&&!d.publishedAt)}
+function mondayOn(d){return addDays(d,-((d.getDay()+6)%7))}
+async function ensureFtabs(a,fresh){
+  if(!a.sheetId||!S.adapter||!S.adapter.fileTabs)return;const k=a.id,cur=S.ftabs[k];
+  if(cur&&!fresh&&(cur.status==="loading"||cur.status==="ok"&&cur.id===a.sheetId))return;
+  S.ftabs[k]={status:"loading",id:a.sheetId};renderSoon();
+  try{const r=await S.adapter.fileTabs(a.sheetId);S.ftabs[k]=Object.assign({status:"ok"},r)}catch(e){S.ftabs[k]={status:"error",id:a.sheetId,err:e}}
+  renderSoon();
+}
+// Schede per il lunedì dopo: chi è all'ultima settimana (decidi tu), test da mandare, schede da mandare
+function lunedi(){
+  // Data della scheda nuova: lunedì dopo la fine della scheda; se in mezzo c'è la settimana di test, il lunedì dopo ancora
+  const nm=nextMonday(),mon=d=>addDays(d,-((d.getDay()+6)%7)),mx=d=>d<nm?nm:d;
+  const dueOf=a=>a.wk&&a.wk.end?mon(addDays(a.wk.end,1)):nm;
+  const dec=[],mt=[],ms=[];
+  S.athletes.filter(a=>a.active).forEach(a=>{
+    const sc=a.wk&&a.wk.scad,last=!!(sc&&sc.rank<=1),due=dueOf(a),td=testDoneOf(a),sent=testSentOf(a);
+    const tw=a.status==="Testando"||isTest(a)&&sent||isTodo(a)&&(sent||td);
+    if(tw){const d=mx(td?nm:addDays(due,7)),inTest=due<=today()||a.status==="Testando";
+      ms.push({a,d,tag:td?"Test fatti":inTest?"Settimana test":"Test dal "+fd(due),tl:"info",t:(td?"Test compilati il "+fd(td):inTest?"Sta facendo i test":"Test mandati · li fa dal "+fd(due))+" · scheda per lunedì "+fd(d),undo:isTodo(a)&&last&&!td&&!sent});return}
+    if(isTest(a)){mt.push({a,d:mx(due),tag:last?"Ultima sett.":"Test",tl:"warn",t:last?"Finisce "+fd(a.wk.end)+" · test da lunedì "+fd(mx(due)):"Status: test da fare",undo:last});return}
+    if(isTodo(a)){const d=mx(due);ms.push({a,d,tag:last?"Ultima sett.":a.status,tl:last?"warn":"",t:(last?"Finisce "+fd(a.wk.end)+" · ":"")+"scheda per lunedì "+fd(d),undo:last});return}
+    if(last&&a.status==="In corso")dec.push({a,d:mx(due),tag:"Da decidere",tl:"warn",t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
+  });
+  const by=(x,y)=>(x.d-y.d)||x.a.name.localeCompare(y.a.name,"it");
+  return{dec:dec.sort(by),mt:mt.sort(by),ms:ms.sort(by),nm};
+}
+function lunItem(x,kind){
+  const set=S.adapter&&S.adapter.caps.set,busy=S.busySet===x.a.id?"disabled":"";
+  let btn="";
+  if(kind==="dec")btn=set?`<span class="lu-b"><button class="mini" type="button" data-dec="test" data-aid="${x.a.id}" ${busy}>Manda test</button><button class="mini pri" type="button" data-dec="nuova" data-aid="${x.a.id}" ${busy}>Scheda nuova</button></span>`:`<button class="mini" type="button" data-id="${x.a.id}">Apri</button>`;
+  else if(kind==="mt")btn=`<button class="mini pri" type="button" data-new="${testNew(x.a)}" data-aid="${x.a.id}">Prepara test</button>`;
+  else btn=`<button class="mini pri" type="button" data-new="scheda" data-aid="${x.a.id}" data-ndate="${iso(x.d||nextMonday())}">Prepara</button>`;
+  const undo=x.undo&&set?`<button class="mini lu-u" type="button" data-dec="undo" data-aid="${x.a.id}" title="Annulla la scelta" aria-label="Annulla la scelta" ${busy}>↺</button>`:"";
+  const bz=openBozza(x.a);
+  return`<div class="bi"><button class="who" type="button" data-id="${x.a.id}"><b>${esc(x.a.name)}</b><span class="bi-tags">${x.tag?`<span class="pill ${x.tl}">${esc(x.tag)}</span>`:""}${bz?`<span class="pill">Bozza</span>`:""}${ownBadge(x.a)}</span><small>${esc(x.t)}</small></button>${undo}${btn}</div>`;
+}
 function testNew(a){return a.sede==="stenika"?"test-presenza":a.src==="vf"?"vf":"test-online"}
 // Oggi diviso in due: Schede (cosa preparare) e Feedback (cosa guardare)
 function boardItems(){
@@ -2331,7 +2568,7 @@ function boardItems(){
     else if(isTest(a))fare.push({a,u:3,ty:"test",lv:"warn",t:"Test da fare · "+SEDE[a.sede],btn:`<button class="mini pri" type="button" data-new="${testNew(a)}" data-aid="${a.id}">Test</button>`});
     else if(isTodo(a))fare.push({a,u:4,ty:"scheda",lv:"",t:a.status+" · "+SEDE[a.sede],btn:`<button class="mini" type="button" data-id="${a.id}">Apri</button>`});
     if(sc&&sc.rank===2)arrivo.push({a,u:+a.wk.end,ty:"cal",lv:"info",t:"Penultima · finisce "+GIORNI[a.wk.end.getDay()].slice(0,3)+" "+fd(a.wk.end)});
-    if(sg.level==="bad"||sg.level==="warn")guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,t:sg.reasons[0],btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`});
+    if(sg.level==="bad"||sg.level==="warn"){const at=alertAt(a,sg.reasons[0]);guarda.push({a,u:sg.level==="bad"?0:1,ty:"alert",lv:sg.level,date:at?arrOf(at):"",chips:[[sg.reasons[0],sg.level]].concat(/dolor|fastidio/i.test(sg.reasons.join(" "))?[]:[]),t:sg.reasons.length>1?sg.reasons.slice(1,3).join(" · "):"",btn:`<button class="mini" type="button" data-id="${a.id}" data-jtab="feedback">Guarda</button>`})}
   });
   const by=(x,y)=>x.u-y.u||x.a.name.localeCompare(y.a.name,"it");
   return{fare:fare.sort(by),arrivo:arrivo.sort(by),attesa:attesa.sort(by),guarda:guarda.sort(by)};
@@ -2346,7 +2583,8 @@ const OI={
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
   fb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'
 };
-function bItem(x){return`<div class="bi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b><small>${esc(x.t)}</small></button>${x.btn||""}</div>`}
+function bItem(x){if(x.chips)return`<div class="bi gi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><span class="gi-h"><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b>${x.date?`<span class="gi-d">${esc(x.date)}</span>`:""}</span><span class="gi-c">${x.chips.map(c=>`<span class="${c[1]}">${esc(c[0])}</span>`).join("")}</span>${x.t?`<small>${esc(x.t)}</small>`:""}</button>${x.btn||""}</div>`;
+  return`<div class="bi"><span class="oi ${x.lv||""}" aria-hidden="true">${OI[x.ty]||""}</span><button class="who" type="button" data-id="${x.a.id}"${x.jtab?` data-jtab="${x.jtab}"`:""}><b>${esc(x.a.name)}${x.isNew?`<i class="onew" aria-label="nuovo"></i>`:""}</b><small>${esc(x.t)}</small></button>${x.btn||""}</div>`}
 function oSub(label,n){return`<div class="osub"><span>${label}</span><span>${n}</span></div>`}
 function oList(items,empty){return items.length?`<div class="olist">${items.map(bItem).join("")}</div>`:`<p class="oempty">${empty}</p>`}
 function viewOggi(){
@@ -2356,24 +2594,44 @@ function viewOggi(){
   if(!S.athletes.length)return head+(S.load.state==="error"?`<div class="notice err">${esc(errText(S.load.err,S.mode==="claude"?"Notion":"Il backend"))}<br><button class="btn sm" type="button" data-act="reload">Riprova</button></div>`:`<p class="loading">Leggo atleti e schede…</p>`);
   const B=boardItems(),hasFb=!!(S.adapter&&S.adapter.caps.client),cut=fbCut(fbSeen());
   const ses=hasFb?fbSessions().filter(s=>s.at>new Date(Date.now()-2*864e5).toISOString()).slice(0,8):[];
-  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",t:(s.day||"Allenamento")+" · S"+s.week+" · "+whenOf(s.at)+(s.avg!=null?" · RPE medio "+String(s.avg).replace(".",","):"")}});
+  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};const ch=[];
+    ch.push(s.painMax>0?["Dolore "+s.painEx.slice(0,2).join(", "),s.painMax>=4?"bad":"warn"]:["Nessun dolore","ok"]);
+    if(s.avg!=null)ch.push(["RPE "+String(s.avg).replace(".",",")+(s.hard.length?" · 10 su "+s.hard.join(", "):""),s.hard.length?"bad":s.avg>=8?"warn":""]);
+    if(s.skip.length)ch.push(["Saltato: "+s.skip.join(", "),"warn"]);
+    if(s.tec.length)ch.push(["Tecnica da rivedere: "+s.tec.join(", "),"warn"]);
+    if(s.part.length)ch.push(["Non chiuso: "+s.part.join(", "),"warn"]);
+    return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",date:arrOf(s.at),chips:ch,t:(s.day||"Allenamento")+" · sett. "+s.week+(s.note?" · «"+s.note+"»":"")}});
   const nNew=rec.filter(x=>x.isNew).length,bad=B.guarda.some(x=>x.lv==="bad");
   const max=S.todoAll?99:8,tab=S.oggiTab==="f"?"f":"s",ff=S.oggiFbf||"tutto";
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
   let h=head;
+  const LU=lunedi(),nmD=addDays(mondayOn(today()),7),nm=fd(nmD),nx=addDays(nmD,7);
+  const all=[].concat(LU.dec.map(x=>[x,"dec"]),LU.mt.map(x=>[x,"mt"]),LU.ms.map(x=>[x,"ms"])).filter(([x])=>ownPass(x.a));
+  const now=all.filter(([x])=>+x.d<=+nmD),later=all.filter(([x])=>+x.d>+nmD&&+x.d<=+nx);
+  const inAll=new Set(all.map(([x])=>x.a.id));
+  const pen=S.athletes.filter(a=>a.active&&a.wk&&a.wk.scad&&a.wk.scad.rank===2&&!inAll.has(a.id)&&ownPass(a));
+  const nK=now.filter(([x])=>isKineva(x.a)).length,nC=now.length-nK;
+  const nBz=(S.bozze||[]).filter(d=>!d.publishedAt&&byId(d.athleteId)).length;
+  h+=`<div class="kp kp5"><button class="k tot" type="button" data-otab="s"><b>${now.length}</b><span>schede che finiscono questa settimana</span></button><button class="k kc" type="button" data-otab="s"><b>${nC}</b><span>Coaching · per lunedì ${nm}</span></button><button class="k kk" type="button" data-otab="s"><b>${nK}</b><span>Kineva · per lunedì ${nm}</span></button><button class="k" type="button" data-otab="s"><b>${nBz}</b><span>bozze non ancora visibili</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
   h+=`<div class="oseg" role="tablist" aria-label="Sezione">
-    <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>${B.fare.length} da fare · ${B.arrivo.length} in arrivo</small></button>
-    <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Feedback</b><small>${B.guarda.length} da guardare${hasFb?" · "+nNew+" nuov"+(nNew===1?"o":"i"):""}</small>${bad?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
+    <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>${now.length} questa settimana</small></button>
+    <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Da guardare</b><small>${B.guarda.length} avvisi${hasFb?" · "+nNew+" nuov"+(nNew===1?"o":"i"):""}</small>${bad?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
   </div>`;
   h+=`<div class="oggi2" data-tab="${tab}">`;
-  // Schede
-  h+=`<section class="obox o-sch" aria-label="Schede"><div class="oh">${ic("scheda")}<h2>Schede</h2><span class="ocnt">${B.fare.length} da fare</span></div><div class="ocols"><div>`+
-    oSub("Da fare ora",B.fare.length)+oList(B.fare.slice(0,max),"Niente da preparare adesso.")+(B.fare.length>max?`<button class="omore" type="button" data-act="todo-all">Mostra tutte (${B.fare.length})</button>`:"")+
-    `</div><div>`+oSub("In arrivo · prossima settimana",B.arrivo.length)+oList(B.arrivo,"Nessuna scheda alla penultima settimana.")+
-    (B.attesa.length?oSub("In attesa",B.attesa.length)+oList(B.attesa,""):"")+`</div></div><button class="omore" type="button" data-go="calendario">Calendario delle scadenze</button></section>`;
+  const chip=(a,info)=>`<button type="button" class="lchip" data-id="${a.id}">${esc(a.name)}<span>${esc(info)}${shared(a)?" · Simo":""}</span></button>`;
+  const lane=k=>{const kin=k==="k",N=now.filter(([x])=>isKineva(x.a)===kin),L=later.filter(([x])=>isKineva(x.a)===kin),P=pen.filter(a=>isKineva(a)===kin),nn=L.length+P.length;
+    return`<section class="lane ${kin?"l-k":"l-c"}" aria-label="${kin?"Kineva":"Coaching"}"><div class="lh"><h2>${kin?"Kineva":"Coaching"}</h2><small>${kin?"fine programmi":"fine schede"}</small></div>
+      <div class="lnow-h"><b>Da fare questa settimana</b><span class="lcnt">${N.length}</span><small>nuova per lunedì ${nm}</small></div>
+      ${N.length?`<div class="olist lnow">${N.map(([x,kd])=>lunItem(x,kd)).join("")}</div>`:`<p class="oempty">Niente da fare questa settimana.</p>`}
+      ${nn?`<div class="lnext"><div class="lnext-h"><span>Settimana prossima · ${nn}</span><small>per lunedì ${fd(nx)}</small></div><div class="lchips">${L.map(([x])=>chip(x.a,x.tag||fd(x.d))).join("")}${P.map(a=>chip(a,a.wk.week+"/"+a.dur)).join("")}</div></div>`:""}
+    </section>`};
+  const own=[["tutti","Tutti"],["me","Tocca a me"],["solo","Solo miei"],["simo","Con Simo"]];
+  h+=`<section class="obox o-sch" aria-label="Schede"><div class="oh">${ic("scheda")}<h2>Prossime schede</h2><span class="ocnt">${now.length}</span></div>`+
+    `<div class="ofil">${own.map(([k,l])=>`<button type="button" data-oown="${k}" aria-pressed="${S.oggiOwn===k}">${l}</button>`).join("")}</div>`+
+    `<div class="lanes">${lane("c")}${lane("k")}</div><button class="omore" type="button" data-go="calendario">Calendario delle scadenze</button></section>`;
   // Feedback
   const showG=ff!=="nuovi",showR=ff!=="guarda",recL=ff==="nuovi"?rec.filter(x=>x.isNew):rec;
-  h+=`<section class="obox o-fb" aria-label="Feedback"><div class="oh">${ic("fb")}<h2>Feedback</h2>${hasFb&&nNew?`<span class="ocnt">${nNew} nuov${nNew===1?"o":"i"}</span>`:""}</div>`+
+  h+=`<section class="obox o-fb" aria-label="Feedback"><div class="oh">${ic("fb")}<h2>Da guardare</h2>${hasFb&&nNew?`<span class="ocnt">${nNew} nuov${nNew===1?"o":"i"}</span>`:""}</div>`+
     `<div class="ofil">${[["tutto","Tutto"],["guarda","Da guardare · "+B.guarda.length]].concat(hasFb?[["nuovi","Nuovi · "+nNew]]:[]).map(([k,l])=>`<button type="button" data-ofbf="${k}" aria-pressed="${ff===k}">${l}</button>`).join("")}</div>`+
     (showG?oSub("Da guardare",B.guarda.length)+oList(B.guarda,"Nessun avviso dai feedback."):"")+
     (hasFb&&showR?oSub("Arrivati di recente","ultimi 2 giorni")+oList(recL,S.clientsState==="loading"?"Carico i feedback…":ff==="nuovi"?"Nessun feedback nuovo.":"Nessun feedback negli ultimi due giorni."):"")+
@@ -2457,6 +2715,7 @@ function fbSessions(){
     const by={};s.rows.sort((a,b)=>a.at.localeCompare(b.at)).forEach(r=>{by[r.exercise||r.at]=r});const R=Object.values(by);
     const rp=R.map(r=>parseFloat(r.rpe)).filter(n=>!isNaN(n));
     s.hard=R.filter(r=>+r.rpe===10).map(r=>r.exercise);s.skip=R.filter(r=>r.skip==="si").map(r=>r.exercise+(r.why?": "+r.why:""));
+    s.painMax=R.reduce((m,r)=>Math.max(m,parseFloat(r.pain)||0),0);s.painEx=R.filter(r=>+r.pain>0).sort((a,b)=>b.pain-a.pain).map(r=>r.exercise+" "+r.pain+"/10");
     s.pain=R.filter(r=>+r.pain>=4).map(r=>r.exercise+" "+r.pain+"/10");s.avg=rp.length?Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10:null;
     s.tec=R.filter(r=>/rivedere/i.test(r.tec)).map(r=>r.exercise);
     s.part=R.filter(r=>r.skip!=="si"&&/^Non chiuso/i.test(r.why)).map(r=>r.exercise+(r.why.replace(/^Non chiuso:?\s*/i,"")?": "+r.why.replace(/^Non chiuso:?\s*/i,"").toLowerCase():""));
@@ -2469,6 +2728,12 @@ function fbSeen(){return store.get("fbseen",null)}
 function fbCut(v){return v||new Date(Date.now()-3*864e5).toISOString()}
 function fbNewCount(){const seen=fbSeen();return fbSessions().filter(s=>s.at>fbCut(seen)).length}
 function markFbSeen(){S.fbPrevSeen=fbCut(fbSeen());const ses=fbSessions();if(ses.length)store.set("fbseen",ses[0].at)}
+// Data d'arrivo di un feedback: "oggi 18:02 · 12/12", "ieri 09:10 · 11/12", "mer 10/12 18:30"
+function arrOf(iso){const d=new Date(iso);if(isNaN(d))return"";const t=today(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),df=Math.round((t-dd)/86400000),hm=p2(d.getHours())+":"+p2(d.getMinutes());
+  return(df===0?"oggi ":df===1?"ieri ":["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" ")+fd(d)+(d.getUTCHours()===12&&d.getUTCMinutes()===0?"":" "+hm)}
+// Quando è arrivato il feedback che ha fatto scattare l'avviso: la settimana citata nell'avviso, altrimenti l'ultimo feedback
+function alertAt(a,reason){if(/nessun|manca|non (ha|si allena|riesco)|senza/i.test(reason||""))return null;const m=String(reason||"").match(/sett\.\s*(\d+)/i);const L=S.fbLog.filter(x=>x.athleteId===a.id&&x.nota!=="Segnata dal coach"&&(!m||+x.week===+m[1]));
+  const n=coachSignal(a.id);if(!L.length)return n&&n.createdAt||null;return L.reduce((x,y)=>y.at>x?y.at:x,L[0].at)}
 function whenOf(iso){const d=new Date(iso);if(isNaN(d))return"";const t=today(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),df=Math.round((t-dd)/86400000);
   const hm=p2(d.getHours())+":"+p2(d.getMinutes());return df===0?"oggi "+hm:df===1?"ieri "+hm:df<7?["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" "+hm:fd(d)}
 function fbItem(s){
@@ -2537,12 +2802,94 @@ function viewAtleta(a){
   if(S.adapter.caps.client&&a.src==="coach")facts.push(["Pagina cliente",esc(S.clientsState!=="ok"?"…":S.clients[a.id]?(S.clients[a.id].active?"Attiva":"Disattivata"):"Da creare")]);
   const sc=a.active&&w&&w.scad;
   return`<div class="a-head">${avatar(a)}<div class="a-ttl"><h1>${esc(a.name)}</h1><p>${esc(sub)}</p></div>
+      ${S.adapter.caps.set&&a.status&&a.status!=="—"?`<button class="btn stbtn ${stCls(a.status)}" type="button" data-act="stato" aria-expanded="${!!S.stOpen}">Stato: ${esc(a.status)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:""}
+      <button class="btn colbtn" type="button" data-act="cols" title="Chiudi o apri le colonne a sinistra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>${document.body.classList.contains("cols-off")?"Apri colonne":"Chiudi colonne"}</button>
       <div class="a-acts">${main.map(btn).join("")}${rest.length?`<span class="a-more">${rest.map(btn).join("")}</span>`:""}</div></div>
     <div class="strip">${facts.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}${sc?`<div><small>Stato</small><span class="pill ${sc.rank===2?"info":sc.level}">${esc(sc.rank===2?"Penultima settimana":sc.label)}</span></div>`:""}</div>
+    ${S.stOpen?stPanel(a):""}${wkCard(a)}
+    ${gestCard(a)||fileCard(a)?`<div class="a2">${fileCard(a)}${gestCard(a)}</div>`:""}
     ${ns.lv&&ns.lv!=="ok"?`<div class="nbar ${ns.lv}"><span><b>${esc(ns.t)}:</b> ${esc(ns.p)}</span>${ns.b?`<span class="ed-row">${ns.b}</span>`:""}</div>`:""}
     ${S.clientOpen?clientPanel(a):""}
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div>
     <div id="tabbody">${tabBody(a)}</div>`;
+}
+function stPanel(a){
+  return`<section class="st-panel"><div class="cl-h"><h3>Stato di ${esc(a.name.split(" ")[0])}</h3><span class="mut">si salva in Notion</span></div><div class="st-opts">${statiOf(a).map(([v,d,c])=>`<button type="button" class="st-o ${c}" data-stset="${esc(v)}" aria-pressed="${a.status===v}" ${S.busySet===a.id?"disabled":""}><b>${esc(v)}</b>${d?`<small>${esc(d)}</small>`:""}</button>`).join("")}</div></section>`;
+}
+// Settimane della scheda: aggiungi/togli una settimana, giornate segnate come fatte
+function startEditor(a){
+  const e=S.stEd;if(!e||e.id!==a.id)return"";const busy=S.busySet===a.id?"disabled":"",end=addDays(e.start,e.weeks*7-1);
+  return`<div class="sted"><div class="sted-r"><span class="sted-l">Lunedì di partenza</span><span class="sted-d"><button class="mini" type="button" data-sted="-7" aria-label="Lunedì prima">‹</button><input class="inp" type="date" id="sted-date" value="${iso(e.start)}" aria-label="Lunedì di partenza"><button class="mini" type="button" data-sted="7" aria-label="Lunedì dopo">›</button></span></div>
+    <div class="sted-r"><span class="sted-l">Durata</span><span class="sted-d"><button class="mini" type="button" data-stedw="-1" aria-label="Togli una settimana" ${e.weeks<=1?"disabled":""}>−</button><b>${e.weeks} settimane</b><button class="mini" type="button" data-stedw="1" aria-label="Aggiungi una settimana">+</button></span></div>
+    <p class="hint">Inizia ${esc(GIORNI[e.start.getDay()]+" "+fdy(e.start))} · finisce ${esc(GIORNI[end.getDay()]+" "+fdy(end))}. Salvando aggiorno Data inizio e Durata in Notion e la riga del periodo nel foglio.</p>
+    <div class="ed-row"><button class="mini pri" type="button" data-act="sted-ok" ${busy}>Salva</button><button class="mini" type="button" data-act="sted-no">Annulla</button></div></div>`;
+}
+async function saveStart(a){
+  const e=S.stEd;if(!e||e.id!==a.id)return;const cs=curSheet(a),sh=cs&&!cs.alt&&cs.sh&&cs.sh.status==="ok"?cs.sh:shOf(a);
+  const prev={start:a.start,startD:a.startD,dur:a.dur};
+  a.start=iso(e.start);a.startD=e.start;a.dur=e.weeks;refreshA(a);S.busySet=a.id;render();
+  try{
+    const o={start:a.start,weeks:a.src==="coach"?e.weeks:null};
+    if(sh&&sh.id&&a.src==="coach")o.header={sheetId:sh.id,tab:sh.tab||"",start:a.start,weeks:e.weeks};
+    const r=await S.adapter.athleteSet(a,o);S.stEd=null;
+    toast("Inizio "+fd(e.start)+" · "+e.weeks+" settimane"+(r&&r.header&&r.header.ok===false?" · periodo nel foglio da sistemare a mano":""));
+    if(sh&&o.header)loadOneSheet(a,true);
+  }catch(x){a.start=prev.start;a.startD=prev.startD;a.dur=prev.dur;refreshA(a);toast("Non riesco a salvare: "+errText(x))}
+  finally{S.busySet=null;render()}
+}
+function startCard(a){
+  if(!S.adapter.caps.set||!(a.src==="coach"||a.src==="vf"))return"";
+  return`<section class="wkc"><div class="wkc-h"><h3>Inizio scheda</h3><span class="mut">${a.startD?esc(GIORNI[a.startD.getDay()]+" "+fdy(a.startD)):"non impostato"}</span><span class="wkc-a">${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted">Cambia inizio</button>`}</span></div>${startEditor(a)}</section>`;
+}
+function wkCard(a){
+  if(!S.adapter.caps.set||a.src!=="coach"||!a.startD||!a.dur)return startCard(a);
+  const w=a.wk,cur=w&&!w.future?Math.min(w.week,a.dur):1,sel=Math.min(S.wkSel&&S.wkSel[a.id]||cur,a.dur);
+  const P=skOf((curSheet(a)||{}).sh),days=P&&P.days?P.days.map(d=>d.label):[];
+  const busy=S.busySet===a.id?"disabled":"";
+  let h=`<section class="wkc"><div class="wkc-h"><h3>Settimane</h3><span class="mut">dal ${esc(fdy(a.startD))} · fine scheda ${esc(fdy(addDays(a.startD,a.dur*7-1)))}</span><span class="wkc-a">`;
+  if(S.wkArm&&S.wkArm.id===a.id){const n=a.dur+S.wkArm.d;h+=`<span class="wkc-q">${S.wkArm.d>0?"Aggiungi":"Togli"} una settimana: fine scheda ${esc(fd(addDays(a.startD,n*7-1)))}, ${n} settimane</span><button class="mini pri" type="button" data-act="wk-ok" ${busy}>Conferma</button><button class="mini" type="button" data-act="wk-no">Annulla</button>`}
+  else h+=`${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted" ${busy}>Cambia inizio</button>`}<button class="mini" type="button" data-wk="-1" ${a.dur<=Math.max(1,w&&!w.future?w.week:1)?"disabled":""} ${busy}>− Settimana</button><button class="mini pri" type="button" data-wk="1" ${busy}>+ Settimana</button>`;
+  h+=`</span></div>${startEditor(a)}<div class="wkc-w">${Array.from({length:a.dur},(_,i)=>i+1).map(n=>{const sd=sessionDates(a,n),k=days.filter(d=>sd[d]).length;return`<button type="button" class="${n===cur&&w&&!w.future?"now ":""}${days.length&&k>=days.length?"done ":""}${n===sel?"sel":""}" data-wks="${n}"><b>S${n}</b><small>${days.length?k+"/"+days.length:""}</small></button>`}).join("")}</div>`;
+  if(!days.length)h+=`<p class="hint">${(curSheet(a)||{}).loading?"Leggo la scheda…":"Giornate non lette dalla scheda."}</p>`;
+  else{const sd=sessionDates(a,sel),mk=S.fbLog.filter(x=>x.athleteId===a.id&&+x.week===sel&&x.nota==="Segnata dal coach").map(x=>x.day);
+    h+=`<div class="wkc-d">${days.map(d=>{const at=sd[d];const dt=at?new Date(at):null;return`<div class="wd${at?" ok":""}"><span><b>${esc(d)}</b><small>${at?"Fatta "+(isNaN(dt)?"":["dom","lun","mar","mer","gio","ven","sab"][dt.getDay()]+" "+fd(dt))+(mk.includes(d)?" · segnata da te":" · dall'atleta"):sel>cur&&w&&!w.future?"Settimana futura":"Da fare"}</small></span>${at?(mk.includes(d)?`<button class="mini" type="button" data-dayundo="${esc(d)}" ${busy}>Annulla</button>`:""):`<button class="mini pri" type="button" data-daydone="${esc(d)}" ${busy}>Segna fatta</button>`}</div>`}).join("")}</div>`}
+  if(isTest(a))h+=`<div class="wkc-t"><span>${testDoneOf(a)?"Test compilati il "+esc(fd(testDoneOf(a))):"Settimana test: quando ha fatto i test segnalo qui. I risultati li compili con Claude."}</span>${testDoneOf(a)?"":`<button class="mini pri" type="button" data-act="test-done" ${busy}>Segna test fatto</button>`}</div>`;
+  return h+`</section>`;
+}
+function gestCard(a){
+  if(!S.adapter.gestSet||a.src!=="coach"||isKineva(a))return"";
+  if(S.clientsState!=="ok")return`<section class="gcard"><h3>Gestione</h3><p class="loading">Carico…</p></section>`;
+  const g=gestOf(a)||{},sh=g.own==="simo",busy=S.gestBusy===a.id?"disabled":"";
+  return`<section class="gcard"><h3>Gestione</h3>
+    <div class="seg2 gseg" role="group" aria-label="Di chi è">${[["solo","Solo mia"],["simo","Con Simo"]].map(([k,l])=>`<button type="button" data-gown="${k}" class="${(g.own||"solo")===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
+    ${sh?`<span class="glab">Chi ha mandato il link al cliente</span><div class="seg2 gseg" role="group" aria-label="Link mandato da">${[["me","Io"],["simo","Simo"]].map(([k,l])=>`<button type="button" data-glink="${k}" class="${g.linkBy===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
+    <label class="glab" for="g-split">Come ci siamo divisi</label><textarea class="inp gsplit" id="g-split" rows="4" placeholder="Es. Io: forza e giornate A e C. Simo: mobilità, giornate B e D.">${esc(g.split||"")}</textarea><span class="hint">Si salva quando esci dal riquadro.</span>`:""}
+  </section>`;
+}
+function fileCard(a){
+  if(!S.adapter.fileTabs||!a.sheetId||a.src!=="coach")return"";
+  const F=S.ftabs[a.id];
+  let h=`<section class="gcard fcard"><div class="fc-h"><h3>Schede in questo file</h3><button class="lnk" type="button" data-act="ftabs-reload">Aggiorna</button></div>`;
+  if(!F||F.status==="loading")return h+`<p class="loading">Leggo i fogli…</p></section>`;
+  if(F.status==="error")return h+`<span class="err-t">${esc(errText(F.err,"Google Sheets"))}</span></section>`;
+  const t0=today(),busy=S.bzBusy?"disabled":"";
+  const list=F.tabs.filter(t=>t.ex||t.draft).map(t=>{const st=pd(t.start),en=st&&t.weeks?addDays(st,t.weeks*7-1):null;return Object.assign({st,en},t)});
+  const liveG=(list.filter(t=>t.st&&t.st<=t0&&!(t.draft&&!t.draft.publishedAt)).sort((x,y)=>y.st-x.st)[0]||{}).gid;
+  h+=`<p class="hint">${esc(F.title)} · un foglio per scheda, il link in Notion resta lo stesso.</p>`;
+  if(!list.length)return h+`<p class="hint">Nessun foglio con esercizi.</p></section>`;
+  h+=list.map(t=>{
+    const per=t.st?fd(t.st)+(t.en?" – "+fd(t.en):""):"senza data";
+    const url=F.url.replace(/#.*$/,"")+"#gid="+t.gid;
+    const d=t.draft;
+    if(d&&!d.publishedAt){const ok=d.mine&&(!shared(a)||d.simo);
+      return`<div class="ft draft"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}${t.weeks?" · "+t.weeks+" settimane":""}</small></span><span class="pill">Bozza · nascosta al cliente</span></div>
+        <div class="ft-c"><button type="button" class="ftk${d.mine?" on":""}" data-bz="mine" data-gid="${t.gid}" ${busy}>${d.mine?"✓":"○"} Mia parte finita</button>${shared(a)?`<button type="button" class="ftk${d.simo?" on":""}" data-bz="simo" data-gid="${t.gid}" ${busy}>${d.simo?"✓":"○"} Parte di Simo finita</button>`:""}</div>
+        <div class="ed-row"><button class="mini${ok?" pri":""}" type="button" data-bz="pub" data-gid="${t.gid}" ${busy}>Mostra al cliente</button><a class="mini" href="${esc(url)}" target="_blank" rel="noopener">Apri</a><span class="hint">${ok?"Tutto pronto.":d.mine?"Manca la parte di Simo: puoi mostrarla lo stesso.":"Spunta la tua parte quando hai finito."}</span></div></div>`}
+    const live=t.gid===liveG,fut=t.st&&t.st>t0,old=t.en&&t.en<t0&&!live;
+    const pill=d&&d.publishedAt&&fut?`<span class="pill ok">Visibile · parte il ${esc(fd(t.st))}</span>`:live?`<span class="pill ok">In corso · visibile</span>`:fut?`<span class="pill info">Parte il ${esc(fd(t.st))}</span>`:old?`<span class="pill dim">Finita</span>`:`<span class="pill dim">—</span>`;
+    return`<div class="ft${old?" old":""}"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}</small></span>${pill}</div>${d&&d.publishedAt&&fut?`<div class="ed-row"><span class="hint">Il cliente la vede in anteprima e continua a compilare quella in corso fino al ${esc(fd(t.st))}.</span><button class="mini" type="button" data-bz="unpub" data-gid="${t.gid}" ${busy}>Nascondi di nuovo</button></div>`:""}</div>`;
+  }).join("");
+  return h+`</section>`;
 }
 function tabPanoramica(a){
   let h=sigHtml(a);
@@ -2565,10 +2912,11 @@ function afterAtleta(a){
   if(!a)return;
   if(!a.sheetId&&!S.alt[a.id]&&(S.tab==="scheda"||S.tab==="carichi")&&!S.files[a.id])ensureFiles(a).then(fl=>{const f=fl&&fl.list&&fl.list.find(x=>x.kind==="scheda");if(f&&!S.alt[a.id]&&!a.sheetId){S.alt[a.id]={id:f.id,title:f.title,auto:true};renderSoon()}});
   if((S.tab==="scheda"||S.tab==="carichi")&&S.alt[a.id])ensureAlt(a);
-  if((S.tab==="scheda"||S.tab==="feedback"||S.tab==="panoramica")&&!S.alt[a.id]&&a.sheetId&&!shOf(a))loadOneSheet(a,false);
+  if((S.tab==="scheda"||S.tab==="feedback"||S.tab==="panoramica"||S.adapter.caps.set)&&!S.alt[a.id]&&a.sheetId&&!shOf(a))loadOneSheet(a,false);
   if(S.adapter.caps.client&&S.clientsState==="idle")loadClients();
   if(S.tab==="feedback"&&S.alt[a.id])ensureAlt(a);
   pinClient(a);
+  if(a.src==="coach"&&a.sheetId)ensureFtabs(a);
   if(S.tab==="scheda"&&a.sheetId&&!S.files[a.id])ensureFiles(a);
   if((S.tab==="scheda"||S.tab==="carichi")&&shOf(a)&&shOf(a).status==="error")missingFallback(a,shOf(a).err);
   if(S.tab==="test"&&!S.tests[a.id])ensureTests(a);
@@ -2680,7 +3028,14 @@ function itemHtml(sec,it,ctx){
   if(S.edit&&S.edit.sheetId===ctx.sheetId&&S.edit.r===it.r)return editorHtml(sec,it,ctx);
   const get=k=>cellOf(sec,it,k);let body="";
   if(sec.kind==="test"){
-    const ris=get("ris");
+    const ris=get("ris"),cli=get("cli");
+    if(sec.cols.some(c=>c.key==="cli")){
+      // template Simonkey: DATI CLIENTE = risultato dell'atleta (con «Fatica · Tecnica · commento»), RISULTATO = decisione del coach
+      const m=cli.match(/^([\s\S]*?)\s*[—-]\s*«([\s\S]*)»\s*$/),val=m?m[1].trim():cli,com=m?m[2].split("·").map(x=>x.trim()).filter(Boolean):[];
+      body=`<div class="res ${val?"":"none"}">${esc(val||"—")}</div>${com.length?`<div class="fbi"><div class="r">${com.map(x=>`<span class="${/fatica\s*(9|10)|da rivedere/i.test(x)?"bad":/fatica\s*[78]|così così/i.test(x)?"warn":/pulita|fatica\s*[1-4]\b/i.test(x)?"ok":""}">${esc(x)}</span>`).join("")}</div></div>`:""}`
+        +(ris?`<div class="ex-no"><b>Decisione coach:</b> ${esc(ris)}</div>`:"")
+        +(get("prot")?`<div class="ex-no"><b>Protocollo:</b> ${esc(get("prot"))}</div>`:"")+(get("seg")?`<div class="ex-no"><b>Da segnare:</b> ${esc(get("seg"))}</div>`:"")+(get("note")?`<div class="ex-no"><b>Note:</b> ${esc(get("note"))}</div>`:"");
+    }else
     body=`<div class="res ${ris?"":"none"}">${esc(ris||"—")}</div>${get("prot")?`<div class="ex-no">${esc(get("prot"))}</div>`:""}${get("note")?`<div class="ex-no">${esc(get("note"))}</div>`:""}`;
   }else{
     const schema=sec.cols.filter(c=>c.key==="schema").map(c=>(it.cells[c.c]||"").trim()).filter(Boolean).join("\n\n")||get("exs")||[get("serie")&&get("serie")+" serie",get("rip"),get("rec")&&"rec. "+get("rec")].filter(Boolean).join(" · ");
@@ -2717,7 +3072,7 @@ function testClientCard(a,ses){
   if(!S.adapter.caps.client||!S.adapter.clientTest)return"";
   const secs=ses.P.sections.filter(x=>x.cols.some(c=>c.key==="ris"));
   if(!secs.length)return ses.P.sections.length?`<section class="cl-panel"><div class="cl-h"><h3>Test dal link cliente</h3><span class="pill warn">Non si può mandare</span></div><p class="hint">In questo foglio manca la colonna <b>RISULTATO</b> accanto a ESERCIZIO: senza, l'atleta non vede il test dal suo link. Aggiungi un'intestazione RISULTATO in ogni tabella (G1, G2…) e ricarica.</p></section>`:"";
-  let tot=0,n=0;secs.forEach(sec=>sec.items.forEach(it=>{if(it.empty)return;tot++;if(cellOf(sec,it,"ris"))n++}));
+  let tot=0,n=0;secs.forEach(sec=>sec.items.forEach(it=>{if(it.empty)return;tot++;if(cellOf(sec,it,"cli")||cellOf(sec,it,"ris"))n++}));
   const c=S.clients[a.id],on=!!(c&&c.testSheet===ses.fileId&&(c.testTab||"")===(ses.tab||""));
   if(S.clientsState!=="ok"&&!c)return`<section class="cl-panel"><p class="loading">Controllo il link cliente…</p></section>`;
   if(!on)return`<section class="cl-panel"><div class="cl-h"><h3>Test dal link cliente</h3></div><p class="hint">${tot?`${esc(a.name.split(" ")[0])} lo compila dal telefono: risultato, fatica, tecnica e sensazioni di ogni prova finiscono nella colonna RISULTATO. Gli ricordo anche di mandarti i video.`:"Scrivi prima le prove (ESERCIZIO e PROTOCOLLO), poi lo mandi al cliente."}</p>
@@ -2746,7 +3101,7 @@ function tabTest(a){
   const ts=t.sessions.filter(s=>s.P.sections.some(x=>x.kind==="test")).slice(0,4);
   if(ts.length>1){
     const names=[],map={};
-    ts.forEach((s,si)=>s.P.sections.forEach(sec=>{if(sec.kind!=="test")return;sec.items.forEach(it=>{if(it.empty)return;const k=norm(it.ex);if(!map[k]){map[k]={name:it.ex.split("\n")[0],v:[]};names.push(k)}map[k].v[si]=cellOf(sec,it,"ris")})}));
+    ts.forEach((s,si)=>s.P.sections.forEach(sec=>{if(sec.kind!=="test")return;sec.items.forEach(it=>{if(it.empty)return;const k=norm(it.ex);if(!map[k]){map[k]={name:it.ex.split("\n")[0],v:[]};names.push(k)}map[k].v[si]=(cellOf(sec,it,"cli").split(/\s[—-]\s«/)[0]||cellOf(sec,it,"ris"))})}));
     const rows=names.filter(k=>map[k].v.filter(Boolean).length>=2);
     if(rows.length)h+=`<section class="sec"><div class="sec-h"><h3>Confronto test</h3><small>stessa prova in date diverse</small></div><div class="tw"><table><thead><tr><th>Prova</th>${ts.map(s=>`<th>${s.date?fd(s.date)+"/"+String(s.date.getFullYear()).slice(2):esc(s.tab)}</th>`).join("")}</tr></thead><tbody>${rows.map(k=>`<tr><td>${esc(map[k].name)}</td>${ts.map((s,i)=>`<td>${esc(map[k].v[i]||"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
   }
@@ -2890,6 +3245,9 @@ function viewNuovo(){
   if(S.created&&S.created.kind==="cliente"){const c=S.created;
     return h+`<div class="result" role="status"><strong>Cliente creato: ${esc(c.title)}</strong><span class="hint" style="color:var(--ink-2)">La riga è in Notion con i campi che hai scelto.</span><div class="actions"><button class="btn pri" type="button" data-act="nc-scheda">Crea la sua scheda</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri in Notion</a>`:""}<button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div></div>`;
   }
+  if(S.created&&S.created.same){const c=S.created,a=byId(c.aid)||{name:c.name||""};
+    return h+`<div class="result" role="status"><strong>Foglio «${esc(c.title)}» aggiunto in ${esc(c.fileTitle)}</strong><span class="hint" style="color:var(--ink-2)">${c.kind==="scheda"?"È in bozza: "+esc(a.name.split(" ")[0])+" non la vede finché non premi «Mostra al cliente» nella pagina atleta. Il link in Notion resta lo stesso.":"Il test è nel file che ha già. Quando hai scritto le prove, dalla tab Test premi «Manda al cliente»."}</span><div class="actions"><button class="btn pri" type="button" data-act="open-created">Vai all'atleta</button><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri il foglio</a><button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div></div>`;
+  }
   if(S.created){const c=S.created,a=byId(c.aid)||{name:c.name||""};
     const nt=c.notion&&c.notion.ok?(c.isNew?"Cliente creato in Notion con la scheda collegata.":"Notion aggiornato: è la scheda attuale di "+esc(a?a.name:"")+"."):c.notion&&c.notion.error?"Notion non aggiornato: "+esc(c.notion.error):"";
     h+=`<div class="result" role="status"><strong>Creato: ${esc(c.title)}</strong>${nt?`<span class="hint" style="color:var(--ink-2)">${nt}</span>`:""}<div class="actions"><button class="btn pri" type="button" data-act="open-created">Compila nell'app</button><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri in Google Sheets</a><button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div>${c.kind==="test"&&S.adapter.caps.client&&S.adapter.clientTest?`<span class="hint">Quando hai scritto le prove, dalla tab Test dell'atleta premi "Manda al cliente": lo compila dal suo link.</span>`:""}</div>`;
@@ -2910,6 +3268,12 @@ function viewNuovo(){
   const isNew=n.aid==="__new";if(isNew&&!n.nc)ncStart(n);
   const a=isNew?null:byId(n.aid),title=n.titleEdited?n.title:defaultTitle(n);
   const notionOk=S.adapter.caps.notionWrite&&(n.kind==="scheda"||n.kind==="vf");
+  if(a&&/^test/.test(n.kind)&&!S.files[a.id])ensureFiles(a);
+  if(a&&n.kind==="scheda"&&a.src==="coach"&&a.sheetId)ensureFtabs(a);
+  const tg=a&&(n.kind==="scheda"||/^test/.test(n.kind))&&S.adapter.fileTabs?nuovoTarget(n):null,same=!!tg&&n.where!=="new";
+  const whereH=tg?`<div class="fld"><span>Dove la creo</span><div class="wopts">
+      <button type="button" class="wopt" data-nwhere="same" aria-pressed="${same}"><b>Nuovo foglio nel file che ha già</b><small>${esc(tg.title)} · stesso link in Notion${n.kind==="scheda"?" · resta in bozza finché non la mostri al cliente":""}</small></button>
+      <button type="button" class="wopt" data-nwhere="new" aria-pressed="${!same}"><b>File nuovo</b><small>Copia del template in un file a parte</small></button></div></div>`:"";
   h+=`<form class="fgrid" id="newform" autocomplete="off">
     <div class="fld"><span>Cosa crei</span><div class="seg">${kinds.map(([k,l])=>`<button class="chip" type="button" data-nk="${k}" aria-pressed="${n.kind===k}">${l}</button>`).join("")}</div></div>
     <label class="fld"><span>Atleta</span><select id="nf-aid"><option value="">Scegli l'atleta</option>${canNew?`<option value="__new" ${isNew?"selected":""}>＋ Nuovo cliente…</option>`:""}${act.map(x=>`<option value="${x.id}" ${x.id===n.aid?"selected":""}>${esc(x.name)} · ${SEDE[x.sede]}</option>`).join("")}</select></label>
@@ -2917,10 +3281,11 @@ function viewNuovo(){
     <label class="fld"><span>Template</span>${S.tplLoading?`<span class="loading">Cerco i template su Drive…</span>`:S.tplErr?`<span class="err-t">${esc(errText(S.tplErr,"Google Drive"))}</span>`:tpls.length?`<select id="nf-tpl">${tpls.map(t=>`<option value="${t.id}" ${(n.tpl?n.tpl===t.id:def&&def.id===t.id)?"selected":""}>${esc(tplLabel(t))}</option>`).join("")}</select>`:`<span class="err-t">Nessun template di questo tipo su Drive.</span>`}</label>
     <label class="fld"><span>${n.kind==="scheda"?"Inizio scheda":"Data"}</span><input class="inp" id="nf-date" type="date" value="${n.date}"></label>
     ${n.kind==="scheda"?`<label class="fld"><span>Settimane</span><select id="nf-weeks">${[4,5,6,8].map(w=>`<option ${+n.weeks===w?"selected":""}>${w}</option>`).join("")}</select></label>`:""}
-    <label class="fld"><span>Nome del file</span><input class="inp" id="nf-title" value="${esc(title)}"></label>
-    ${notionOk&&isNew?`<p class="hint">La ${n.kind==="vf"?"valutazione":"scheda"} viene collegata in Notion al nuovo cliente${n.kind==="scheda"&&n.nc.db==="coach"?", con data inizio e durata":""}.</p>`:notionOk?`<label class="check"><input type="checkbox" id="nf-notion" ${n.notion?"checked":""}><span>Imposta in Notion come ${n.kind==="vf"?"valutazione":"scheda attuale"}${a?" di "+esc(a.name):""}${n.kind==="scheda"&&a?(a.src==="coach"?": link, data inizio e durata. Il link della scheda precedente resta nel campo.":": link e inizio programma."):"."}</span></label>`:n.kind==="scheda"||n.kind==="vf"?`<p class="hint">Il collegamento in Notion lo fa l'app installata; qui il file viene solo creato.</p>`:""}
+    ${whereH}
+    ${same?`<label class="fld"><span>Nome del foglio</span><input class="inp" id="nf-tab" value="${esc(n.tabEdited?n.tab:defaultTab(n))}"></label>`:`<label class="fld"><span>Nome del file</span><input class="inp" id="nf-title" value="${esc(title)}"></label>`}
+    ${same?"":notionOk&&isNew?`<p class="hint">La ${n.kind==="vf"?"valutazione":"scheda"} viene collegata in Notion al nuovo cliente${n.kind==="scheda"&&n.nc.db==="coach"?", con data inizio e durata":""}.</p>`:notionOk?`<label class="check"><input type="checkbox" id="nf-notion" ${n.notion?"checked":""}><span>Imposta in Notion come ${n.kind==="vf"?"valutazione":"scheda attuale"}${a?" di "+esc(a.name):""}${n.kind==="scheda"&&a?(a.src==="coach"?": link, data inizio e durata. Il link della scheda precedente resta nel campo.":": link e inizio programma."):"."}</span></label>`:n.kind==="scheda"||n.kind==="vf"?`<p class="hint">Il collegamento in Notion lo fa l'app installata; qui il file viene solo creato.</p>`:""}
     <div class="ed-row"><button class="btn red" type="submit" ${!(a||isNew)||!tpls.length||S.creating||(isNew&&!S.nSchema)?"disabled":""}>${S.creating?(S.creatingStep||"Creo il file…"):isNew?"Crea cliente e "+(n.kind==="scheda"?"scheda":"file"):"Crea"}</button>${S.createErr?`<span class="err-t">${esc(S.createErr)}</span>`:""}</div>
-    <p class="hint">Copia il template nella stessa cartella e compila nome${n.kind==="scheda"?" e periodo":" e data"}. Poi lo compili da qui, riga per riga.</p>
+    <p class="hint">${same?"Copia il template come primo foglio del file e compila nome"+(n.kind==="scheda"?" e periodo.":" e data."):"Copia il template nella stessa cartella e compila nome"+(n.kind==="scheda"?" e periodo":" e data")+". Poi lo compili da qui, riga per riga."}</p>
   </form>`;
   return h;
 }
@@ -2982,6 +3347,18 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.fbf){S.fbf=t.dataset.fbf;render();return}
   if(t.dataset.otab){S.oggiTab=t.dataset.otab;store.set("oggiTab",S.oggiTab);render();anim(".oggi2","fade");return}
   if(t.dataset.ofbf){S.oggiFbf=t.dataset.ofbf;render();return}
+  if(t.dataset.oown){S.oggiOwn=t.dataset.oown;store.set("oggiOwn",S.oggiOwn);render();return}
+  if(t.dataset.nwhere&&S.nuovo){S.nuovo.where=t.dataset.nwhere;render();return}
+  if(t.dataset.sted&&a&&S.stEd){S.stEd.start=addDays(S.stEd.start,+t.dataset.sted);render();return}
+  if(t.dataset.stedw&&a&&S.stEd){S.stEd.weeks=Math.max(1,Math.min(16,S.stEd.weeks+ +t.dataset.stedw));render();return}
+  if((t.dataset.gown||t.dataset.glink)&&a){const o=t.dataset.gown?{own:t.dataset.gown}:{linkBy:t.dataset.glink};S.gestBusy=a.id;S.gest[a.id]=Object.assign({athleteId:a.id,own:"solo",linkBy:"",split:""},S.gest[a.id]||{},o);render();
+    try{const r=await S.adapter.gestSet(a,o);if(r&&r.gest)S.gest[a.id]=r.gest}catch(e){toast("Non riesco a salvare: "+errText(e))}S.gestBusy=null;render();return}
+  if(t.dataset.bz&&a){const F=S.ftabs[a.id];if(!F||!F.tabs)return;const tb=F.tabs.find(x=>x.gid===t.dataset.gid);if(!tb||!tb.draft)return;const d=tb.draft,k=t.dataset.bz;
+    const o={sheetId:F.id,gid:tb.gid};if(k==="mine")o.mine=!d.mine;if(k==="simo")o.simo=!d.simo;if(k==="pub")o.publish=true;if(k==="unpub")o.publish=false;
+    S.bzBusy=true;render();
+    try{const r=await S.adapter.draftSet(o);if(r&&r.draft){tb.draft=r.draft;S.bozze=(S.bozze||[]).filter(x=>!(x.sheetId===r.draft.sheetId&&String(x.gid)===String(r.draft.gid))).concat([r.draft])}
+      if(k==="pub"||k==="unpub"){toast(k==="pub"?"Visibile al cliente"+(r&&r.notion&&r.notion.error?" · Notion non aggiornato: "+r.notion.error:""):"Nascosta di nuovo al cliente");loadAll(true)}}
+    catch(e){toast("Non riesco a salvare: "+errText(e))}S.bzBusy=false;render();return}
   if(t.dataset.themeset){store.set("theme",t.dataset.themeset);applyTheme(t.dataset.themeset);render();return}
   if(t.dataset.sede){S.filter.sede=t.dataset.sede;savePrefs();render();return}
   if(t.dataset.new){initNuovo(t.dataset.new,t.dataset.aid||"");if(t.dataset.ndate&&S.nuovo.kind==="scheda")S.nuovo.date=t.dataset.ndate;go("nuovo");return}
@@ -3007,7 +3384,27 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.clset&&a){const c=S.clients[a.id];if(!c)return;S.clientBusy=true;render();
     try{const n=await S.adapter.clientSet(c.token,{[t.dataset.clset]:!c[t.dataset.clset]});S.clients[a.id]=Object.assign(c,n)}catch(e){toast("Non riesco a salvare: "+errText(e))}
     S.clientBusy=false;render();return}
+  if(t.dataset.dec){const x=byId(t.dataset.aid);if(!x)return;const d=t.dataset.dec;
+    await setAthlete(x,{status:d==="test"?"Mandare test/testare":d==="nuova"?"Da fare":"In corso"},x.name+(d==="test"?": in «Mandare i test»":d==="nuova"?": in «Mandare la scheda»":": di nuovo da decidere"));return}
+  if(t.dataset.stset&&a){S.stOpen=false;if(t.dataset.stset!==a.status)await setAthlete(a,{status:t.dataset.stset},"Stato: "+t.dataset.stset);else render();return}
+  if(t.dataset.wk&&a){S.wkArm={id:a.id,d:+t.dataset.wk};render();return}
+  if(t.dataset.wks&&a){S.wkSel=S.wkSel||{};S.wkSel[a.id]=+t.dataset.wks;render();return}
+  if((t.dataset.daydone||t.dataset.dayundo)&&a){const undo=!!t.dataset.dayundo,day=t.dataset.daydone||t.dataset.dayundo,cur=a.wk&&!a.wk.future?Math.min(a.wk.week,a.dur):1,week=(S.wkSel&&S.wkSel[a.id])||cur,cs=curSheet(a);
+    S.busySet=a.id;render();
+    try{const r=await S.adapter.dayMark(a,{day,week,undo,date:iso(today()),sheetId:cs&&cs.sh&&cs.sh.id||a.sheetId,tab:cs&&cs.sh&&cs.sh.tab||""});
+      if(undo)S.fbLog=S.fbLog.filter(x=>!(x.athleteId===a.id&&+x.week===week&&x.day===day&&x.nota==="Segnata dal coach"));else if(r&&r.entry)S.fbLog.push(r.entry);
+      toast(undo?"Annullato":day+" segnata come fatta")}catch(e){toast("Non riesco a salvare: "+errText(e))}
+    S.busySet=null;render();return}
   const act=t.dataset.act;if(!act)return;
+  if(act==="stato"&&a){S.stOpen=!S.stOpen;render();return}
+  if(act==="cols"){const off=document.body.classList.toggle("cols-off");store.set("colsOff",off);render();return}
+  if(act==="wk-no"){S.wkArm=null;render();return}
+  if(act==="sted"&&a){const nm=nextMonday();S.stEd={id:a.id,start:a.startD?mondayOn(a.startD):nm,weeks:a.dur||6};render();return}
+  if(act==="sted-no"){S.stEd=null;render();return}
+  if(act==="sted-ok"&&a){saveStart(a);return}
+  if(act==="ftabs-reload"&&a){ensureFtabs(a,true);return}
+  if(act==="wk-ok"&&a&&S.wkArm){const n=a.dur+S.wkArm.d;S.wkArm=null;await setAthlete(a,{weeks:n},"Scheda di "+n+" settimane · fine "+fd(addDays(a.startD,n*7-1)));return}
+  if(act==="test-done"&&a){S.busySet=a.id;render();try{const r=await S.adapter.athleteSet(a,{testDone:true,status:"Da fare"});if(r&&r.client)S.clients[a.id]=Object.assign(S.clients[a.id]||{},r.client);else S.clients[a.id]=Object.assign(S.clients[a.id]||{},{testDone:new Date().toISOString()});a.status="Da fare";refreshA(a);toast("Test fatto · "+a.name.split(" ")[0]+" passa a «Da fare»")}catch(e){toast("Non riesco a salvare: "+errText(e))}S.busySet=null;render();return}
   if(act==="rail"){store.set("railMini",!store.get("railMini",true));applyRail();return}
   if(act==="menu"&&a){S.menu=true;renderSheet();return}
   if(act==="menu-close"){S.menu=false;renderSheet();return}
@@ -3043,6 +3440,7 @@ document.addEventListener("click",async ev=>{
   if(act==="nc-scheda"){const c=S.created;initNuovo("scheda",c.aid);S.nuovo.notion=true;render();return}
   if(act==="new-again"){initNuovo(S.nuovo?S.nuovo.kind:"scheda",S.nuovo?S.nuovo.aid:"");render();return}
   if(act==="open-created"){const c=S.created;const x=byId(c.aid);if(!x)return;
+    if(c.same){S.tab=c.kind==="scheda"?"panoramica":"test";if(c.kind!=="scheda")delete S.tests[x.id];S.prev="atleti";go("a-"+x.slug);return}
     if(c.kind==="scheda"&&x.sheetId!==c.id)S.alt[x.id]={id:c.id,title:c.title};
     S.tab=c.kind==="scheda"?"scheda":"test";if(c.kind!=="scheda"){delete S.tests[x.id];S.sessSel[x.id]=c.id+"|"}
     S.prev="atleti";go("a-"+x.slug);return}
@@ -3057,6 +3455,7 @@ document.addEventListener("input",ev=>{
   if(t.id==="nf-ncname"&&S.nuovo&&S.nuovo.nc){S.nuovo.nc.name=t.value;S.nuovo.nc.dupOk=false;const ti=$("#nf-title");if(ti&&!S.nuovo.titleEdited)ti.value=defaultTitle(S.nuovo);return}
   if(t.dataset&&t.dataset.ncp!=null&&S.nuovo&&S.nuovo.nc&&t.type!=="checkbox"){S.nuovo.nc.props[t.dataset.ncp]=t.value;S.nuovo.nc.touched[t.dataset.ncp]=1;return}
   if(t.id==="nf-date"){S.nuovo.date=t.value;return}
+  if(t.id==="nf-tab"&&S.nuovo){S.nuovo.tab=t.value;S.nuovo.tabEdited=true;return}
 });
 document.addEventListener("change",ev=>{
   const t=ev.target;
@@ -3069,6 +3468,9 @@ document.addEventListener("change",ev=>{
   if(t.id==="nf-weeks"){S.nuovo.weeks=+t.value;return}
   if(t.id==="nf-date"){S.nuovo.date=t.value;if(S.nuovo.nc)ncDefaults(S.nuovo);if(!S.nuovo.titleEdited||S.nuovo.nc)render();return}
   if(t.id==="nf-notion"){S.nuovo.notion=t.checked;return}
+  if(t.id==="sted-date"&&S.stEd){const d=pd(t.value);if(d){S.stEd.start=mondayOn(d);render()}return}
+  if(t.id==="g-split"){const a=byId(S.sel);if(!a)return;const v=t.value;const g=gestOf(a)||{};if((g.split||"")===v)return;S.gest[a.id]=Object.assign({athleteId:a.id,own:"simo",linkBy:""},g,{split:v});
+    S.adapter.gestSet(a,{split:v}).then(r=>{if(r&&r.gest)S.gest[a.id]=r.gest;toast("Divisione salvata")}).catch(e=>toast("Non riesco a salvare: "+errText(e)));return}
 });
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(pendingMain){const ae=document.activeElement;if(!(ae&&$("#main").contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render()}},0)});
 document.addEventListener("submit",async ev=>{
