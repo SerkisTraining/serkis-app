@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.4";
+const VERSION = "2.5";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -119,7 +119,10 @@ const ACTIONS = {
   athleteNew: athleteNew_,
   clientTest: clientTest_,
   athleteSet: athleteSet_,
-  dayMark: dayMark_
+  dayMark: dayMark_,
+  gestSet: gestSet_,
+  draftSet: draftSet_,
+  fileTabs: fileTabs_
 };
 
 function out_(o) {
@@ -510,11 +513,23 @@ function fbLines_(cell, weeks) {
 }
 
 function create_(req) {
+  if (req.intoId) return createInto_(req);
   const tpl = DriveApp.getFileById(req.templateId);
   const parents = tpl.getParents();
   const folder = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
   const copy = tpl.makeCopy(String(req.title || "Nuovo file"), folder);
   const ss = SpreadsheetApp.openById(copy.getId()), sh = ss.getSheets()[0];
+  fillNew_(sh, req);
+  SpreadsheetApp.flush();
+  let notion = { skipped: true };
+  if (req.setNotion && req.athleteId) {
+    try { notion = notionLink_(req, ss.getUrl()); } catch (e) { notion = { error: e.message }; }
+  }
+  return { id: copy.getId(), url: ss.getUrl(), tab: sh.getName(), notion: notion };
+}
+
+// Compila intestazione (nome, periodo o data) e righe feedback del foglio appena copiato dal template
+function fillNew_(sh, req) {
   const d = itDate_(req.startDate);
   const lr = Math.min(sh.getLastRow(), 8), lc = Math.min(sh.getLastColumn(), 8);
   if (lr > 0 && lc > 0) {
@@ -540,13 +555,7 @@ function create_(req) {
       }); });
     }
   }
-  if (req.kind === "test") { try { sh.setName(d); } catch (e) {} }
-  SpreadsheetApp.flush();
-  let notion = { skipped: true };
-  if (req.setNotion && req.athleteId) {
-    try { notion = notionLink_(req, ss.getUrl()); } catch (e) { notion = { error: e.message }; }
-  }
-  return { id: copy.getId(), url: ss.getUrl(), tab: sh.getName(), notion: notion };
+  if (req.kind === "test" && !req.intoId) { try { sh.setName(d); } catch (e) {} }
 }
 
 /* ---------- nuovo cliente in Notion ---------- */
@@ -719,7 +728,10 @@ function clientByToken_(token) {
 function clientUrl_(token) { return CLIENT_PAGE + "#t=" + token; }
 
 function clients_() {
-  return { clients: rows_(tab_("Clienti", CL_COLS), CL_COLS.length).map(clientRow_).map(function (c) { c.url = clientUrl_(c.token); return c; }) };
+  const out = { clients: rows_(tab_("Clienti", CL_COLS), CL_COLS.length).map(clientRow_).map(function (c) { c.url = clientUrl_(c.token); return c; }) };
+  try { out.gest = gestRows_(); } catch (e) { out.gest = []; }
+  try { out.drafts = draftRows_(); } catch (e) { out.drafts = []; }
+  return out;
 }
 
 function clientLink_(req) {
@@ -868,6 +880,9 @@ function tabByDate_(id, notionStart, gidHint) {
     }).filter(function (x) { return x.ex; });
     try { cache.put(k, JSON.stringify(tabs), 300); } catch (e) {}
   }
+  // 2.5 · schede in bozza (create dall'app, non ancora mostrate al cliente): il cliente non le vede
+  const hid = hiddenGids_(id);
+  tabs = tabs.filter(function (x) { return !hid[x.gid]; });
   if (!tabs.length) return null;
   const dated = tabs.filter(function (x) { return x.start; }), undated = tabs.filter(function (x) { return !x.start; });
   const maxStart = dated.reduce(function (m, x) { return x.start > m ? x.start : m; }, "");
@@ -1632,12 +1647,17 @@ function athleteSet_(req) {
     const map = { 4: "4 sett", 5: "5 set", 6: "6 set", 8: "8 set" };
     props["Durata scheda"] = { select: { name: map[w] || (w + " set") } };
   }
+  if (req.start && /^\d{4}-\d{2}-\d{2}$/.test(String(req.start))) props[req.src === "vf" ? "Inizio programma" : "Data inizio"] = { date: { start: String(req.start) } };
   if (Object.keys(props).length) {
     let r = notion_("/v1/pages/" + req.athleteId, "patch", { properties: props });
     // "Stato" delle pagine Kineva può essere una select invece di uno status
     if (r.code !== 200 && req.src === "vf" && props["Stato"]) r = notion_("/v1/pages/" + req.athleteId, "patch", { properties: { "Stato": { select: { name: String(req.status) } } } });
     if (r.code !== 200) throw notionErr_(r);
     CacheService.getScriptCache().remove("athletes");
+  }
+  // intestazione della scheda in corso ("6 settimane · 21/12/2026 - 31/01/2027") allineata a inizio e durata
+  if (req.header && req.header.sheetId && req.header.start && req.header.weeks) {
+    try { out.header = periodSync_(req.header.sheetId, req.header.gid, req.header.tab, req.header.start, req.header.weeks); } catch (e) { out.header = { error: e.message }; }
   }
   if (req.testDone != null) {
     clientLink_({ athleteId: req.athleteId, athleteName: req.athleteName, create: true });
@@ -1676,4 +1696,135 @@ function dayMark_(req) {
     const o = {}; FB_COLS.forEach(function (k, j) { o[k] = row[j]; });
     return { entry: o };
   } finally { lock.releaseLock(); }
+}
+
+
+/* ---------- 2.5 · gestione con Simo, bozze nello stesso file, inizio scheda ---------- */
+// Foglio "Gestione" nel file note: di chi è l'atleta (solo mia / con Simo), chi ha mandato il link, come ci siamo divisi
+const GE_COLS = ["athleteId", "athleteName", "own", "linkBy", "split", "updatedAt"];
+function gestRows_() {
+  const ss = SpreadsheetApp.openById(CONFIG.NOTES_ID), sh = ss.getSheetByName("Gestione");
+  if (!sh) return [];
+  return rows_(sh, GE_COLS.length).map(function (r) { const o = {}; GE_COLS.forEach(function (k, j) { o[k] = r[j]; }); return o; });
+}
+function gestSet_(req) {
+  if (!req.athleteId) throw new Error("Atleta mancante");
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = tab_("Gestione", GE_COLS), all = rows_(sh, GE_COLS.length);
+    let i = all.findIndex(function (r) { return r[0] === req.athleteId; });
+    const cur = i >= 0 ? all[i] : [req.athleteId, req.athleteName || "", "solo", "", "", ""];
+    const row = [req.athleteId, req.athleteName || cur[1],
+      req.own === "simo" || req.own === "solo" ? req.own : cur[2],
+      req.linkBy === "me" || req.linkBy === "simo" || req.linkBy === "" ? req.linkBy : cur[3],
+      req.split != null ? String(req.split).slice(0, 2000).replace(/^(?=[=+\-@])/, " ") : cur[4],
+      new Date().toISOString()];
+    const at = i >= 0 ? i + 2 : sh.getLastRow() + 1;
+    sh.getRange(at, 1, 1, row.length).setNumberFormat("@").setValues([row]);
+    const o = {}; GE_COLS.forEach(function (k, j) { o[k] = row[j]; });
+    return { gest: o };
+  } finally { lock.releaseLock(); }
+}
+
+// Foglio "Bozze": schede create come foglio nuovo nel file del cliente. Finché non le mostri, il link cliente non le vede.
+const BZ_COLS = ["athleteId", "athleteName", "sheetId", "gid", "tab", "kind", "start", "weeks", "createdAt", "mine", "simo", "publishedAt", "prevStart", "prevDur"];
+function draftRows_() {
+  const ss = SpreadsheetApp.openById(CONFIG.NOTES_ID), sh = ss.getSheetByName("Bozze");
+  if (!sh) return [];
+  return rows_(sh, BZ_COLS.length).map(function (r, i) { const o = {}; BZ_COLS.forEach(function (k, j) { o[k] = r[j]; }); o.row = i + 2; return o; });
+}
+function hiddenGids_(sheetId) {
+  const out = {};
+  try { draftRows_().forEach(function (d) { if (d.sheetId === sheetId && !d.publishedAt) out[String(d.gid)] = true; }); } catch (e) {}
+  return out;
+}
+// Copia il primo foglio del template dentro il file che il cliente ha già (stesso link in Notion)
+function createInto_(req) {
+  const dest = SpreadsheetApp.openById(req.intoId);
+  const src = SpreadsheetApp.openById(req.templateId).getSheets()[0];
+  const sh = src.copyTo(dest);
+  let name = String(req.tabName || (req.kind === "test" ? itDate_(req.startDate) : "Nuova scheda")).replace(/[\[\]*?:\/\\]/g, "-").slice(0, 90).trim() || "Nuova scheda";
+  if (dest.getSheetByName(name)) name = (name + " · " + itDate_(req.startDate)).slice(0, 95);
+  if (dest.getSheetByName(name)) name = (name + " " + Utilities.formatDate(new Date(), "Europe/Rome", "HHmmss")).slice(0, 99);
+  sh.setName(name);
+  dest.setActiveSheet(sh); dest.moveActiveSheet(1);
+  fillNew_(sh, req);
+  SpreadsheetApp.flush();
+  const gid = String(sh.getSheetId());
+  let draft = null;
+  if (req.kind === "scheda" && !req.visible) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const lg = tab_("Bozze", BZ_COLS);
+      const row = [req.athleteId || "", req.name || "", req.intoId, gid, name, "scheda", String(req.startDate || "").slice(0, 10), String(req.weeks || ""),
+        new Date().toISOString(), "", "", "", "", ""];
+      lg.getRange(lg.getLastRow() + 1, 1, 1, row.length).setNumberFormat("@").setValues([row]);
+      draft = {}; BZ_COLS.forEach(function (k, j) { draft[k] = row[j]; }); draft.row = lg.getLastRow();
+    } finally { lock.releaseLock(); }
+  }
+  CacheService.getScriptCache().removeAll(["tb2:" + req.intoId, "sh:" + req.intoId + "::", "athletes"]);
+  return { id: req.intoId, url: dest.getUrl() + "#gid=" + gid, tab: name, gid: gid, notion: { skipped: true, sameFile: true }, draft: draft };
+}
+// Spunte "mia parte / parte di Simo" e "Mostra al cliente" (publish) o "Nascondi di nuovo" (unpublish).
+// Mostrando una scheda nuova, Data inizio e Durata in Notion passano a quelle della scheda; nascondendola tornano come prima.
+function draftSet_(req) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = tab_("Bozze", BZ_COLS), all = draftRows_();
+    const d = all.filter(function (x) { return x.sheetId === req.sheetId && String(x.gid) === String(req.gid); })[0];
+    if (!d) throw new Error("Bozza non trovata");
+    const yn = function (v) { return v ? "si" : ""; };
+    if (req.mine != null) sh.getRange(d.row, 10).setValue(yn(req.mine));
+    if (req.simo != null) sh.getRange(d.row, 11).setValue(yn(req.simo));
+    let notion = null;
+    if (req.publish === true && !d.publishedAt) {
+      const pg = notion_("/v1/pages/" + d.athleteId, "get");
+      const P0 = pg.code === 200 ? (pg.json.properties || {}) : {};
+      const vf = !!P0["Scheda"] && !P0["Training Program"];
+      sh.getRange(d.row, 13, 1, 2).setNumberFormat("@").setValues([[pt_(vf ? P0["Inizio programma"] : P0["Data inizio"]) || "", vf ? "" : (pt_(P0["Durata scheda"]) || "")]]);
+      sh.getRange(d.row, 12).setValue(new Date().toISOString());
+      if (d.start && pg.code === 200) {
+        try { athleteSet_({ athleteId: d.athleteId, src: vf ? "vf" : "coach", start: d.start, weeks: vf ? null : d.weeks }); notion = { ok: true }; } catch (e) { notion = { error: e.message }; }
+      }
+    } else if (req.publish === false && d.publishedAt) {
+      sh.getRange(d.row, 12).setValue("");
+      if (d.prevStart) {
+        try {
+          const pg = notion_("/v1/pages/" + d.athleteId, "get"), P0 = pg.code === 200 ? (pg.json.properties || {}) : {};
+          const vf = !!P0["Scheda"] && !P0["Training Program"];
+          athleteSet_({ athleteId: d.athleteId, src: vf ? "vf" : "coach", start: d.prevStart.slice(0, 10), weeks: vf ? null : (parseInt(d.prevDur, 10) || null) }); notion = { ok: true };
+        } catch (e) { notion = { error: e.message }; }
+      }
+    }
+    CacheService.getScriptCache().removeAll(["tb2:" + d.sheetId, "athletes"]);
+    const n = draftRows_().filter(function (x) { return x.row === d.row; })[0];
+    return { draft: n, notion: notion };
+  } finally { lock.releaseLock(); }
+}
+// Fogli di un file con data in intestazione, esercizi sì/no e stato bozza (per la pagina atleta)
+function fileTabs_(req) {
+  const ss = SpreadsheetApp.openById(req.sheetId);
+  const dr = {}; draftRows_().forEach(function (d) { if (d.sheetId === req.sheetId) dr[String(d.gid)] = d; });
+  const tabs = ss.getSheets().slice(0, 20).map(function (sh, i) {
+    const lr = Math.min(sh.getLastRow(), 60), lc = Math.min(sh.getLastColumn(), 12);
+    const v = (lr > 0 && lc > 0) ? sh.getRange(1, 1, lr, lc).getDisplayValues() : [];
+    const dt = sheetDates_(v), gid = String(sh.getSheetId());
+    return { name: sh.getName(), gid: gid, pos: i, start: dt.start, weeks: dt.weeks, ex: hasEx_(v), draft: dr[gid] || null };
+  });
+  return { id: req.sheetId, title: ss.getName(), url: ss.getUrl(), tabs: tabs };
+}
+// Riscrive la riga del periodo nell'intestazione della scheda (template nuovo: "N settimane · …"; vecchio: cella accanto a PERIODO)
+function periodSync_(sheetId, gid, tab, start, weeks) {
+  const ss = SpreadsheetApp.openById(sheetId), all = ss.getSheets();
+  const sh = (gid && all.filter(function (x) { return String(x.getSheetId()) === String(gid); })[0]) || (tab && ss.getSheetByName(tab)) || all[0];
+  const lr = Math.min(sh.getLastRow(), 12), lc = Math.min(sh.getLastColumn(), 12);
+  if (lr < 1 || lc < 1) return { ok: false };
+  const v = sh.getRange(1, 1, lr, lc).getDisplayValues(), txt = periodo_({ weeks: weeks, startDate: start });
+  for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
+    const t = String(v[r][c] || "").trim();
+    if (/\d{1,2}\s*settimane/i.test(t) && /\d{1,2}\/\d{1,2}\/\d{4}/.test(t) || /^N settimane/i.test(t)) { sh.getRange(r + 1, c + 1).setValue(txt); return done(); }
+    if (t.toUpperCase() === "PERIODO" && c + 1 < lc) { sh.getRange(r + 1, c + 2).setValue(txt); return done(); }
+  }
+  return { ok: false, why: "riga del periodo non trovata" };
+  function done() { SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(["tb2:" + sheetId, "sh:" + sheetId + "::", "sh:" + sheetId + "::" + String(sh.getSheetId())]); return { ok: true, tab: sh.getName() }; }
 }

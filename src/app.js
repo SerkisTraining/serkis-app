@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const VERSION="3.6";
+const VERSION="3.7";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -40,7 +40,7 @@ const S={
   load:{state:"idle",err:null,at:null},edit:null,editErr:null,saving:false,
   templates:null,tplErr:null,nSchema:null,nSchemaErr:null,nSchemaLoading:false,nuovo:null,created:null,creating:false,createErr:null,
   drafts:{},extra:{},nav:0,delArm:null,unlinkArm:false,setupErr:null,setupBusy:false,
-  clients:{},clientsState:"idle",clientOpen:false,clientBusy:false,fbLog:[],fbView:{mode:"week",week:null,day:0},pinned:{}
+  clients:{},gest:{},bozze:[],ftabs:{},oggiOwn:store.get("oggiOwn","tutti"),clientsState:"idle",clientOpen:false,clientBusy:false,fbLog:[],fbView:{mode:"week",week:null,day:0},pinned:{}
 };
 function applyTheme(t){document.documentElement.dataset.theme=t||"light";const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#131B2C"}
 applyTheme(store.get("theme","light"));
@@ -506,6 +506,10 @@ function scriptAdapter(cfg){
     noteAdd:async n=>(await call("noteAdd",{note:n})).note,
     noteDel:n=>call("noteDel",{id:n.id}),
     clients:async()=>(await call("clients")).clients,
+    clientsAll:()=>call("clients"),
+    gestSet:(a,o)=>call("gestSet",Object.assign({athleteId:a.id,athleteName:a.name},o)),
+    draftSet:o=>call("draftSet",o,60000),
+    fileTabs:async id=>call("fileTabs",{sheetId:id},60000),
     clientLink:async(a,create)=>(await call("clientLink",{athleteId:a.id,athleteName:a.name,create:!!create})).client,
     clientSet:async(token,o)=>(await call("clientSet",Object.assign({token},o))).client,
     clientPin:(a,sheetId,tab,sig)=>call("clientPin",{athleteId:a.id,sheetId,tab,sig}),
@@ -661,7 +665,7 @@ function resolveTab(a){
       let tabs=sh.tabs;if(!tabs&&S.adapter.tabs){try{tabs=(await S.adapter.tabs(sh.id)).map(t=>t.name)}catch(e){}}
       if(!tabs||tabs.length<2)return;
       const B=await S.adapter.bundle([sh.id],{maxTabs:12,maxRows:220});const b=B&&B.find(x=>x&&x.id===sh.id);if(!b||!b.tabs)return;
-      const its=[];b.tabs.forEach((t,idx)=>{try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||headDate(t.values),values:t.values})}catch(e){}});
+      const its=[];b.tabs.forEach((t,idx)=>{if(isHiddenDraft(sh.id,t.gid))return;try{const P=parseSheet(t.values);if(P.kind!=="scheda"||!hasPlan(P)||!P.sections.some(x=>x.items.some(i=>!i.empty)))return;its.push({idx,name:t.name,num:numOfTab(t.name),when:P.meta.when||headDate(t.values),values:t.values})}catch(e){}});
       if(its.length<2)return;
       const fl=S.files[a.id],fm=(fl&&fl.list&&fl.list.find(f=>f.id===sh.id))||{};
       inferDates({created:fm.created||b.created,updated:fm.updated||b.updated},its);
@@ -696,8 +700,10 @@ async function loadClients(){
   S.clientsState="loading";
   try{
     const since=iso(addDays(today(),-120));
-    const [cl,lg]=await Promise.all([S.adapter.clients(),S.adapter.fbLog(since).catch(()=>[])]);
+    const [all,lg]=await Promise.all([S.adapter.clientsAll?S.adapter.clientsAll():S.adapter.clients().then(c=>({clients:c})),S.adapter.fbLog(since).catch(()=>[])]);
+    const cl=all.clients||[];
     S.clients={};cl.forEach(c=>{S.clients[c.athleteId]=c});S.fbLog=lg||[];S.clientsState="ok";
+    S.gest={};(all.gest||[]).forEach(g=>{S.gest[g.athleteId]=g});S.bozze=all.drafts||[];
   }catch(e){S.clientsState="error"}
   renderSoon();
 }
@@ -853,9 +859,18 @@ function defaultTitle(n){
   return"VF – "+a.name;
 }
 function notionDefault(a,kind){if(!a)return false;if(kind==="vf")return!a.valId;if(kind!=="scheda")return false;return!a.sheetId||!!(a.wk&&a.wk.scad&&a.wk.scad.rank<=1)}
+// 3.7 · file del cliente dove aggiungere il foglio nuovo (scheda: file della scheda attuale · test: ultimo file test)
+function nuovoTarget(n){
+  const a=n&&n.aid&&n.aid!=="__new"?byId(n.aid):null;if(!a)return null;
+  if(n.kind==="scheda"&&a.sheetId&&a.src==="coach"){const F=S.ftabs[a.id];return{id:a.sheetId,title:F&&F.title||"il file della scheda attuale"}}
+  if(/^test/.test(n.kind)){const c=S.clients[a.id];if(c&&c.testSheet)return{id:c.testSheet,title:"il file dei test"};
+    const fl=S.files[a.id];const f=fl&&fl.list&&fl.list.find(x=>x.kind==="test");if(f)return{id:f.id,title:f.title}}
+  return null;
+}
+function defaultTab(n){return n.kind==="scheda"?"Scheda dal "+fd(pd(n.date)):fdy(pd(n.date))}
 function initNuovo(kind,aid){
   const a=byId(aid);
-  S.nuovo={nc:null,kind:kind||"scheda",aid:aid||"",tpl:"",date:iso(kind&&kind!=="scheda"?today():nextMonday()),weeks:(a&&a.dur)||6,title:"",titleEdited:false,notion:notionDefault(a,kind||"scheda")};
+  S.nuovo={nc:null,kind:kind||"scheda",aid:aid||"",tpl:"",date:iso(kind&&kind!=="scheda"?today():nextMonday()),weeks:(a&&a.dur)||6,title:"",titleEdited:false,notion:notionDefault(a,kind||"scheda"),where:"same",tab:"",tabEdited:false};
   S.created=null;S.createErr=null;
   if(S.nuovo.kind==="cliente")ncStart(S.nuovo);
 }
@@ -942,11 +957,15 @@ async function doCreate(){
     try{a=await newAthlete(n);n.aid=a.id;n.nc=null}
     catch(e){S.createErr=e&&e.code==="input"?e.message:"Cliente non creato: "+errText(e,"Notion");S.creating=false;S.creatingStep=null;render();return}
   }
-  S.creatingStep="Creo il file…";render();
+  const tg=!isNew&&n.where==="same"&&(kind==="scheda"||kind==="test")?nuovoTarget(n):null;
+  const tabName=tg?((n.tabEdited?n.tab:defaultTab(n)).trim()||defaultTab(n)):"";
+  S.creatingStep=tg?"Aggiungo il foglio nel file…":"Creo il file…";render();
   try{
     const res=await S.adapter.create({templateId:tpl.id,kind,title,name:a.name,startDate:n.date,weeks:+n.weeks||6,
-      athleteId:a.id,src:a.src,setNotion:S.adapter.caps.notionWrite&&(isNew||n.notion)&&(kind==="scheda"||kind==="vf")});
-    S.created={id:res.id,url:res.url,title,kind,aid:a.id,name:a.name,notion:res.notion||{},isNew};
+      athleteId:a.id,src:a.src,intoId:tg?tg.id:null,tabName,setNotion:!tg&&S.adapter.caps.notionWrite&&(isNew||n.notion)&&(kind==="scheda"||kind==="vf")});
+    S.created={id:res.id,url:res.url,title:tg?tabName:title,kind,aid:a.id,name:a.name,notion:res.notion||{},isNew,same:!!tg,fileTitle:tg?tg.title:"",gid:res.gid||null,draft:!!res.draft};
+    if(res.draft)S.bozze=(S.bozze||[]).concat([res.draft]);
+    if(tg){delete S.ftabs[a.id];delete S.tests[a.id];S.creating=false;S.creatingStep=null;render();return}
     (S.extra[a.id]=S.extra[a.id]||[]).unshift({id:res.id,title,url:res.url,updated:new Date().toISOString(),lk:kind==="test"?"test":kind});
     delete S.files[a.id];delete S.tests[a.id];
     if(isNew||(res.notion&&res.notion.ok)){loadAll(true)}
@@ -1050,6 +1069,28 @@ async function setAthlete(a,o,msg){
   catch(e){a.status=prev.status;a.dur=prev.dur;refreshA(a);toast("Non riesco a salvare: "+errText(e));return false}
   finally{S.busySet=null;render()}
 }
+/* ---- 3.7 · Coaching e Kineva separati, gestione con Simo, bozze ---- */
+let _vfSrc=null,_vfSet=new Set();
+function vfNames(){if(_vfSrc!==S.athletes){_vfSrc=S.athletes;_vfSet=new Set(S.athletes.filter(x=>x.src==="vf").map(x=>norm(x.name).trim()))}return _vfSet}
+// Kineva: le persone del database Kineva (anche quando la scheda arriva dal Coaching). Le segue solo Serkis.
+function isKineva(a){return a.src==="vf"||/KINEVA/i.test(a.tag||"")||vfNames().has(norm(a.name).trim())}
+function gestOf(a){return(S.gest&&S.gest[a.id])||null}
+function shared(a){const g=gestOf(a);return!isKineva(a)&&!!g&&g.own==="simo"}
+function ownBadge(a){if(isKineva(a)||S.clientsState!=="ok")return"";const g=gestOf(a);
+  return shared(a)?`<span class="own sim">Con Simo${g.linkBy?" · link "+(g.linkBy==="simo"?"Simo":"mio"):""}</span>`:`<span class="own mine">Mia</span>`}
+function toccaMe(a){const g=gestOf(a);return!shared(a)||g.linkBy!=="simo"}
+function ownPass(a){const f=S.oggiOwn;if(f==="me")return toccaMe(a);if(f==="solo")return!shared(a);if(f==="simo")return shared(a);return true}
+function bozzeOf(a){return(S.bozze||[]).filter(d=>d.athleteId===a.id)}
+function openBozza(a){return bozzeOf(a).find(d=>!d.publishedAt)}
+function isHiddenDraft(sheetId,gid){return(S.bozze||[]).some(d=>d.sheetId===sheetId&&String(d.gid)===String(gid)&&!d.publishedAt)}
+function mondayOn(d){return addDays(d,-((d.getDay()+6)%7))}
+async function ensureFtabs(a,fresh){
+  if(!a.sheetId||!S.adapter||!S.adapter.fileTabs)return;const k=a.id,cur=S.ftabs[k];
+  if(cur&&!fresh&&(cur.status==="loading"||cur.status==="ok"&&cur.id===a.sheetId))return;
+  S.ftabs[k]={status:"loading",id:a.sheetId};renderSoon();
+  try{const r=await S.adapter.fileTabs(a.sheetId);S.ftabs[k]=Object.assign({status:"ok"},r)}catch(e){S.ftabs[k]={status:"error",id:a.sheetId,err:e}}
+  renderSoon();
+}
 // Schede per il lunedì dopo: chi è all'ultima settimana (decidi tu), test da mandare, schede da mandare
 function lunedi(){
   // Data della scheda nuova: lunedì dopo la fine della scheda; se in mezzo c'è la settimana di test, il lunedì dopo ancora
@@ -1063,7 +1104,7 @@ function lunedi(){
       ms.push({a,d,tag:td?"Test fatti":inTest?"Settimana test":"Test dal "+fd(due),tl:"info",t:(td?"Test compilati il "+fd(td):inTest?"Sta facendo i test":"Test mandati · li fa dal "+fd(due))+" · scheda per lunedì "+fd(d),undo:isTodo(a)&&last&&!td&&!sent});return}
     if(isTest(a)){mt.push({a,d:mx(due),tag:last?"Ultima sett.":"Test",tl:"warn",t:last?"Finisce "+fd(a.wk.end)+" · test da lunedì "+fd(mx(due)):"Status: test da fare",undo:last});return}
     if(isTodo(a)){const d=mx(due);ms.push({a,d,tag:last?"Ultima sett.":a.status,tl:last?"warn":"",t:(last?"Finisce "+fd(a.wk.end)+" · ":"")+"scheda per lunedì "+fd(d),undo:last});return}
-    if(last&&a.status==="In corso")dec.push({a,d:mx(due),t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
+    if(last&&a.status==="In corso")dec.push({a,d:mx(due),tag:"Da decidere",tl:"warn",t:(sc.rank===0?"Scheda finita il ":"Ultima settimana · finisce ")+fd(a.wk.end)});
   });
   const by=(x,y)=>(x.d-y.d)||x.a.name.localeCompare(y.a.name,"it");
   return{dec:dec.sort(by),mt:mt.sort(by),ms:ms.sort(by),nm};
@@ -1075,7 +1116,8 @@ function lunItem(x,kind){
   else if(kind==="mt")btn=`<button class="mini pri" type="button" data-new="${testNew(x.a)}" data-aid="${x.a.id}">Prepara test</button>`;
   else btn=`<button class="mini pri" type="button" data-new="scheda" data-aid="${x.a.id}" data-ndate="${iso(x.d||nextMonday())}">Prepara</button>`;
   const undo=x.undo&&set?`<button class="mini lu-u" type="button" data-dec="undo" data-aid="${x.a.id}" title="Annulla la scelta" aria-label="Annulla la scelta" ${busy}>↺</button>`:"";
-  return`<div class="bi"><button class="who" type="button" data-id="${x.a.id}"><b>${esc(x.a.name)}${x.tag?` <span class="pill ${x.tl}">${esc(x.tag)}</span>`:""}</b><small>${esc(x.t)}</small></button>${undo}${btn}</div>`;
+  const bz=openBozza(x.a);
+  return`<div class="bi"><button class="who" type="button" data-id="${x.a.id}"><b>${esc(x.a.name)}</b><span class="bi-tags">${x.tag?`<span class="pill ${x.tl}">${esc(x.tag)}</span>`:""}${bz?`<span class="pill">Bozza</span>`:""}${ownBadge(x.a)}</span><small>${esc(x.t)}</small></button>${undo}${btn}</div>`;
 }
 function testNew(a){return a.sede==="stenika"?"test-presenza":a.src==="vf"?"vf":"test-online"}
 // Oggi diviso in due: Schede (cosa preparare) e Feedback (cosa guardare)
@@ -1126,19 +1168,30 @@ function viewOggi(){
   const max=S.todoAll?99:8,tab=S.oggiTab==="f"?"f":"s",ff=S.oggiFbf||"tutto";
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
   let h=head;
-  const LU=lunedi(),nm=fd(nextMonday());
-  h+=`<div class="kp"><button class="k y" type="button" data-otab="s"><b>${LU.ms.filter(x=>+x.d===+LU.nm).length}</b><span>schede per lunedì ${nm}${LU.ms.some(x=>+x.d>+LU.nm)?` · +${LU.ms.filter(x=>+x.d>+LU.nm).length} dopo`:""}</span></button><button class="k" type="button" data-otab="s"><b>${LU.mt.length}</b><span>test da mandare</span></button><button class="k${LU.dec.length?" r":""}" type="button" data-otab="s"><b>${LU.dec.length}</b><span>da decidere: test o scheda</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
+  const LU=lunedi(),nmD=addDays(mondayOn(today()),7),nm=fd(nmD),nx=addDays(nmD,7);
+  const all=[].concat(LU.dec.map(x=>[x,"dec"]),LU.mt.map(x=>[x,"mt"]),LU.ms.map(x=>[x,"ms"])).filter(([x])=>ownPass(x.a));
+  const now=all.filter(([x])=>+x.d<=+nmD),later=all.filter(([x])=>+x.d>+nmD&&+x.d<=+nx);
+  const inAll=new Set(all.map(([x])=>x.a.id));
+  const pen=S.athletes.filter(a=>a.active&&a.wk&&a.wk.scad&&a.wk.scad.rank===2&&!inAll.has(a.id)&&ownPass(a));
+  const nK=now.filter(([x])=>isKineva(x.a)).length,nC=now.length-nK;
+  const nBz=(S.bozze||[]).filter(d=>!d.publishedAt&&byId(d.athleteId)).length;
+  h+=`<div class="kp kp5"><button class="k tot" type="button" data-otab="s"><b>${now.length}</b><span>schede che finiscono questa settimana</span></button><button class="k kc" type="button" data-otab="s"><b>${nC}</b><span>Coaching · per lunedì ${nm}</span></button><button class="k kk" type="button" data-otab="s"><b>${nK}</b><span>Kineva · per lunedì ${nm}</span></button><button class="k" type="button" data-otab="s"><b>${nBz}</b><span>bozze non ancora visibili</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
   h+=`<div class="oseg" role="tablist" aria-label="Sezione">
-    <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>per lunedì ${nm}</small></button>
+    <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>${now.length} questa settimana</small></button>
     <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Da guardare</b><small>${B.guarda.length} avvisi${hasFb?" · "+nNew+" nuov"+(nNew===1?"o":"i"):""}</small>${bad?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
   </div>`;
   h+=`<div class="oggi2" data-tab="${tab}">`;
-  const lul=(L,k,empty)=>L.length?`<div class="olist">${L.map(x=>lunItem(x,k)).join("")}</div>`:`<p class="oempty">${empty}</p>`;
-  h+=`<section class="obox o-sch" aria-label="Schede per lunedì"><div class="oh">${ic("scheda")}<h2>Prossime schede</h2><span class="ocnt">${LU.dec.length+LU.mt.length+LU.ms.length}</span></div>`+
-    oSub("Da decidere · ultima settimana",LU.dec.length)+lul(LU.dec,"dec","Niente da decidere.")+
-    `<div class="ocols"><div>`+oSub("Mandare i test",LU.mt.length)+lul(LU.mt,"mt","Nessun test da mandare.")+
-    `</div><div>`+oSub("Mandare la scheda",LU.ms.length)+lul(LU.ms,"ms","Nessuna scheda da mandare.")+
-    `</div></div><button class="omore" type="button" data-go="calendario">Calendario delle scadenze</button></section>`;
+  const chip=(a,info)=>`<button type="button" class="lchip" data-id="${a.id}">${esc(a.name)}<span>${esc(info)}${shared(a)?" · Simo":""}</span></button>`;
+  const lane=k=>{const kin=k==="k",N=now.filter(([x])=>isKineva(x.a)===kin),L=later.filter(([x])=>isKineva(x.a)===kin),P=pen.filter(a=>isKineva(a)===kin),nn=L.length+P.length;
+    return`<section class="lane ${kin?"l-k":"l-c"}" aria-label="${kin?"Kineva":"Coaching"}"><div class="lh"><h2>${kin?"Kineva":"Coaching"}</h2><small>${kin?"fine programmi":"fine schede"}</small></div>
+      <div class="lnow-h"><b>Da fare questa settimana</b><span class="lcnt">${N.length}</span><small>nuova per lunedì ${nm}</small></div>
+      ${N.length?`<div class="olist lnow">${N.map(([x,kd])=>lunItem(x,kd)).join("")}</div>`:`<p class="oempty">Niente da fare questa settimana.</p>`}
+      ${nn?`<div class="lnext"><div class="lnext-h"><span>Settimana prossima · ${nn}</span><small>per lunedì ${fd(nx)}</small></div><div class="lchips">${L.map(([x])=>chip(x.a,x.tag||fd(x.d))).join("")}${P.map(a=>chip(a,a.wk.week+"/"+a.dur)).join("")}</div></div>`:""}
+    </section>`};
+  const own=[["tutti","Tutti"],["me","Tocca a me"],["solo","Solo miei"],["simo","Con Simo"]];
+  h+=`<section class="obox o-sch" aria-label="Schede"><div class="oh">${ic("scheda")}<h2>Prossime schede</h2><span class="ocnt">${now.length}</span></div>`+
+    `<div class="ofil">${own.map(([k,l])=>`<button type="button" data-oown="${k}" aria-pressed="${S.oggiOwn===k}">${l}</button>`).join("")}</div>`+
+    `<div class="lanes">${lane("c")}${lane("k")}</div><button class="omore" type="button" data-go="calendario">Calendario delle scadenze</button></section>`;
   // Feedback
   const showG=ff!=="nuovi",showR=ff!=="guarda",recL=ff==="nuovi"?rec.filter(x=>x.isNew):rec;
   h+=`<section class="obox o-fb" aria-label="Feedback"><div class="oh">${ic("fb")}<h2>Da guardare</h2>${hasFb&&nNew?`<span class="ocnt">${nNew} nuov${nNew===1?"o":"i"}</span>`:""}</div>`+
@@ -1317,6 +1370,7 @@ function viewAtleta(a){
       <div class="a-acts">${main.map(btn).join("")}${rest.length?`<span class="a-more">${rest.map(btn).join("")}</span>`:""}</div></div>
     <div class="strip">${facts.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}${sc?`<div><small>Stato</small><span class="pill ${sc.rank===2?"info":sc.level}">${esc(sc.rank===2?"Penultima settimana":sc.label)}</span></div>`:""}</div>
     ${S.stOpen?stPanel(a):""}${wkCard(a)}
+    ${gestCard(a)||fileCard(a)?`<div class="a2">${fileCard(a)}${gestCard(a)}</div>`:""}
     ${ns.lv&&ns.lv!=="ok"?`<div class="nbar ${ns.lv}"><span><b>${esc(ns.t)}:</b> ${esc(ns.p)}</span>${ns.b?`<span class="ed-row">${ns.b}</span>`:""}</div>`:""}
     ${S.clientOpen?clientPanel(a):""}
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div>
@@ -1326,19 +1380,78 @@ function stPanel(a){
   return`<section class="st-panel"><div class="cl-h"><h3>Stato di ${esc(a.name.split(" ")[0])}</h3><span class="mut">si salva in Notion</span></div><div class="st-opts">${statiOf(a).map(([v,d,c])=>`<button type="button" class="st-o ${c}" data-stset="${esc(v)}" aria-pressed="${a.status===v}" ${S.busySet===a.id?"disabled":""}><b>${esc(v)}</b>${d?`<small>${esc(d)}</small>`:""}</button>`).join("")}</div></section>`;
 }
 // Settimane della scheda: aggiungi/togli una settimana, giornate segnate come fatte
+function startEditor(a){
+  const e=S.stEd;if(!e||e.id!==a.id)return"";const busy=S.busySet===a.id?"disabled":"",end=addDays(e.start,e.weeks*7-1);
+  return`<div class="sted"><div class="sted-r"><span class="sted-l">Lunedì di partenza</span><span class="sted-d"><button class="mini" type="button" data-sted="-7" aria-label="Lunedì prima">‹</button><input class="inp" type="date" id="sted-date" value="${iso(e.start)}" aria-label="Lunedì di partenza"><button class="mini" type="button" data-sted="7" aria-label="Lunedì dopo">›</button></span></div>
+    <div class="sted-r"><span class="sted-l">Durata</span><span class="sted-d"><button class="mini" type="button" data-stedw="-1" aria-label="Togli una settimana" ${e.weeks<=1?"disabled":""}>−</button><b>${e.weeks} settimane</b><button class="mini" type="button" data-stedw="1" aria-label="Aggiungi una settimana">+</button></span></div>
+    <p class="hint">Inizia ${esc(GIORNI[e.start.getDay()]+" "+fdy(e.start))} · finisce ${esc(GIORNI[end.getDay()]+" "+fdy(end))}. Salvando aggiorno Data inizio e Durata in Notion e la riga del periodo nel foglio.</p>
+    <div class="ed-row"><button class="mini pri" type="button" data-act="sted-ok" ${busy}>Salva</button><button class="mini" type="button" data-act="sted-no">Annulla</button></div></div>`;
+}
+async function saveStart(a){
+  const e=S.stEd;if(!e||e.id!==a.id)return;const cs=curSheet(a),sh=cs&&!cs.alt&&cs.sh&&cs.sh.status==="ok"?cs.sh:shOf(a);
+  const prev={start:a.start,startD:a.startD,dur:a.dur};
+  a.start=iso(e.start);a.startD=e.start;a.dur=e.weeks;refreshA(a);S.busySet=a.id;render();
+  try{
+    const o={start:a.start,weeks:a.src==="coach"?e.weeks:null};
+    if(sh&&sh.id&&a.src==="coach")o.header={sheetId:sh.id,tab:sh.tab||"",start:a.start,weeks:e.weeks};
+    const r=await S.adapter.athleteSet(a,o);S.stEd=null;
+    toast("Inizio "+fd(e.start)+" · "+e.weeks+" settimane"+(r&&r.header&&r.header.ok===false?" · periodo nel foglio da sistemare a mano":""));
+    if(sh&&o.header)loadOneSheet(a,true);
+  }catch(x){a.start=prev.start;a.startD=prev.startD;a.dur=prev.dur;refreshA(a);toast("Non riesco a salvare: "+errText(x))}
+  finally{S.busySet=null;render()}
+}
+function startCard(a){
+  if(!S.adapter.caps.set||!(a.src==="coach"||a.src==="vf"))return"";
+  return`<section class="wkc"><div class="wkc-h"><h3>Inizio scheda</h3><span class="mut">${a.startD?esc(GIORNI[a.startD.getDay()]+" "+fdy(a.startD)):"non impostato"}</span><span class="wkc-a">${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted">Cambia inizio</button>`}</span></div>${startEditor(a)}</section>`;
+}
 function wkCard(a){
-  if(!S.adapter.caps.set||a.src!=="coach"||!a.startD||!a.dur)return"";
+  if(!S.adapter.caps.set||a.src!=="coach"||!a.startD||!a.dur)return startCard(a);
   const w=a.wk,cur=w&&!w.future?Math.min(w.week,a.dur):1,sel=Math.min(S.wkSel&&S.wkSel[a.id]||cur,a.dur);
   const P=skOf((curSheet(a)||{}).sh),days=P&&P.days?P.days.map(d=>d.label):[];
   const busy=S.busySet===a.id?"disabled":"";
-  let h=`<section class="wkc"><div class="wkc-h"><h3>Settimane</h3><span class="mut">fine scheda ${esc(fdy(addDays(a.startD,a.dur*7-1)))}</span><span class="wkc-a">`;
+  let h=`<section class="wkc"><div class="wkc-h"><h3>Settimane</h3><span class="mut">dal ${esc(fdy(a.startD))} · fine scheda ${esc(fdy(addDays(a.startD,a.dur*7-1)))}</span><span class="wkc-a">`;
   if(S.wkArm&&S.wkArm.id===a.id){const n=a.dur+S.wkArm.d;h+=`<span class="wkc-q">${S.wkArm.d>0?"Aggiungi":"Togli"} una settimana: fine scheda ${esc(fd(addDays(a.startD,n*7-1)))}, ${n} settimane</span><button class="mini pri" type="button" data-act="wk-ok" ${busy}>Conferma</button><button class="mini" type="button" data-act="wk-no">Annulla</button>`}
-  else h+=`<button class="mini" type="button" data-wk="-1" ${a.dur<=Math.max(1,w&&!w.future?w.week:1)?"disabled":""} ${busy}>− Settimana</button><button class="mini pri" type="button" data-wk="1" ${busy}>+ Settimana</button>`;
-  h+=`</span></div><div class="wkc-w">${Array.from({length:a.dur},(_,i)=>i+1).map(n=>{const sd=sessionDates(a,n),k=days.filter(d=>sd[d]).length;return`<button type="button" class="${n===cur&&w&&!w.future?"now ":""}${days.length&&k>=days.length?"done ":""}${n===sel?"sel":""}" data-wks="${n}"><b>S${n}</b><small>${days.length?k+"/"+days.length:""}</small></button>`}).join("")}</div>`;
+  else h+=`${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted" ${busy}>Cambia inizio</button>`}<button class="mini" type="button" data-wk="-1" ${a.dur<=Math.max(1,w&&!w.future?w.week:1)?"disabled":""} ${busy}>− Settimana</button><button class="mini pri" type="button" data-wk="1" ${busy}>+ Settimana</button>`;
+  h+=`</span></div>${startEditor(a)}<div class="wkc-w">${Array.from({length:a.dur},(_,i)=>i+1).map(n=>{const sd=sessionDates(a,n),k=days.filter(d=>sd[d]).length;return`<button type="button" class="${n===cur&&w&&!w.future?"now ":""}${days.length&&k>=days.length?"done ":""}${n===sel?"sel":""}" data-wks="${n}"><b>S${n}</b><small>${days.length?k+"/"+days.length:""}</small></button>`}).join("")}</div>`;
   if(!days.length)h+=`<p class="hint">${(curSheet(a)||{}).loading?"Leggo la scheda…":"Giornate non lette dalla scheda."}</p>`;
   else{const sd=sessionDates(a,sel),mk=S.fbLog.filter(x=>x.athleteId===a.id&&+x.week===sel&&x.nota==="Segnata dal coach").map(x=>x.day);
     h+=`<div class="wkc-d">${days.map(d=>{const at=sd[d];const dt=at?new Date(at):null;return`<div class="wd${at?" ok":""}"><span><b>${esc(d)}</b><small>${at?"Fatta "+(isNaN(dt)?"":["dom","lun","mar","mer","gio","ven","sab"][dt.getDay()]+" "+fd(dt))+(mk.includes(d)?" · segnata da te":" · dall'atleta"):sel>cur&&w&&!w.future?"Settimana futura":"Da fare"}</small></span>${at?(mk.includes(d)?`<button class="mini" type="button" data-dayundo="${esc(d)}" ${busy}>Annulla</button>`:""):`<button class="mini pri" type="button" data-daydone="${esc(d)}" ${busy}>Segna fatta</button>`}</div>`}).join("")}</div>`}
   if(isTest(a))h+=`<div class="wkc-t"><span>${testDoneOf(a)?"Test compilati il "+esc(fd(testDoneOf(a))):"Settimana test: quando ha fatto i test segnalo qui. I risultati li compili con Claude."}</span>${testDoneOf(a)?"":`<button class="mini pri" type="button" data-act="test-done" ${busy}>Segna test fatto</button>`}</div>`;
+  return h+`</section>`;
+}
+function gestCard(a){
+  if(!S.adapter.gestSet||a.src!=="coach"||isKineva(a))return"";
+  if(S.clientsState!=="ok")return`<section class="gcard"><h3>Gestione</h3><p class="loading">Carico…</p></section>`;
+  const g=gestOf(a)||{},sh=g.own==="simo",busy=S.gestBusy===a.id?"disabled":"";
+  return`<section class="gcard"><h3>Gestione</h3>
+    <div class="seg2 gseg" role="group" aria-label="Di chi è">${[["solo","Solo mia"],["simo","Con Simo"]].map(([k,l])=>`<button type="button" data-gown="${k}" class="${(g.own||"solo")===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
+    ${sh?`<span class="glab">Chi ha mandato il link al cliente</span><div class="seg2 gseg" role="group" aria-label="Link mandato da">${[["me","Io"],["simo","Simo"]].map(([k,l])=>`<button type="button" data-glink="${k}" class="${g.linkBy===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
+    <label class="glab" for="g-split">Come ci siamo divisi</label><textarea class="inp gsplit" id="g-split" rows="4" placeholder="Es. Io: forza e giornate A e C. Simo: mobilità, giornate B e D.">${esc(g.split||"")}</textarea><span class="hint">Si salva quando esci dal riquadro.</span>`:""}
+  </section>`;
+}
+function fileCard(a){
+  if(!S.adapter.fileTabs||!a.sheetId||a.src!=="coach")return"";
+  const F=S.ftabs[a.id];
+  let h=`<section class="gcard fcard"><div class="fc-h"><h3>Schede in questo file</h3><button class="lnk" type="button" data-act="ftabs-reload">Aggiorna</button></div>`;
+  if(!F||F.status==="loading")return h+`<p class="loading">Leggo i fogli…</p></section>`;
+  if(F.status==="error")return h+`<span class="err-t">${esc(errText(F.err,"Google Sheets"))}</span></section>`;
+  const t0=today(),busy=S.bzBusy?"disabled":"";
+  const list=F.tabs.filter(t=>t.ex||t.draft).map(t=>{const st=pd(t.start),en=st&&t.weeks?addDays(st,t.weeks*7-1):null;return Object.assign({st,en},t)});
+  const liveG=(list.filter(t=>t.st&&t.st<=t0&&!(t.draft&&!t.draft.publishedAt)).sort((x,y)=>y.st-x.st)[0]||{}).gid;
+  h+=`<p class="hint">${esc(F.title)} · un foglio per scheda, il link in Notion resta lo stesso.</p>`;
+  if(!list.length)return h+`<p class="hint">Nessun foglio con esercizi.</p></section>`;
+  h+=list.map(t=>{
+    const per=t.st?fd(t.st)+(t.en?" – "+fd(t.en):""):"senza data";
+    const url=F.url.replace(/#.*$/,"")+"#gid="+t.gid;
+    const d=t.draft;
+    if(d&&!d.publishedAt){const ok=d.mine&&(!shared(a)||d.simo);
+      return`<div class="ft draft"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}${t.weeks?" · "+t.weeks+" settimane":""}</small></span><span class="pill">Bozza · nascosta al cliente</span></div>
+        <div class="ft-c"><button type="button" class="ftk${d.mine?" on":""}" data-bz="mine" data-gid="${t.gid}" ${busy}>${d.mine?"✓":"○"} Mia parte finita</button>${shared(a)?`<button type="button" class="ftk${d.simo?" on":""}" data-bz="simo" data-gid="${t.gid}" ${busy}>${d.simo?"✓":"○"} Parte di Simo finita</button>`:""}</div>
+        <div class="ed-row"><button class="mini${ok?" pri":""}" type="button" data-bz="pub" data-gid="${t.gid}" ${busy}>Mostra al cliente</button><a class="mini" href="${esc(url)}" target="_blank" rel="noopener">Apri</a><span class="hint">${ok?"Tutto pronto.":d.mine?"Manca la parte di Simo: puoi mostrarla lo stesso.":"Spunta la tua parte quando hai finito."}</span></div></div>`}
+    const live=t.gid===liveG,fut=t.st&&t.st>t0,old=t.en&&t.en<t0&&!live;
+    const pill=d&&d.publishedAt&&fut?`<span class="pill ok">Visibile · parte il ${esc(fd(t.st))}</span>`:live?`<span class="pill ok">In corso · visibile</span>`:fut?`<span class="pill info">Parte il ${esc(fd(t.st))}</span>`:old?`<span class="pill dim">Finita</span>`:`<span class="pill dim">—</span>`;
+    return`<div class="ft${old?" old":""}"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}</small></span>${pill}</div>${d&&d.publishedAt&&fut?`<div class="ed-row"><span class="hint">Il cliente la vede in anteprima e continua a compilare quella in corso fino al ${esc(fd(t.st))}.</span><button class="mini" type="button" data-bz="unpub" data-gid="${t.gid}" ${busy}>Nascondi di nuovo</button></div>`:""}</div>`;
+  }).join("");
   return h+`</section>`;
 }
 function tabPanoramica(a){
@@ -1366,6 +1479,7 @@ function afterAtleta(a){
   if(S.adapter.caps.client&&S.clientsState==="idle")loadClients();
   if(S.tab==="feedback"&&S.alt[a.id])ensureAlt(a);
   pinClient(a);
+  if(a.src==="coach"&&a.sheetId)ensureFtabs(a);
   if(S.tab==="scheda"&&a.sheetId&&!S.files[a.id])ensureFiles(a);
   if((S.tab==="scheda"||S.tab==="carichi")&&shOf(a)&&shOf(a).status==="error")missingFallback(a,shOf(a).err);
   if(S.tab==="test"&&!S.tests[a.id])ensureTests(a);
@@ -1694,6 +1808,9 @@ function viewNuovo(){
   if(S.created&&S.created.kind==="cliente"){const c=S.created;
     return h+`<div class="result" role="status"><strong>Cliente creato: ${esc(c.title)}</strong><span class="hint" style="color:var(--ink-2)">La riga è in Notion con i campi che hai scelto.</span><div class="actions"><button class="btn pri" type="button" data-act="nc-scheda">Crea la sua scheda</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri in Notion</a>`:""}<button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div></div>`;
   }
+  if(S.created&&S.created.same){const c=S.created,a=byId(c.aid)||{name:c.name||""};
+    return h+`<div class="result" role="status"><strong>Foglio «${esc(c.title)}» aggiunto in ${esc(c.fileTitle)}</strong><span class="hint" style="color:var(--ink-2)">${c.kind==="scheda"?"È in bozza: "+esc(a.name.split(" ")[0])+" non la vede finché non premi «Mostra al cliente» nella pagina atleta. Il link in Notion resta lo stesso.":"Il test è nel file che ha già. Quando hai scritto le prove, dalla tab Test premi «Manda al cliente»."}</span><div class="actions"><button class="btn pri" type="button" data-act="open-created">Vai all'atleta</button><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri il foglio</a><button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div></div>`;
+  }
   if(S.created){const c=S.created,a=byId(c.aid)||{name:c.name||""};
     const nt=c.notion&&c.notion.ok?(c.isNew?"Cliente creato in Notion con la scheda collegata.":"Notion aggiornato: è la scheda attuale di "+esc(a?a.name:"")+"."):c.notion&&c.notion.error?"Notion non aggiornato: "+esc(c.notion.error):"";
     h+=`<div class="result" role="status"><strong>Creato: ${esc(c.title)}</strong>${nt?`<span class="hint" style="color:var(--ink-2)">${nt}</span>`:""}<div class="actions"><button class="btn pri" type="button" data-act="open-created">Compila nell'app</button><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri in Google Sheets</a><button class="btn ghost" type="button" data-act="new-again">Crea un altro</button></div>${c.kind==="test"&&S.adapter.caps.client&&S.adapter.clientTest?`<span class="hint">Quando hai scritto le prove, dalla tab Test dell'atleta premi "Manda al cliente": lo compila dal suo link.</span>`:""}</div>`;
@@ -1714,6 +1831,12 @@ function viewNuovo(){
   const isNew=n.aid==="__new";if(isNew&&!n.nc)ncStart(n);
   const a=isNew?null:byId(n.aid),title=n.titleEdited?n.title:defaultTitle(n);
   const notionOk=S.adapter.caps.notionWrite&&(n.kind==="scheda"||n.kind==="vf");
+  if(a&&/^test/.test(n.kind)&&!S.files[a.id])ensureFiles(a);
+  if(a&&n.kind==="scheda"&&a.src==="coach"&&a.sheetId)ensureFtabs(a);
+  const tg=a&&(n.kind==="scheda"||/^test/.test(n.kind))&&S.adapter.fileTabs?nuovoTarget(n):null,same=!!tg&&n.where!=="new";
+  const whereH=tg?`<div class="fld"><span>Dove la creo</span><div class="wopts">
+      <button type="button" class="wopt" data-nwhere="same" aria-pressed="${same}"><b>Nuovo foglio nel file che ha già</b><small>${esc(tg.title)} · stesso link in Notion${n.kind==="scheda"?" · resta in bozza finché non la mostri al cliente":""}</small></button>
+      <button type="button" class="wopt" data-nwhere="new" aria-pressed="${!same}"><b>File nuovo</b><small>Copia del template in un file a parte</small></button></div></div>`:"";
   h+=`<form class="fgrid" id="newform" autocomplete="off">
     <div class="fld"><span>Cosa crei</span><div class="seg">${kinds.map(([k,l])=>`<button class="chip" type="button" data-nk="${k}" aria-pressed="${n.kind===k}">${l}</button>`).join("")}</div></div>
     <label class="fld"><span>Atleta</span><select id="nf-aid"><option value="">Scegli l'atleta</option>${canNew?`<option value="__new" ${isNew?"selected":""}>＋ Nuovo cliente…</option>`:""}${act.map(x=>`<option value="${x.id}" ${x.id===n.aid?"selected":""}>${esc(x.name)} · ${SEDE[x.sede]}</option>`).join("")}</select></label>
@@ -1721,10 +1844,11 @@ function viewNuovo(){
     <label class="fld"><span>Template</span>${S.tplLoading?`<span class="loading">Cerco i template su Drive…</span>`:S.tplErr?`<span class="err-t">${esc(errText(S.tplErr,"Google Drive"))}</span>`:tpls.length?`<select id="nf-tpl">${tpls.map(t=>`<option value="${t.id}" ${(n.tpl?n.tpl===t.id:def&&def.id===t.id)?"selected":""}>${esc(tplLabel(t))}</option>`).join("")}</select>`:`<span class="err-t">Nessun template di questo tipo su Drive.</span>`}</label>
     <label class="fld"><span>${n.kind==="scheda"?"Inizio scheda":"Data"}</span><input class="inp" id="nf-date" type="date" value="${n.date}"></label>
     ${n.kind==="scheda"?`<label class="fld"><span>Settimane</span><select id="nf-weeks">${[4,5,6,8].map(w=>`<option ${+n.weeks===w?"selected":""}>${w}</option>`).join("")}</select></label>`:""}
-    <label class="fld"><span>Nome del file</span><input class="inp" id="nf-title" value="${esc(title)}"></label>
-    ${notionOk&&isNew?`<p class="hint">La ${n.kind==="vf"?"valutazione":"scheda"} viene collegata in Notion al nuovo cliente${n.kind==="scheda"&&n.nc.db==="coach"?", con data inizio e durata":""}.</p>`:notionOk?`<label class="check"><input type="checkbox" id="nf-notion" ${n.notion?"checked":""}><span>Imposta in Notion come ${n.kind==="vf"?"valutazione":"scheda attuale"}${a?" di "+esc(a.name):""}${n.kind==="scheda"&&a?(a.src==="coach"?": link, data inizio e durata. Il link della scheda precedente resta nel campo.":": link e inizio programma."):"."}</span></label>`:n.kind==="scheda"||n.kind==="vf"?`<p class="hint">Il collegamento in Notion lo fa l'app installata; qui il file viene solo creato.</p>`:""}
+    ${whereH}
+    ${same?`<label class="fld"><span>Nome del foglio</span><input class="inp" id="nf-tab" value="${esc(n.tabEdited?n.tab:defaultTab(n))}"></label>`:`<label class="fld"><span>Nome del file</span><input class="inp" id="nf-title" value="${esc(title)}"></label>`}
+    ${same?"":notionOk&&isNew?`<p class="hint">La ${n.kind==="vf"?"valutazione":"scheda"} viene collegata in Notion al nuovo cliente${n.kind==="scheda"&&n.nc.db==="coach"?", con data inizio e durata":""}.</p>`:notionOk?`<label class="check"><input type="checkbox" id="nf-notion" ${n.notion?"checked":""}><span>Imposta in Notion come ${n.kind==="vf"?"valutazione":"scheda attuale"}${a?" di "+esc(a.name):""}${n.kind==="scheda"&&a?(a.src==="coach"?": link, data inizio e durata. Il link della scheda precedente resta nel campo.":": link e inizio programma."):"."}</span></label>`:n.kind==="scheda"||n.kind==="vf"?`<p class="hint">Il collegamento in Notion lo fa l'app installata; qui il file viene solo creato.</p>`:""}
     <div class="ed-row"><button class="btn red" type="submit" ${!(a||isNew)||!tpls.length||S.creating||(isNew&&!S.nSchema)?"disabled":""}>${S.creating?(S.creatingStep||"Creo il file…"):isNew?"Crea cliente e "+(n.kind==="scheda"?"scheda":"file"):"Crea"}</button>${S.createErr?`<span class="err-t">${esc(S.createErr)}</span>`:""}</div>
-    <p class="hint">Copia il template nella stessa cartella e compila nome${n.kind==="scheda"?" e periodo":" e data"}. Poi lo compili da qui, riga per riga.</p>
+    <p class="hint">${same?"Copia il template come primo foglio del file e compila nome"+(n.kind==="scheda"?" e periodo.":" e data."):"Copia il template nella stessa cartella e compila nome"+(n.kind==="scheda"?" e periodo":" e data")+". Poi lo compili da qui, riga per riga."}</p>
   </form>`;
   return h;
 }
@@ -1786,6 +1910,18 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.fbf){S.fbf=t.dataset.fbf;render();return}
   if(t.dataset.otab){S.oggiTab=t.dataset.otab;store.set("oggiTab",S.oggiTab);render();anim(".oggi2","fade");return}
   if(t.dataset.ofbf){S.oggiFbf=t.dataset.ofbf;render();return}
+  if(t.dataset.oown){S.oggiOwn=t.dataset.oown;store.set("oggiOwn",S.oggiOwn);render();return}
+  if(t.dataset.nwhere&&S.nuovo){S.nuovo.where=t.dataset.nwhere;render();return}
+  if(t.dataset.sted&&a&&S.stEd){S.stEd.start=addDays(S.stEd.start,+t.dataset.sted);render();return}
+  if(t.dataset.stedw&&a&&S.stEd){S.stEd.weeks=Math.max(1,Math.min(16,S.stEd.weeks+ +t.dataset.stedw));render();return}
+  if((t.dataset.gown||t.dataset.glink)&&a){const o=t.dataset.gown?{own:t.dataset.gown}:{linkBy:t.dataset.glink};S.gestBusy=a.id;S.gest[a.id]=Object.assign({athleteId:a.id,own:"solo",linkBy:"",split:""},S.gest[a.id]||{},o);render();
+    try{const r=await S.adapter.gestSet(a,o);if(r&&r.gest)S.gest[a.id]=r.gest}catch(e){toast("Non riesco a salvare: "+errText(e))}S.gestBusy=null;render();return}
+  if(t.dataset.bz&&a){const F=S.ftabs[a.id];if(!F||!F.tabs)return;const tb=F.tabs.find(x=>x.gid===t.dataset.gid);if(!tb||!tb.draft)return;const d=tb.draft,k=t.dataset.bz;
+    const o={sheetId:F.id,gid:tb.gid};if(k==="mine")o.mine=!d.mine;if(k==="simo")o.simo=!d.simo;if(k==="pub")o.publish=true;if(k==="unpub")o.publish=false;
+    S.bzBusy=true;render();
+    try{const r=await S.adapter.draftSet(o);if(r&&r.draft){tb.draft=r.draft;S.bozze=(S.bozze||[]).filter(x=>!(x.sheetId===r.draft.sheetId&&String(x.gid)===String(r.draft.gid))).concat([r.draft])}
+      if(k==="pub"||k==="unpub"){toast(k==="pub"?"Visibile al cliente"+(r&&r.notion&&r.notion.error?" · Notion non aggiornato: "+r.notion.error:""):"Nascosta di nuovo al cliente");loadAll(true)}}
+    catch(e){toast("Non riesco a salvare: "+errText(e))}S.bzBusy=false;render();return}
   if(t.dataset.themeset){store.set("theme",t.dataset.themeset);applyTheme(t.dataset.themeset);render();return}
   if(t.dataset.sede){S.filter.sede=t.dataset.sede;savePrefs();render();return}
   if(t.dataset.new){initNuovo(t.dataset.new,t.dataset.aid||"");if(t.dataset.ndate&&S.nuovo.kind==="scheda")S.nuovo.date=t.dataset.ndate;go("nuovo");return}
@@ -1826,6 +1962,10 @@ document.addEventListener("click",async ev=>{
   if(act==="stato"&&a){S.stOpen=!S.stOpen;render();return}
   if(act==="cols"){const off=document.body.classList.toggle("cols-off");store.set("colsOff",off);render();return}
   if(act==="wk-no"){S.wkArm=null;render();return}
+  if(act==="sted"&&a){const nm=nextMonday();S.stEd={id:a.id,start:a.startD?mondayOn(a.startD):nm,weeks:a.dur||6};render();return}
+  if(act==="sted-no"){S.stEd=null;render();return}
+  if(act==="sted-ok"&&a){saveStart(a);return}
+  if(act==="ftabs-reload"&&a){ensureFtabs(a,true);return}
   if(act==="wk-ok"&&a&&S.wkArm){const n=a.dur+S.wkArm.d;S.wkArm=null;await setAthlete(a,{weeks:n},"Scheda di "+n+" settimane · fine "+fd(addDays(a.startD,n*7-1)));return}
   if(act==="test-done"&&a){S.busySet=a.id;render();try{const r=await S.adapter.athleteSet(a,{testDone:true,status:"Da fare"});if(r&&r.client)S.clients[a.id]=Object.assign(S.clients[a.id]||{},r.client);else S.clients[a.id]=Object.assign(S.clients[a.id]||{},{testDone:new Date().toISOString()});a.status="Da fare";refreshA(a);toast("Test fatto · "+a.name.split(" ")[0]+" passa a «Da fare»")}catch(e){toast("Non riesco a salvare: "+errText(e))}S.busySet=null;render();return}
   if(act==="rail"){store.set("railMini",!store.get("railMini",true));applyRail();return}
@@ -1863,6 +2003,7 @@ document.addEventListener("click",async ev=>{
   if(act==="nc-scheda"){const c=S.created;initNuovo("scheda",c.aid);S.nuovo.notion=true;render();return}
   if(act==="new-again"){initNuovo(S.nuovo?S.nuovo.kind:"scheda",S.nuovo?S.nuovo.aid:"");render();return}
   if(act==="open-created"){const c=S.created;const x=byId(c.aid);if(!x)return;
+    if(c.same){S.tab=c.kind==="scheda"?"panoramica":"test";if(c.kind!=="scheda")delete S.tests[x.id];S.prev="atleti";go("a-"+x.slug);return}
     if(c.kind==="scheda"&&x.sheetId!==c.id)S.alt[x.id]={id:c.id,title:c.title};
     S.tab=c.kind==="scheda"?"scheda":"test";if(c.kind!=="scheda"){delete S.tests[x.id];S.sessSel[x.id]=c.id+"|"}
     S.prev="atleti";go("a-"+x.slug);return}
@@ -1877,6 +2018,7 @@ document.addEventListener("input",ev=>{
   if(t.id==="nf-ncname"&&S.nuovo&&S.nuovo.nc){S.nuovo.nc.name=t.value;S.nuovo.nc.dupOk=false;const ti=$("#nf-title");if(ti&&!S.nuovo.titleEdited)ti.value=defaultTitle(S.nuovo);return}
   if(t.dataset&&t.dataset.ncp!=null&&S.nuovo&&S.nuovo.nc&&t.type!=="checkbox"){S.nuovo.nc.props[t.dataset.ncp]=t.value;S.nuovo.nc.touched[t.dataset.ncp]=1;return}
   if(t.id==="nf-date"){S.nuovo.date=t.value;return}
+  if(t.id==="nf-tab"&&S.nuovo){S.nuovo.tab=t.value;S.nuovo.tabEdited=true;return}
 });
 document.addEventListener("change",ev=>{
   const t=ev.target;
@@ -1889,6 +2031,9 @@ document.addEventListener("change",ev=>{
   if(t.id==="nf-weeks"){S.nuovo.weeks=+t.value;return}
   if(t.id==="nf-date"){S.nuovo.date=t.value;if(S.nuovo.nc)ncDefaults(S.nuovo);if(!S.nuovo.titleEdited||S.nuovo.nc)render();return}
   if(t.id==="nf-notion"){S.nuovo.notion=t.checked;return}
+  if(t.id==="sted-date"&&S.stEd){const d=pd(t.value);if(d){S.stEd.start=mondayOn(d);render()}return}
+  if(t.id==="g-split"){const a=byId(S.sel);if(!a)return;const v=t.value;const g=gestOf(a)||{};if((g.split||"")===v)return;S.gest[a.id]=Object.assign({athleteId:a.id,own:"simo",linkBy:""},g,{split:v});
+    S.adapter.gestSet(a,{split:v}).then(r=>{if(r&&r.gest)S.gest[a.id]=r.gest;toast("Divisione salvata")}).catch(e=>toast("Non riesco a salvare: "+errText(e)));return}
 });
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(pendingMain){const ae=document.activeElement;if(!(ae&&$("#main").contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render()}},0)});
 document.addEventListener("submit",async ev=>{
