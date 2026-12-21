@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.3";
+const VERSION = "2.4";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -849,30 +849,56 @@ function schedule_(a, reg) {
   return { live: live, next: null, prev: end && end >= isoAdd_(a.start, -7) ? other : null };
 }
 
-// Più schede nello stesso file (un foglio per scheda): sceglie il foglio dalle date in intestazione.
+// Quale foglio del file è la scheda: decidono le date, non i nomi dei fogli.
+// Contano solo i fogli con almeno un esercizio (modelli vuoti, Foglio1 e simili esclusi).
+// Data di ogni foglio: intestazione ("5 settimane · 21/12/2026 - …"); un solo foglio senza data,
+// se Notion ha una "Data inizio" più recente di tutte le altre, prende quella (scheda nuova con "DA DEFINIRE").
 // live = in corso oggi · next = nuova con inizio futuro · prev = appena finita (prima settimana della nuova)
-function tabByDate_(id) {
-  const cache = CacheService.getScriptCache(), k = "tb:" + id, hit = cache.get(k);
+function tabByDate_(id, notionStart, gidHint) {
+  const cache = CacheService.getScriptCache(), k = "tb2:" + id, hit = cache.get(k);
   let tabs;
   if (hit) tabs = JSON.parse(hit);
   else {
     const ss = SpreadsheetApp.openById(id);
-    tabs = ss.getSheets().slice(0, 12).map(function (sh) {
-      const lr = Math.min(sh.getLastRow(), 12), lc = Math.min(sh.getLastColumn(), 12);
-      const d = (lr > 0 && lc > 0) ? sheetDates_(sh.getRange(1, 1, lr, lc).getDisplayValues()) : {};
-      return { name: sh.getName(), start: d.start || null, weeks: d.weeks || null };
-    }).filter(function (x) { return x.start; });
-    try { cache.put(k, JSON.stringify(tabs), 600); } catch (e) {}
+    tabs = ss.getSheets().slice(0, 15).map(function (sh, i) {
+      const lr = Math.min(sh.getLastRow(), 60), lc = Math.min(sh.getLastColumn(), 12);
+      const v = (lr > 0 && lc > 0) ? sh.getRange(1, 1, lr, lc).getDisplayValues() : [];
+      const d = sheetDates_(v);
+      return { name: sh.getName(), gid: String(sh.getSheetId()), pos: i, start: d.start || null, weeks: d.weeks || null, ex: hasEx_(v) };
+    }).filter(function (x) { return x.ex; });
+    try { cache.put(k, JSON.stringify(tabs), 300); } catch (e) {}
   }
-  if (tabs.length < 2) return null;
-  tabs.sort(function (x, y) { return x.start < y.start ? -1 : x.start > y.start ? 1 : 0; });
+  if (!tabs.length) return null;
+  const dated = tabs.filter(function (x) { return x.start; }), undated = tabs.filter(function (x) { return !x.start; });
+  const maxStart = dated.reduce(function (m, x) { return x.start > m ? x.start : m; }, "");
+  const pickU = function () { return undated.filter(function (x) { return x.gid === String(gidHint || ""); })[0] || undated.slice().sort(function (x, y) { return x.pos - y.pos; })[0]; };
+  if (undated.length && notionStart && notionStart > maxStart) {
+    // scheda nuova con "data inizio DA DEFINIRE": parte dalla Data inizio di Notion
+    const u = pickU(); u.start = notionStart; dated.push(u);
+  } else if (undated.length && maxStart) {
+    // Notion non aggiornato ma la scheda datata è finita: il foglio nuovo senza data parte alla sua fine
+    const last = dated.filter(function (x) { return x.start === maxStart; })[0];
+    const end = last.weeks ? isoAdd_(last.start, last.weeks * 7) : null;
+    if (end && end <= todayIso_()) { const u = pickU(); u.start = end; dated.push(u); }
+  }
+  if (!dated.length) {
+    const g = tabs.filter(function (x) { return x.gid === String(gidHint || ""); })[0];
+    return { live: g || tabs[0], next: null, prev: null, newest: true };
+  }
+  // a parità di data vince il foglio del link Notion, poi quello più a sinistra
+  dated.sort(function (x, y) {
+    if (x.start !== y.start) return x.start < y.start ? -1 : 1;
+    const gx = x.gid === String(gidHint || ""), gy = y.gid === String(gidHint || "");
+    if (gx !== gy) return gx ? 1 : -1;
+    return y.pos - x.pos;
+  });
   const t = todayIso_();
   let li = -1, next = null;
-  tabs.forEach(function (x, i) { if (x.start <= t) li = i; else if (!next) next = x; });
-  if (li < 0) return { live: tabs[0], next: null, prev: null };
-  const live = tabs[li], pv = li > 0 ? tabs[li - 1] : null;
+  dated.forEach(function (x, i) { if (x.start <= t) li = i; else if (!next) next = x; });
+  if (li < 0) return { live: dated[0], next: null, prev: null, newest: dated.length === 1 };
+  const live = dated[li], pv = li > 0 ? dated[li - 1] : null;
   const prev = pv && pv.weeks && live.start > isoAdd_(t, -7) && isoAdd_(pv.start, pv.weeks * 7) >= isoAdd_(live.start, -7) ? pv : null;
-  return { live: live, next: next, prev: prev };
+  return { live: live, next: next, prev: prev, newest: li === dated.length - 1 };
 }
 
 function clientSheet_(c) {
@@ -881,23 +907,25 @@ function clientSheet_(c) {
   const sig = sigOf_(a.links);
   let P = { live: null, next: null, prev: null };
   try { P = schedule_(a); } catch (e) {}
+  // 1) quale FILE: scheda in corso tra più file (registro Passaggi), poi il file riconosciuto dall'app, poi il più recente
   let sheetId = null, tab = null, gid = null;
   if (P.next) { sheetId = P.live.id; gid = P.live.gid; }
   else if (c.pinSheet && c.pinSig === sig) {
     sheetId = c.pinSheet; tab = c.pinTab || null;
-    // se il foglio è stato rinominato vale il gid del link Notion, non il primo foglio del file (caso Leo Nazaro)
     const pl = a.links.filter(function (x) { return x.id === c.pinSheet; })[0];
     gid = pl && pl.gid ? pl.gid : null;
   }
   else { const cur = pickCurrent_(a.links); if (cur) { sheetId = cur.id; gid = cur.gid; } }
   const out = { a: a, sheet: null, start: P.next ? P.live.start : a.start, dur: P.next ? P.live.dur : a.dur,
     next: P.next ? { start: P.next.start, dur: P.next.dur } : null, prev: null };
-  // più schede nello stesso file e link senza gid: decidono le date dei fogli (caso Monica Guajardo)
+  // 2) quale FOGLIO dentro il file: decidono le date (intestazione e Data inizio di Notion), mai i nomi dei fogli
   let T = null;
-  if (!P.next && sheetId && !gid) { try { T = tabByDate_(sheetId); } catch (e) { T = null; } }
+  if (!P.next && sheetId) { try { T = tabByDate_(sheetId, a.start, gid); } catch (e) { T = null; } }
   if (T) {
-    tab = T.live.name;
-    out.start = T.live.start; out.dur = T.live.weeks || out.dur;
+    tab = T.live.name; gid = null;
+    // scheda più recente: vale la data più avanti tra Notion e intestazione (Notion vecchio non la riporta indietro)
+    if (T.newest && a.start && (!T.live.start || a.start >= T.live.start)) { /* Data inizio e Durata di Notion */ }
+    else { out.start = T.live.start || out.start; out.dur = T.live.weeks || out.dur; }
     out.next = T.next ? { start: T.next.start, dur: T.next.weeks || null } : null;
   }
   if (!sheetId && !c.pinSheet) return out;
@@ -909,8 +937,8 @@ function clientSheet_(c) {
     s = readSheet_(c.pinSheet, c.pinTab || null, 220, 12, null, true);
   }
   out.sheet = s;
-  // pin con un nome di foglio che non esiste più: lo riallineo al foglio letto davvero
-  if (c.pinSheet && s.id === c.pinSheet && c.pinTab && s.tab !== c.pinTab) {
+  // il pin segue il foglio letto davvero (serve solo se il file viene eliminato)
+  if (c.pinSheet && s.id === c.pinSheet && s.tab !== c.pinTab) {
     try { tab_("Clienti", CL_COLS).getRange(c.row, 8).setNumberFormat("@").setValue(s.tab); } catch (e) {}
   }
   if (T && T.prev) {
