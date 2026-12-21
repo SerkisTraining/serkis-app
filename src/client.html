@@ -296,8 +296,7 @@ function prevMissing(){
 function passBox(){
   if(S.onPrev)return`<div class="pass y"><p><b>Scheda precedente.</b> Completa i feedback dell'ultima settimana: mi servono per tarare la scheda nuova.</p><button class="btn" data-a="mainsheet">Torna alla scheda nuova</button></div>`;
   if(S.d.next&&S.d.next.start){const n=isoDate(S.d.next.start);return`<div class="pass"><p>La tua <b>nuova scheda</b> parte <b>${esc(fd(n))}</b>. Fino ad allora continui con questa: finisci la settimana e compila i feedback.</p></div>`}
-  const m=prevMissing();
-  if(m)return`<div class="pass y"><p>Nella scheda precedente ti ${m===1?"manca 1 feedback":"mancano "+m+" feedback"} dell'ultima settimana.</p><button class="btn" data-a="prevsheet">Completali</button></div>`;
+  // niente richiamo ai feedback mancanti della scheda precedente (tolto il 21/12/2026)
   return"";
 }
 // Ultimo feedback scritto per lo stesso esercizio prima della settimana w

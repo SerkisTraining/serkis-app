@@ -435,7 +435,7 @@ if(typeof module!=="undefined")module.exports=SK;
 </script>
 <script>
 const BACKEND="https://script.google.com/macros/s/AKfycbw3n7F9-MfjAbRasuj6DICyN_plOyC8MxJOcryWQ8uayT1CxiTFtDRiDg9gV7OdsUMv/exec";
-const BUILD="bd635dbea9";
+const BUILD="078c7502a2";
 // Il telefono tiene in memoria la pagina per qualche minuto: se online c'è una versione nuova, ricarica una volta sola
 (async()=>{try{const r=await fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"});const m=(await r.text()).match(/const BUILD="([0-9a-f]{10})"/);
   if(m&&m[1]!==BUILD){const k="st_reload_"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}})();
@@ -520,8 +520,7 @@ function prevMissing(){
 function passBox(){
   if(S.onPrev)return`<div class="pass y"><p><b>Scheda precedente.</b> Completa i feedback dell'ultima settimana: mi servono per tarare la scheda nuova.</p><button class="btn" data-a="mainsheet">Torna alla scheda nuova</button></div>`;
   if(S.d.next&&S.d.next.start){const n=isoDate(S.d.next.start);return`<div class="pass"><p>La tua <b>nuova scheda</b> parte <b>${esc(fd(n))}</b>. Fino ad allora continui con questa: finisci la settimana e compila i feedback.</p></div>`}
-  const m=prevMissing();
-  if(m)return`<div class="pass y"><p>Nella scheda precedente ti ${m===1?"manca 1 feedback":"mancano "+m+" feedback"} dell'ultima settimana.</p><button class="btn" data-a="prevsheet">Completali</button></div>`;
+  // niente richiamo ai feedback mancanti della scheda precedente (tolto il 21/12/2026)
   return"";
 }
 // Ultimo feedback scritto per lo stesso esercizio prima della settimana w
