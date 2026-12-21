@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.2";
+const VERSION = "2.3";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -849,6 +849,32 @@ function schedule_(a, reg) {
   return { live: live, next: null, prev: end && end >= isoAdd_(a.start, -7) ? other : null };
 }
 
+// Più schede nello stesso file (un foglio per scheda): sceglie il foglio dalle date in intestazione.
+// live = in corso oggi · next = nuova con inizio futuro · prev = appena finita (prima settimana della nuova)
+function tabByDate_(id) {
+  const cache = CacheService.getScriptCache(), k = "tb:" + id, hit = cache.get(k);
+  let tabs;
+  if (hit) tabs = JSON.parse(hit);
+  else {
+    const ss = SpreadsheetApp.openById(id);
+    tabs = ss.getSheets().slice(0, 12).map(function (sh) {
+      const lr = Math.min(sh.getLastRow(), 12), lc = Math.min(sh.getLastColumn(), 12);
+      const d = (lr > 0 && lc > 0) ? sheetDates_(sh.getRange(1, 1, lr, lc).getDisplayValues()) : {};
+      return { name: sh.getName(), start: d.start || null, weeks: d.weeks || null };
+    }).filter(function (x) { return x.start; });
+    try { cache.put(k, JSON.stringify(tabs), 600); } catch (e) {}
+  }
+  if (tabs.length < 2) return null;
+  tabs.sort(function (x, y) { return x.start < y.start ? -1 : x.start > y.start ? 1 : 0; });
+  const t = todayIso_();
+  let li = -1, next = null;
+  tabs.forEach(function (x, i) { if (x.start <= t) li = i; else if (!next) next = x; });
+  if (li < 0) return { live: tabs[0], next: null, prev: null };
+  const live = tabs[li], pv = li > 0 ? tabs[li - 1] : null;
+  const prev = pv && pv.weeks && live.start > isoAdd_(t, -7) && isoAdd_(pv.start, pv.weeks * 7) >= isoAdd_(live.start, -7) ? pv : null;
+  return { live: live, next: next, prev: prev };
+}
+
 function clientSheet_(c) {
   const a = athleteOne_(c.athleteId);
   a.id = c.athleteId;
@@ -857,10 +883,23 @@ function clientSheet_(c) {
   try { P = schedule_(a); } catch (e) {}
   let sheetId = null, tab = null, gid = null;
   if (P.next) { sheetId = P.live.id; gid = P.live.gid; }
-  else if (c.pinSheet && c.pinSig === sig) { sheetId = c.pinSheet; tab = c.pinTab || null; }
+  else if (c.pinSheet && c.pinSig === sig) {
+    sheetId = c.pinSheet; tab = c.pinTab || null;
+    // se il foglio è stato rinominato vale il gid del link Notion, non il primo foglio del file (caso Leo Nazaro)
+    const pl = a.links.filter(function (x) { return x.id === c.pinSheet; })[0];
+    gid = pl && pl.gid ? pl.gid : null;
+  }
   else { const cur = pickCurrent_(a.links); if (cur) { sheetId = cur.id; gid = cur.gid; } }
   const out = { a: a, sheet: null, start: P.next ? P.live.start : a.start, dur: P.next ? P.live.dur : a.dur,
     next: P.next ? { start: P.next.start, dur: P.next.dur } : null, prev: null };
+  // più schede nello stesso file e link senza gid: decidono le date dei fogli (caso Monica Guajardo)
+  let T = null;
+  if (!P.next && sheetId && !gid) { try { T = tabByDate_(sheetId); } catch (e) { T = null; } }
+  if (T) {
+    tab = T.live.name;
+    out.start = T.live.start; out.dur = T.live.weeks || out.dur;
+    out.next = T.next ? { start: T.next.start, dur: T.next.weeks || null } : null;
+  }
   if (!sheetId && !c.pinSheet) return out;
   let s;
   try { s = readSheet_(sheetId || c.pinSheet, sheetId ? tab : c.pinTab, 220, 12, gid, true); }
@@ -870,7 +909,13 @@ function clientSheet_(c) {
     s = readSheet_(c.pinSheet, c.pinTab || null, 220, 12, null, true);
   }
   out.sheet = s;
-  if (P.prev) {
+  // pin con un nome di foglio che non esiste più: lo riallineo al foglio letto davvero
+  if (c.pinSheet && s.id === c.pinSheet && c.pinTab && s.tab !== c.pinTab) {
+    try { tab_("Clienti", CL_COLS).getRange(c.row, 8).setNumberFormat("@").setValue(s.tab); } catch (e) {}
+  }
+  if (T && T.prev) {
+    try { out.prev = { sheet: readSheet_(sheetId, T.prev.name, 220, 12, null, true), start: T.prev.start, dur: T.prev.weeks }; } catch (e) {}
+  } else if (P.prev) {
     try { out.prev = { sheet: readSheet_(P.prev.id, null, 220, 12, P.prev.gid, true), start: P.prev.start, dur: P.prev.dur }; } catch (e) {}
   }
   return out;
@@ -884,6 +929,20 @@ const CLIENT_ACTIONS = {
     let r = null, err = null, test = null;
     try { r = clientSheet_(c); } catch (e) { err = e; }
     try { test = clientTestData_(c); } catch (e) { test = null; }
+    // scheda collegata ma illeggibile: avviso il coach (l'atleta vedrebbe solo il test o un messaggio d'errore)
+    try {
+      let why = "";
+      if (err) why = "errore: " + (err.message || err);
+      else if (r && r.sheet && !SK.parse(r.sheet.values).days.length) why = "nel foglio \"" + r.sheet.tab + "\" non trovo esercizi";
+      const ck = "warn:" + c.athleteId, cache = CacheService.getScriptCache();
+      if (why && !cache.get(ck)) {
+        cache.put(ck, "1", 21600);
+        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Scheda non leggibile dal link di " + c.athleteName,
+          c.athleteName + " ha aperto il suo link ma la scheda non si vede (" + why + ").\n" +
+          (r && r.sheet ? "File: https://docs.google.com/spreadsheets/d/" + r.sheet.id + "/edit\n" : "") +
+          "Controlla il link in Notion (Training Program) e il nome del foglio.");
+      }
+    } catch (e) {}
     if ((!r || !r.sheet) && !test) {
       if (err) throw err;
       return { error: "La tua scheda non è ancora pronta. Il coach te la manda a breve.", code: "nosheet" };
