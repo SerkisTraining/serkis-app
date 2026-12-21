@@ -281,7 +281,17 @@ function useSheet(sh,P,start,dur){
   const days=S.start?Math.floor((day0(new Date())-S.start)/864e5):0;
   S.cur=S.start?(days<0?0:Math.min(Math.floor(days/7)+1,S.dur)):1;
   S.ended=S.start&&days>=S.dur*7;
+  S.dateCur=S.cur;S.early=false;earlyWeek();
   S.week=Math.max(1,S.cur);S.day=Math.min(S.day||0,P.days.length-1);
+}
+// Settimana chiusa in anticipo: se tutti gli esercizi della settimana in corso hanno il feedback,
+// si apre la successiva anche prima della data (al massimo una settimana avanti rispetto al calendario).
+// Caso Manuela Martinuzzi 21/12/2026: scheda partita di mercoledì, lei si allena dal lunedì.
+function weekDone(w){return S.P.days.every((D,d)=>D.items.every((_,i)=>!!sent(d,i,w)))}
+function earlyWeek(){
+  if(S.early||S.dateCur<1||S.dateCur>=S.dur||S.ended)return false;
+  if(!weekDone(S.dateCur))return false;
+  S.cur=S.dateCur+1;S.early=true;return true;
 }
 function showPrev(on){
   S.onPrev=on;S.forms={};S.pain={};S.day=0;
@@ -338,6 +348,7 @@ function pkey(d,i,w,k){return fkey(d,i,w)+(k==null?"":":"+k)}
 function painIsOpen(d,i,w,k,p){const s=S.pain[pkey(d,i,w,k)];return s!=null?s:(p&&p.pain!=null)||/fastidi|dolor/i.test(item(d,i).note)}
 function weekLabel(w){
   if(S.cur===0)return w===1?"La scheda inizia "+fd(S.start)+" · se parti prima, compila qui":"Anteprima · il feedback si apre quando ci arrivi";
+  if(w===S.cur&&S.early)return"Settimana "+w+" aperta in anticipo · hai chiuso la "+(w-1);
   if(w===S.cur)return S.ended?"Ultima settimana · completa i feedback che mancano":"Settimana in corso · compila il feedback qui";
   if(w===S.cur-1)return"Settimana scorsa · puoi ancora completarla";
   return w<S.cur?"Settimana conclusa · rivedi cosa hai scritto":"Anteprima · il feedback si apre quando ci arrivi";
@@ -578,7 +589,7 @@ async function save(){
     const r=await call("c_save",{sheetId:S.sh.id,tab:S.sh.tab,row:it.row,col:it.col,week:w,text,dayDone:others&&!already,
       summary:D.items.map((x,k)=>x.name+": "+(k===i?text:sent(d,k,w))).join("\n"),
       meta:{day:D.label,exercise:it.name,rpe,tec,pain,skip:!!(f.skip||allSkip),why:f.skip?f.why||"":allSkip?G.map((n,k)=>n+": "+f.parts[k].why).join(" · "):f.part?"Non chiuso: "+[f.partWhy,f.partDone].filter(Boolean).join(" · "):"",nota:f.skip?"":G?G.map((n,k)=>{const q=f.parts[k];return q.skip?n+" saltato ("+q.why+")":n+" RPE "+q.rpe+(q.tec!=="Pulita"?" tecnica "+q.tec.toLowerCase():"")+(q.pain!=null?" fastidio "+q.pain+"/10":"")}).join(" · ")+(f.nota?" · "+f.nota:""):f.nota||""}});
-    it.fb=r.cell;S.saving=false;
+    it.fb=r.cell;S.saving=false;earlyWeek();
     if(others){S.screen="done";render();window.scrollTo(0,0);anim(".scroll","in-u")}
     else{const nx=D.items.findIndex((_,k)=>k>i&&!sent(d,k,w));go(nx>=0?nx:Math.min(i+1,D.items.length-1))}
   }catch(e){S.saving=false;S.err=e&&e.error?e.error:"Non sono riuscito a salvare. Controlla la connessione e riprova.";render()}
