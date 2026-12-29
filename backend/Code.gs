@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.5";
+const VERSION = "2.6";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -964,13 +964,16 @@ function clientSheet_(c) {
   return out;
 }
 
-// Almeno un esercizio scritto sotto un'intestazione ESERCIZIO (senza: il cliente non vedrebbe la scheda)
+// Almeno un esercizio scritto sotto un'intestazione ESERCIZIO (senza: il cliente non vedrebbe la scheda).
+// Vale anche "ESERCIZIO - SET x REPS" (template vecchio) se nella stessa riga c'è FEEDBACK, come legge la pagina cliente.
 function hasEx_(values) {
   const v = values || [];
   for (let r = 0; r < v.length; r++) {
     const row = v[r] || [];
+    const fb = row.some(function (x) { return /FEEDBACK/i.test(String(x || "")); });
     for (let c = 0; c < row.length; c++) {
-      if (String(row[c] || "").trim().toUpperCase() !== "ESERCIZIO") continue;
+      const h = String(row[c] || "").trim().toUpperCase();
+      if (h !== "ESERCIZIO" && !(fb && /^ESERCIZIO/.test(h))) continue;
       // righe della tabella: fino alla prima riga del tutto vuota
       for (let k = r + 1; k < v.length && (v[k] || []).some(function (x) { return String(x || "").trim(); }); k++) {
         if (String((v[k] || [])[c] || "").trim()) return true;
