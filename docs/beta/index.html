@@ -1156,6 +1156,77 @@ a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 .l-c .lh{background:#F2C200;color:#131B2C}.lane.l-c{border-color:#EAD38A;background:#FFFCF0}
 :root[data-theme="dark"] .lane.l-c{background:rgba(242,194,0,.05);border-color:rgba(242,194,0,.3)}
 .kp .k.kc{border-top-color:#F2C200}
+
+/* ===== 3.8 · Feedback a griglia, pagina atleta: rosso solo per ciò che conta ===== */
+.o-fb2{flex:1 1 400px;background:var(--surface);border-color:var(--line);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.fg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.fg-h h2,.mx-d h2{margin:0;font-family:var(--f-d);font-size:21px;font-weight:700;letter-spacing:.01em}
+.fg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.fg-top h1{margin:0;font-family:var(--f-d);font-size:28px;font-weight:700;line-height:1.05}
+.fg{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.fg th,.fg td{font-family:var(--f-b);text-transform:none;letter-spacing:0;padding:0;white-space:normal;min-width:0;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+.fg thead th{font-size:12.5px;font-weight:600;color:var(--ink-3);padding-bottom:7px;border-bottom:1.5px solid var(--ink);width:15%}
+.fg thead th:first-child{width:36%;text-align:left;padding-left:6px}.fg thead th:nth-child(4){width:22%;text-align:left;padding-left:8px}.fg thead th:last-child{width:13%}
+.fg.full thead th{width:11%}.fg.full thead th:first-child{width:31%}.fg.full thead th:nth-child(4){width:17%}.fg.full thead th.c-at{width:19%;text-align:left}
+.fg tbody th button{width:100%;min-height:44px;border:0;background:none;padding:4px 4px 4px 6px;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.fg tbody th b{font-weight:600;overflow-wrap:anywhere}.fg tbody th small{font-size:12.5px;font-weight:400;color:var(--ink-3)}
+.fg.full tbody th button{min-height:56px}
+.fg tr.on>*{background:var(--raised)}
+.fg tbody th,.mx tbody th{color:var(--ink)}.fg .c-o{text-align:left;padding-left:8px;font-weight:600;font-size:13px;white-space:nowrap}
+.fgd>.btn{justify-content:center;min-height:42px}.fg .c-at{text-align:left;color:var(--ink-2)}
+.fv{display:inline-block;min-width:32px;line-height:30px;border-radius:8px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.fv.hot,.mx button.hot{background:var(--bad);color:#fff;font-weight:700}
+.fv.mid,.mx button.mid{background:var(--cemento-chiaro);color:var(--notte);font-weight:700}
+:root[data-theme="dark"] .fv.hot,:root[data-theme="dark"] .mx button.hot{color:var(--notte)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .fv.hot,:root[data-theme="auto"] .mx button.hot{color:var(--notte)}}
+.ck{width:44px;height:44px;border:0;background:none;padding:0;border-radius:10px;color:var(--ink)}.ck:hover{background:var(--hover)}.ck svg{width:20px;height:20px;vertical-align:middle}
+.fg-in{display:none}
+.fg-in>td{text-align:left!important;padding:0 0 10px!important;background:var(--surface)!important}
+.fg-empty{padding:32px 12px;text-align:center;color:var(--ink-2)}.fg-empty b{display:block;font-size:16px;color:var(--ink)}
+.fg-all{justify-content:center;min-height:42px}
+.fgd{background:var(--raised);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;font-size:14px;text-align:left;min-width:0}
+.fgd p{margin:0;color:var(--ink-2);overflow-wrap:anywhere}.fgd .mut{color:var(--ink-3)}
+.fgd-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.fgd-h span{font-size:13px;color:var(--ink-3);white-space:nowrap}.fgd-h h2{margin:0;font-size:17px;font-weight:700}
+.fgd.big{padding:18px;border-radius:16px;gap:12px}
+.fgd-t{font-family:var(--f-d);font-weight:700;font-size:24px;line-height:1.14;overflow-wrap:anywhere}.fgd-t.hot,.impb strong{color:var(--bad)}
+.fgd ul{margin:0;padding-left:18px;color:var(--ink-2)}
+.fgd section h3{margin:0 0 4px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}.fgd section h3 span{color:var(--ink-3);font-weight:400}
+.fge{background:var(--surface);padding:9px 12px;border-bottom:1px solid var(--line)}.fge:first-of-type{border-radius:10px 10px 0 0}.fge:last-child{border-radius:0 0 10px 10px;border-bottom:0}
+.fge>div{display:flex;justify-content:space-between;gap:10px}.fge b{font-weight:600}.fge span{color:var(--ink-2);white-space:nowrap}
+.fgd-b{display:flex;flex-wrap:wrap;gap:8px}.fgd-b .btn{flex:1 1 140px;justify-content:center;min-height:42px}.fgd-b .btn.pri{flex-basis:100%}
+.fg-2{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:24px;align-items:start}
+.fg-2.at{grid-template-columns:minmax(0,1fr) minmax(290px,340px)}
+.sg{display:inline-flex;border:1px solid var(--ink);border-radius:10px;overflow:hidden}.sg button{border:0;background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px;min-height:40px;padding:0 14px}
+.sg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}.sg.wide{display:flex}.sg.wide button{flex:1}
+.ut{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:12px}
+.ut>button:not(.btn){border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-3);font-weight:600;font-size:14px;min-height:44px;padding:0 10px}.ut>button[aria-pressed="true"]{color:var(--ink);border-color:var(--giallo)}
+.ut>.btn,.ut>.sg,.ut-l{margin-left:auto}.ut-l{color:var(--ink-2);font-size:13px}
+.mx-w{overflow-x:auto}.mx-d{margin-bottom:18px}.mx-d h2{margin-bottom:4px}
+.mx{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(150px + var(--n,6)*58px)}
+.mx th,.mx td{font-family:var(--f-b);text-transform:none;letter-spacing:0;padding:2px;text-align:center;white-space:normal;min-width:0;border-bottom:1px solid var(--line);font-size:14px}
+.mx thead th{font-size:12.5px;font-weight:600;color:var(--ink-3);border-bottom:1.5px solid var(--ink);padding-bottom:6px}.mx thead th.now{color:var(--ink)}
+.mx th:first-child{text-align:left;width:28%;min-width:150px;padding:4px 8px 4px 0;font-weight:600;overflow-wrap:anywhere;position:sticky;left:0;background:var(--bg)}
+.mx button{width:100%;min-height:42px;border:0;border-radius:9px;background:none;color:var(--ink-2);padding:0 2px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.mx button.no{color:var(--ink-3)}.mx button.ds{font-size:12.5px;overflow-wrap:anywhere}.mx button.on{box-shadow:inset 0 0 0 2px var(--ink)}.mx button.hot.on{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--surface)}
+.mxd{margin:0;background:var(--surface);border-radius:12px;padding:2px 14px}.mxd div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.mxd div:last-child{border:0}.mxd dd{margin:0;font-weight:600;text-align:right}.mxd .pre{white-space:pre-line;font-size:13px}
+.impb{border:1.5px solid var(--ink);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:10px}.impb>div{flex:1 1 300px;min-width:0}.impb strong{font-family:var(--f-d);font-size:22px;line-height:1.15}.impb p{margin:2px 0 0;color:var(--ink-2)}
+.more-l{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.more-l>*{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 13px;font-size:13.5px;font-weight:600;text-decoration:none}
+.pc{border-top:1px solid var(--line-2);padding-top:14px;display:flex;flex-direction:column;gap:9px}.pc:first-of-type{border-top:0;padding-top:0}
+.pc h3,.fgd section.pc h3{margin:0;font-family:var(--f-b);font-size:15px;font-weight:700;display:block}.pc p small,.pc .cl-sw small{color:var(--ink-3)}
+.pc-r{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:center}.pc-r>span{flex:1;font-weight:600}.pc-r label{flex:1;font-size:13px;color:var(--ink-2)}.pc-r .inp{max-width:140px;min-height:36px;background:var(--surface)}
+.btn.sq{width:42px;min-height:42px;padding:0;justify-content:center;font-size:18px}
+.pc-n{font-size:13px}.pc-l{display:flex;justify-content:space-between;align-items:center;gap:10px}.pc a{color:var(--ink)}
+.pc .cl-panel{border:0;box-shadow:none;padding:0;background:none;margin:0}.fgd .sig{background:var(--surface);margin:0}
+.sec-t{margin:26px 0 10px;font-family:var(--f-d);font-size:21px}
+.toast button{border:0;background:none;color:var(--giallo);font-weight:700;padding:6px 4px 6px 12px}
+@media (max-width:1179px){.fg-2.at{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:959px){
+  .fg-2,.fg-2.at{grid-template-columns:minmax(0,1fr);gap:14px}
+  .fg-out{display:none}.fg-in{display:table-row}.fg.full .c-at{display:none}
+  .fg.full thead th:first-child{width:36%}.fg.full thead th{width:15%}.fg.full thead th:nth-child(4){width:21%}.fg.full thead th:last-child{width:13%}
+  .o-fb2 .fg-h{padding-top:6px}.ut-l{margin:0;flex-basis:100%}
+  .fg-2 .fgd.big{padding:14px}
+}
 </style>
 </head><body>
 <header class="bar gut">
@@ -1453,7 +1524,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.7";
+const VERSION="3.8";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -1709,10 +1780,12 @@ function cellOf(sec,it,key){const c=sec.cols.find(x=>x.key===key);return c?(it.c
 const RED=/(dolor|fastidi|infortun|\bmale\b|fa male|mal di|pain|hurt|injur|strapp|contrattur|infiamm|formicol)/i;
 const YEL=/(tost|difficil|durissim|pesant|stanc|\bcott[oa]\b|troppo|non riesc|non (sono )?riuscit|saltat|\bhard\b|tough|bloccat|fatica alta|faticos|crampi|cedut|calant)/i;
 const GRN=/(facil|\bbene\b|meglio|easy|good|\bok\b|\bfine\b|ottim|tranquill|sciolt|\btop\b)/i;
-function tone(t){const s=String(t||"").replace(/non male/ig,"");if(RED.test(s))return"bad";if(YEL.test(s))return"warn";if(GRN.test(s))return"ok";return""}
+function tone(t){let s=String(t||"").replace(/non male/ig,"");
+  // "fastidio 0/10" non è un dolore; da 1 a 3 è un fastidio lieve
+  const pn=[...s.matchAll(/(?:fastidio|dolore)\s*(\d{1,2})\s*\/\s*10/gi)].map(m=>+m[1]);if(pn.length){const m=Math.max(...pn);if(m>=4)return"bad";s=s.replace(/(?:fastidio|dolore)\s*\d{1,2}\s*\/\s*10/gi,"");if(m>0&&!RED.test(s))return"warn"}if(RED.test(s))return"bad";if(YEL.test(s))return"warn";if(GRN.test(s))return"ok";return""}
 const CIRC={"➊":1,"➋":2,"➌":3,"➍":4,"➎":5,"➏":6,"➐":7,"➑":8,"➒":9,"➓":10,"①":1,"②":2,"③":3,"④":4,"⑤":5,"⑥":6,"⑦":7,"⑧":8,"⑨":9,"⑩":10,"❶":1,"❷":2,"❸":3,"❹":4,"❺":5,"❻":6,"❼":7,"❽":8,"❾":9,"❿":10};
 function splitFeedback(txt){
-  txt=String(txt||"").replace(/[➊-➓①-⑩❶-❿]/g,c=>" W"+CIRC[c]+": ");if(!txt.trim())return[];
+  txt=String(txt||"").replace(/[➊-➓①-⑩❶-❿]/g,c=>" W"+CIRC[c]+": ").replace(/(^|\n)(\s*S\s?\d{1,2})\s*│/g,"$1$2:");if(!txt.trim())return[];
   const re=/(^|[\s;,(|.])((?:week|wk|sett(?:imana)?\.?)\s*#?\s*(\d{1,2})\b\s*[-–—:.)]?|(?:w|s)\s?(\d{1,2})\s*[-–—:.)]|(\d{1,2})\s*°?\s*sett(?:imana|\.)?\b\s*[-–—:.)]?|(prima|seconda|terza|quarta|quinta|sesta|settima|ottava)\s+sett(?:imana)?\b\s*[-–—:.)]?)/gi;
   const ORD={prima:1,seconda:2,terza:3,quarta:4,quinta:5,sesta:6,settima:7,ottava:8};
   const marks=[];let m;
@@ -1867,7 +1940,7 @@ function linkSig(a){return(a.sheetLinks||[]).map(l=>l.id+(l.gid?":"+l.gid:"")).j
 function pinClient(a){
   const c=S.clients[a.id];if(!c||!S.adapter||!S.adapter.caps.client)return;
   const cs=curSheet(a);if(cs.loading||!cs.sh||cs.sh.status==="error")return;
-  if(cs.where==="alt"&&cs.alt.run)return; // la scheda in corso la sceglie il backend in base alle date
+  if(cs.where==="alt"&&(cs.alt.run||cs.alt.gid))return; // la scheda in corso la sceglie il backend in base alle date
   const id=cs.where==="alt"?cs.alt.id:cs.sh.id,tab=cs.sh.tab||"",sig=linkSig(a);
   if(!id||(c.pinSheet===id&&c.pinTab===tab&&c.pinSig===sig)||S.pinned[a.id]===id+tab+sig)return;
   S.pinned[a.id]=id+tab+sig;
@@ -1962,6 +2035,7 @@ function scriptAdapter(cfg){
     clientsAll:()=>call("clients"),
     gestSet:(a,o)=>call("gestSet",Object.assign({athleteId:a.id,athleteName:a.name},o)),
     draftSet:o=>call("draftSet",o,60000),
+    planSet:(a,o)=>call("planSet",Object.assign({athleteId:a.id,src:a.src},o),90000),
     fileTabs:async id=>call("fileTabs",{sheetId:id},60000),
     clientLink:async(a,create)=>(await call("clientLink",{athleteId:a.id,athleteName:a.name,create:!!create})).client,
     clientSet:async(token,o)=>(await call("clientSet",Object.assign({token},o))).client,
@@ -2122,9 +2196,10 @@ function resolveTab(a){
       if(its.length<2)return;
       const fl=S.files[a.id],fm=(fl&&fl.list&&fl.list.find(f=>f.id===sh.id))||{};
       inferDates({created:fm.created||b.created,updated:fm.updated||b.updated},its);
-      const pool=its.filter(t=>!t.est).length?its.filter(t=>!t.est):its;
+      const hidN=(S.bozze||[]).filter(d=>d.sheetId===sh.id&&!d.publishedAt).map(d=>d.tab),vis=its.filter(t=>!hidN.includes(t.name)),live=vis.filter(t=>+t.when<=Date.now()),base=live.length?live:vis.length?vis:its;
+      const pool=base.filter(t=>!t.est).length?base.filter(t=>!t.est):base;
       const cur=its.find(t=>t.name===sh.tab),best=pool.slice().sort((x,y)=>(+y.when-+x.when)||(y.idx-x.idx))[0];
-      if(!best||best.name===sh.tab||(cur&&!cur.est&&+cur.when>=+best.when))return;
+      if(!best||best.name===sh.tab||(cur&&base.includes(cur)&&!cur.est&&+cur.when>=+best.when))return;
       const now=S.sheets[a.id];if(!now||now.id!==sh.id)return;
       S.pickTab[a.id]=best.name;setSheet(a.id,{id:sh.id,tab:best.name,tabs,values:best.values,url:sh.url,picked:sh.tab});renderSoon();
     }catch(e){}
@@ -2608,16 +2683,8 @@ function viewOggi(){
   const scanned=S.athletes.filter(a=>a.sheetId&&a.active).every(a=>S.sheets[a.id]&&["ok","error"].includes(S.sheets[a.id].status));
   const head=`<div class="o-head"><h1>${GIORNI[d.getDay()].replace(/^./,c=>c.toUpperCase())} ${d.getDate()} ${MESI[d.getMonth()]}</h1>${scanned?"":`<span class="mut">leggo le schede…</span>`}</div>`;
   if(!S.athletes.length)return head+(S.load.state==="error"?`<div class="notice err">${esc(errText(S.load.err,S.mode==="claude"?"Notion":"Il backend"))}<br><button class="btn sm" type="button" data-act="reload">Riprova</button></div>`:`<p class="loading">Leggo atleti e schede…</p>`);
-  const B=boardItems(),hasFb=!!(S.adapter&&S.adapter.caps.client),cut=fbCut(fbSeen());
-  const ses=hasFb?fbSessions().filter(s=>s.at>new Date(Date.now()-2*864e5).toISOString()).slice(0,8):[];
-  const rec=ses.map(s=>{const a=byId(s.athleteId)||{id:"",name:s.name};const ch=[];
-    ch.push(s.painMax>0?["Dolore "+s.painEx.slice(0,2).join(", "),s.painMax>=4?"bad":"warn"]:["Nessun dolore","ok"]);
-    if(s.avg!=null)ch.push(["RPE "+String(s.avg).replace(".",",")+(s.hard.length?" · 10 su "+s.hard.join(", "):""),s.hard.length?"bad":s.avg>=8?"warn":""]);
-    if(s.skip.length)ch.push(["Saltato: "+s.skip.join(", "),"warn"]);
-    if(s.tec.length)ch.push(["Tecnica da rivedere: "+s.tec.join(", "),"warn"]);
-    if(s.part.length)ch.push(["Non chiuso: "+s.part.join(", "),"warn"]);
-    return{a,ty:"fb",lv:s.alert||"ok",isNew:s.at>cut,jtab:"feedback",date:arrOf(s.at),chips:ch,t:(s.day||"Allenamento")+" · sett. "+s.week+(s.note?" · «"+s.note+"»":"")}});
-  const nNew=rec.filter(x=>x.isNew).length,bad=B.guarda.some(x=>x.lv==="bad");
+  
+  const G0=fbRows(),nImp=G0.see.filter(r=>r.lv===2).length,nSee=G0.see.length;
   const max=S.todoAll?99:8,tab=S.oggiTab==="f"?"f":"s",ff=S.oggiFbf||"tutto";
   const ic=k=>`<span class="oh-ic" aria-hidden="true">${OI[k]}</span>`;
   let h=head;
@@ -2628,10 +2695,10 @@ function viewOggi(){
   const pen=S.athletes.filter(a=>a.active&&a.wk&&a.wk.scad&&a.wk.scad.rank===2&&!inAll.has(a.id)&&ownPass(a));
   const nK=now.filter(([x])=>isKineva(x.a)).length,nC=now.length-nK;
   const nBz=(S.bozze||[]).filter(d=>!d.publishedAt&&byId(d.athleteId)).length;
-  h+=`<div class="kp kp5"><button class="k tot" type="button" data-otab="s"><b>${now.length}</b><span>schede che finiscono questa settimana</span></button><button class="k kc" type="button" data-otab="s"><b>${nC}</b><span>Coaching · per lunedì ${nm}</span></button><button class="k kk" type="button" data-otab="s"><b>${nK}</b><span>Kineva · per lunedì ${nm}</span></button><button class="k" type="button" data-otab="s"><b>${nBz}</b><span>bozze non ancora visibili</span></button><button class="k b" type="button" data-otab="f"><b>${B.guarda.length}</b><span>da guardare</span></button></div>`;
+  h+=`<div class="kp kp5"><button class="k tot" type="button" data-otab="s"><b>${now.length}</b><span>schede che finiscono questa settimana</span></button><button class="k kc" type="button" data-otab="s"><b>${nC}</b><span>Coaching · per lunedì ${nm}</span></button><button class="k kk" type="button" data-otab="s"><b>${nK}</b><span>Kineva · per lunedì ${nm}</span></button><button class="k" type="button" data-otab="s"><b>${nBz}</b><span>bozze non ancora visibili</span></button><button class="k${nImp?" r":""}" type="button" data-otab="f"><b>${nImp}</b><span>feedback importanti</span></button></div>`;
   h+=`<div class="oseg" role="tablist" aria-label="Sezione">
     <button class="os-s" type="button" role="tab" data-otab="s" aria-selected="${tab==="s"}"><b>Schede</b><small>${now.length} questa settimana</small></button>
-    <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Da guardare</b><small>${B.guarda.length} avvisi${hasFb?" · "+nNew+" nuov"+(nNew===1?"o":"i"):""}</small>${bad?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
+    <button class="os-f" type="button" role="tab" data-otab="f" aria-selected="${tab==="f"}"><b>Feedback</b><small>${nSee} da vedere</small>${nImp?`<i class="odot" aria-label="c'è un avviso rosso"></i>`:""}</button>
   </div>`;
   h+=`<div class="oggi2" data-tab="${tab}">`;
   const chip=(a,info)=>`<button type="button" class="lchip" data-id="${a.id}">${esc(a.name)}<span>${esc(info)}${shared(a)?" · Simo":""}</span></button>`;
@@ -2645,13 +2712,7 @@ function viewOggi(){
   h+=`<section class="obox o-sch" aria-label="Schede"><div class="oh">${ic("scheda")}<h2>Prossime schede</h2><span class="ocnt">${now.length}</span></div>`+
     `<div class="ofil">${own.map(([k,l])=>`<button type="button" data-oown="${k}" aria-pressed="${S.oggiOwn===k}">${l}</button>`).join("")}</div>`+
     `<div class="lanes">${lane("c")}${lane("k")}</div><button class="omore" type="button" data-go="calendario">Calendario delle scadenze</button></section>`;
-  // Feedback
-  const showG=ff!=="nuovi",showR=ff!=="guarda",recL=ff==="nuovi"?rec.filter(x=>x.isNew):rec;
-  h+=`<section class="obox o-fb" aria-label="Feedback"><div class="oh">${ic("fb")}<h2>Da guardare</h2>${hasFb&&nNew?`<span class="ocnt">${nNew} nuov${nNew===1?"o":"i"}</span>`:""}</div>`+
-    `<div class="ofil">${[["tutto","Tutto"],["guarda","Da guardare · "+B.guarda.length]].concat(hasFb?[["nuovi","Nuovi · "+nNew]]:[]).map(([k,l])=>`<button type="button" data-ofbf="${k}" aria-pressed="${ff===k}">${l}</button>`).join("")}</div>`+
-    (showG?oSub("Da guardare",B.guarda.length)+oList(B.guarda,"Nessun avviso dai feedback."):"")+
-    (hasFb&&showR?oSub("Arrivati di recente","ultimi 2 giorni")+oList(recL,S.clientsState==="loading"?"Carico i feedback…":ff==="nuovi"?"Nessun feedback nuovo.":"Nessun feedback negli ultimi due giorni."):"")+
-    (hasFb?`<button class="omore" type="button" data-go="feedback">Tutti i feedback</button>`:"")+`</section>`;
+  h+=homeFb();
   h+=`</div>`;
   const ok=act.filter(a=>bucket(a)==="corso");
   if(ok.length)h+=`<div class="incorso"><span class="lab">In corso · ${ok.length}</span>${ok.sort((x,y)=>x.name.localeCompare(y.name,"it")).map(a=>`<button type="button" data-id="${a.id}">${esc(a.name.split(" ")[0])} ${esc((a.name.split(" ")[1]||"")[0]||"")}. <span class="mut">${a.wk&&a.wk.future?"da "+fd(a.startD):a.wk?(a.src==="vf"?"K":"S")+a.wk.week:"—"}</span></button>`).join("")}</div>`;
@@ -2726,7 +2787,7 @@ function viewCalendario(){
 /* ---- feedback in arrivo dalla pagina cliente ---- */
 function fbSessions(){
   const m={};
-  S.fbLog.forEach(x=>{const k=x.athleteId+"|"+x.sheetId+"|"+x.week+"|"+x.day;(m[k]=m[k]||{k,athleteId:x.athleteId,name:x.athleteName,week:+x.week,day:x.day,at:"",rows:[]}).rows.push(x);if(x.at>m[k].at)m[k].at=x.at});
+  S.fbLog.forEach(x=>{if(x.nota===MARKED&&!x.exercise)return;const k=x.athleteId+"|"+x.sheetId+"|"+x.week+"|"+x.day;(m[k]=m[k]||{k,athleteId:x.athleteId,name:x.athleteName,week:+x.week,day:x.day,at:"",rows:[]}).rows.push(x);if(x.at>m[k].at)m[k].at=x.at});
   return Object.values(m).map(s=>{
     const by={};s.rows.sort((a,b)=>a.at.localeCompare(b.at)).forEach(r=>{by[r.exercise||r.at]=r});const R=Object.values(by);
     const rp=R.map(r=>parseFloat(r.rpe)).filter(n=>!isNaN(n));
@@ -2735,14 +2796,14 @@ function fbSessions(){
     s.pain=R.filter(r=>+r.pain>=4).map(r=>r.exercise+" "+r.pain+"/10");s.avg=rp.length?Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10:null;
     s.tec=R.filter(r=>/rivedere/i.test(r.tec)).map(r=>r.exercise);
     s.part=R.filter(r=>r.skip!=="si"&&/^Non chiuso/i.test(r.why)).map(r=>r.exercise+(r.why.replace(/^Non chiuso:?\s*/i,"")?": "+r.why.replace(/^Non chiuso:?\s*/i,"").toLowerCase():""));
-    s.note=R.map(r=>r.nota).filter(Boolean).join(" · ");s.n=R.length;
+    s.note=R.map(r=>r.nota).filter(Boolean).join(" · ");s.n=R.length;s.R=R;s.max=rp.length?Math.max(...rp):null;
     s.alert=s.hard.length||s.pain.length?"bad":s.skip.length||s.tec.length||s.part.length?"warn":"";
     return s;
   }).sort((a,b)=>b.at.localeCompare(a.at));
 }
 function fbSeen(){return store.get("fbseen",null)}
 function fbCut(v){return v||new Date(Date.now()-3*864e5).toISOString()}
-function fbNewCount(){const seen=fbSeen();return fbSessions().filter(s=>s.at>fbCut(seen)).length}
+function fbNewCount(){return S.athletes.length?fbRows().see.filter(r=>r.lv===2).length:0}
 function markFbSeen(){S.fbPrevSeen=fbCut(fbSeen());const ses=fbSessions();if(ses.length)store.set("fbseen",ses[0].at)}
 // Data d'arrivo di un feedback: "oggi 18:02 · 12/12", "ieri 09:10 · 11/12", "mer 10/12 18:30"
 function arrOf(iso){const d=new Date(iso);if(isNaN(d))return"";const t=today(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),df=Math.round((t-dd)/86400000),hm=p2(d.getHours())+":"+p2(d.getMinutes());
@@ -2761,16 +2822,263 @@ function fbItem(s){
     .concat(s.avg!=null&&!s.hard.length?[`<span class="${s.avg>=9?"warn":"ok"}">RPE medio ${String(s.avg).replace(".",",")}</span>`]:[]);
   return`<button class="fbi" type="button" ${a?`data-id="${a.id}" data-jtab="feedback"`:""}><span class="h">${isNew?`<i class="new" aria-label="nuovo"></i>`:""}<b>${esc(a?a.name:s.name)}</b><small>${esc(whenOf(s.at))}</small></span><span class="r">${ch.join("")}</span>${s.note?`<p>${esc(s.note)}</p>`:""}</button>`;
 }
+/* ---- 3.8 · feedback a griglia: una riga per atleta, "Visto" valido su tutti i dispositivi ---- */
+// "Visto" sta nel file note come riga "visto:<atleta>": testo = data dell'ultimo feedback visto | avvisi già visti
+const MARKED="Segnata dal coach";
+function seenNotes(a){return S.notes.filter(n=>n.athleteId==="visto:"+a.id).sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt)))}
+function seenOf(a){const n=seenNotes(a)[0];if(!n)return{at:"",keys:[]};const [at,k]=String(n.text||"").split("|");
+  const d=anyDate(n.createdAt),snooze=n.signal==="domani"&&d&&+d===+today();
+  return{at:n.signal==="domani"&&!snooze?"":(at||"").trim(),keys:n.signal==="domani"&&!snooze?[]:(k||"").split("§").filter(Boolean),snooze,n}}
+const recentFrom=()=>new Date(Date.now()-14*864e5).toISOString();
+function weekMax(ses){const m={};ses.forEach(s=>{const d=new Date(s.at);if(isNaN(d))return;const k=iso(mondayOn(new Date(d.getFullYear(),d.getMonth(),d.getDate())));m[k]=Math.max(m[k]||0,s.painMax)});return Object.keys(m).sort().map(k=>[k,m[k]])}
+// Riga della griglia: somma tutti i feedback arrivati dopo l'ultimo "Visto" (così un dolore di lunedì non sparisce con il feedback di mercoledì)
+function fbRow(a,byA,all){
+  const seen=seenOf(a),mine=byA[a.id]||[],recent=mine.filter(s=>s.at>recentFrom()),ses=all?recent:recent.filter(s=>s.at>seen.at);
+  const F=[],add=(k,lv,short,t)=>{if(all||!seen.keys.includes(k))F.push({k,lv,short,t})};
+  const sh=shOf(a),ok=sh&&sh.status==="ok",w=a.wk&&!a.wk.future?a.wk.week:0,cs=coachSignal(a.id);
+  if(ok&&w){
+    clientAlerts(a).forEach(x=>{if(x.week<w-1)return;const ex=x.part||x.ex;
+      if(x.kind==="hard")add("h:"+x.ex+x.week,2,"","RPE 10 da 3 settimane o più: "+ex);
+      if(x.kind==="easy")add("e:"+x.ex+x.week,1,"Facile","RPE 6 o meno da 3 settimane: "+ex)});
+    const done=Math.min(w-1,a.dur||w-1);
+    if(sh.P.hasFeedback&&a.status==="In corso"&&done>=2&&done-sh.an.lastFb>=2&&!mine.some(s=>s.at>recentFrom()))add("n:"+sh.an.lastFb,1,"Non scrive",sh.an.lastFb?"Ultimo feedback nella settimana "+sh.an.lastFb+", ora siamo alla "+Math.min(w,a.dur||w):"Ancora nessun feedback in questa scheda");
+    // atleti che scrivono direttamente nel foglio: vale il testo
+    if(!recent.length)sh.an.flags.filter(f=>f.tone==="bad"&&f.week&&f.week>=w-1).forEach(f=>{const n=painOf(f.text);if(n===0)return;add("t:"+f.ex+f.week,n==null||n>=4?2:1,"",(n==null?"Parla di dolore: ":"Dolore "+n+"/10: ")+f.ex);if(n!=null)F.pain=Math.max(F.pain||0,n);else F.txt=f.text});
+  }
+  if(cs&&cs.signal==="bad")add("s:"+cs.createdAt,2,"","Segnato da te: attenzione");
+  const pain=Math.max(0,F.pain||0,...ses.map(s=>s.painMax)),rp=ses.map(s=>s.max).filter(x=>x!=null),rpe=rp.length?Math.max(...rp):null;
+  const W=[];if(pain>=4)W.push([2,"Dolore "+pain+"/10"+(painEx(ses,pain)?": "+painEx(ses,pain):"")]);
+  else if(pain>0){const wm=weekMax(mine),L=wm.slice(-3);const up=ses.length&&L.length===3&&L[2][1]>L[1][1]&&L[1][1]>L[0][1];W.push([up?2:1,(up?"Dolore che sale da due settimane, ora ":"Fastidio lieve, ")+pain+"/10"+(painEx(ses,pain)?": "+painEx(ses,pain):"")])}
+  F.forEach(f=>W.push([f.lv,f.t]));
+  const col=k=>[].concat(...ses.map(s=>s[k]));
+  const skip=col("skip"),part=col("part"),tec=col("tec"),hard=col("hard");
+  if(hard.length&&!F.some(f=>f.k[0]==="h"))W.push([1,"RPE 10: "+uniq(hard).join(", ")]);
+  if(skip.length)W.push([1,"Saltato: "+uniq(skip).join(", ")]);if(part.length)W.push([1,"Non finito: "+uniq(part).join(", ")]);if(tec.length)W.push([1,"Tecnica da rivedere: "+uniq(tec).join(", ")]);
+  W.sort((x,y)=>y[0]-x[0]);const lv=W.length?W[0][0]:0,at=ses.length?ses[0].at:"";
+  const oth=skip.length?"Saltato":part.length?"Non finito":tec.length?"Tecnica":(F.find(f=>f.short)||{}).short||"";
+  return{a,ses,W,lv,at,pain:ses.length||F.pain!=null?pain:null,txt:F.txt||"",rpe,oth,has:!!(ses.length||F.length),snooze:seen.snooze,
+    key:[at||seen.at||new Date().toISOString(),F.map(f=>f.k).concat(all?[]:seen.keys).join("§")].join("|"),what:W.length?W[0][1]:"Tutto completato, nessun problema"};
+}
+const uniq=L=>[...new Set(L)];
+function painOf(t){const m=[...String(t||"").matchAll(/(?:fastidio|dolore)\s*(\d{1,2})\s*\/\s*10/gi)].map(x=>+x[1]);return m.length?Math.max(...m):null}
+function painEx(ses,p){for(const s of ses){const r=s.R.find(x=>+x.pain===p);if(r)return r.exercise}return""}
+function fbRows(){
+  const byA={};fbSessions().forEach(s=>{(byA[s.athleteId]=byA[s.athleteId]||[]).push(s)});
+  const out={see:[],ok:[],seen:[]};
+  S.athletes.filter(a=>a.active).forEach(a=>{
+    const r=fbRow(a,byA,false);
+    if(r.has&&!r.snooze){(r.lv?out.see:out.ok).push(r);return}
+    if(seenNotes(a).length){const q=fbRow(a,byA,true);if(q.has)out.seen.push(Object.assign(q,{snooze:r.snooze}))}
+  });
+  const by=(x,y)=>y.lv-x.lv||String(y.at).localeCompare(String(x.at))||x.a.name.localeCompare(y.a.name,"it");
+  Object.keys(out).forEach(k=>out[k].sort(by));return out;
+}
+let seenQ=Promise.resolve();
+function markSeen(rows,mode){
+  const undo=[];
+  rows.forEach(r=>{
+    const old=seenNotes(r.a),n={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:new Date().toISOString(),athleteId:"visto:"+r.a.id,athleteName:r.a.name,kind:"visto",week:null,signal:mode==="domani"?"domani":"",text:r.key};
+    S.notes=[n].concat(S.notes.filter(x=>!old.includes(x)));undo.push({n,old});
+    seenQ=seenQ.then(async()=>{try{await S.adapter.noteAdd(n);for(const o of old)await S.adapter.noteDel(o)}catch(e){S.notes=old.concat(S.notes.filter(x=>x!==n));toast("Non salvato: "+errText(e));renderSoon()}});
+  });
+  S.seenUndo=undo;seenQ=seenQ.then(()=>cacheSave());render();
+  toastUndo(rows.length>1?rows.length+" segnati come visti":rows[0].a.name+(mode==="domani"?": torna domani":": visto"));
+}
+function unseen(list){
+  list.forEach(({n,old})=>{S.notes=old.concat(S.notes.filter(x=>x!==n));
+    seenQ=seenQ.then(async()=>{try{for(const o of old)await S.adapter.noteAdd(o);await S.adapter.noteDel(n)}catch(e){toast("Non salvato: "+errText(e))}})});
+  S.seenUndo=null;seenQ=seenQ.then(()=>cacheSave());render();
+}
+function toastUndo(m){const el=$("#toast");el.innerHTML=esc(m)+' <button type="button" data-act="seen-undo">Annulla</button>';el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},6000)}
+function waMsg(r){const f=r.a.name.split(" ")[0],t=r.W.length?r.W[0][1]:"",ex=(t.split(": ")[1]||"").replace(/\s\d+\/10.*/,"");
+  if(/^(Dolore|Fastidio|Parla)/.test(t))return`Ciao ${f}! Ho visto che hai segnato un fastidio${ex?" ("+ex+")":""}. Com'è oggi? Lo senti anche fuori dall'allenamento?`;
+  if(/^RPE 10/.test(t))return`Ciao ${f}! Ho visto RPE 10${ex?" su "+ex:""}. Come ti senti? Valutiamo se sistemare il carico.`;
+  if(/^Saltato|^Non finito/.test(t))return`Ciao ${f}! Ho letto il tuo feedback${ex?" su "+ex:""}. Tutto ok? Se serve sistemiamo la scheda.`;
+  if(r.oth==="Non scrive")return`Ciao ${f}! Come stanno andando gli allenamenti? Quando riesci lasciami i feedback nella tua pagina.`;
+  return`Ciao ${f}! Ho visto i tuoi feedback, `}
+const waUrl=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16 9.6"/></svg>';
+const BK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+const pNum=(v,txt)=>v==null?(txt?`<span class="fv hot">sì</span>`:`<span class="fv">–</span>`):`<span class="fv${v>=4?" hot":v>0?" mid":""}">${v}</span>`;
+const rNum=v=>v==null?`<span class="fv">–</span>`:`<span class="fv${v>=10?" hot":""}">${v}</span>`;
+function fbTable(rows,sel,full,isSeen){
+  return`<table class="fg${full?" full":""}"><thead><tr><th scope="col">Atleta</th><th scope="col">Dolore</th><th scope="col">RPE</th><th scope="col">Altro</th>${full?`<th scope="col" class="c-at">Arrivato</th>`:""}<th scope="col">${isSeen?"Rimetti":"Visto"}</th></tr></thead><tbody>${rows.map(r=>{
+    const on=sel&&sel.a===r.a;
+    return`<tr class="${on?"on":""}"><th scope="row"><button type="button" data-fgsel="${r.a.id}" aria-expanded="${!!on}"><b>${esc(r.a.name)}</b>${full&&r.ses[0]?`<small>${esc((r.ses[0].day||"Allenamento")+" · sett. "+r.ses[0].week)}</small>`:""}</button></th><td>${pNum(r.pain,r.txt)}</td><td>${rNum(r.rpe)}</td><td class="c-o">${esc(r.oth)}</td>${full?`<td class="c-at">${r.at?esc(whenOf(r.at)):"–"}</td>`:""}<td><button class="ck" type="button" ${isSeen?"data-fgback":"data-fgseen"}="${r.a.id}" aria-label="${isSeen?"Rimetti da vedere":"Segna come visto"}: ${esc(r.a.name)}">${isSeen?BK:CK}</button></td></tr>${on?`<tr class="fg-in"><td colspan="${full?6:5}">${fbDetail(r,full,isSeen)}</td></tr>`:""}`}).join("")}</tbody></table>`;
+}
+function fbDetail(r,full,isSeen){
+  const rest=r.W.slice(1),s0=r.ses;
+  if(!full){const note=s0.map(s=>s.note).filter(Boolean).join(" · ")||r.txt;
+    return`<div class="fgd"><div class="fgd-h"><b>${esc(r.a.name)}</b><span>${r.at?esc(whenOf(r.at)):""}</span></div><strong>${esc(r.what)}</strong>${rest.map(x=>`<span>${esc(x[1])}</span>`).join("")}${note?`<p>«${esc(note)}»</p>`:""}<div class="ed-row"><button class="btn" type="button" data-id="${r.a.id}" data-jtab="panoramica">Apri atleta</button><button class="btn" type="button" data-fgsnooze="${r.a.id}">Ricordamelo domani</button></div></div>`}
+  return`<article class="fgd big"><div class="fgd-h"><h2>${esc(r.a.name)}</h2><span>${r.at?esc(whenOf(r.at)):""}</span></div>
+    <div class="fgd-t${r.lv===2?" hot":""}">${esc(r.what)}</div>${rest.length?`<ul>${rest.map(x=>`<li>${esc(x[1])}</li>`).join("")}</ul>`:""}${r.txt?`<p>«${esc(r.txt)}»</p>`:""}
+    ${s0.slice(0,4).map(s=>`<section><h3>${esc((s.day||"Allenamento")+" · sett. "+s.week)}<span>${esc(whenOf(s.at))}</span></h3>${s.R.map(e=>{const sk=e.skip==="si",p=parseFloat(e.pain);return`<div class="fge"><div><b>${esc(e.exercise||"Esercizio")}</b><span>${sk?"Saltato":(e.rpe?"RPE "+esc(e.rpe):"")+(isNaN(p)?"":" · dolore "+p)}</span></div>${[e.why,e.tec&&!/pulita/i.test(e.tec)?"Tecnica: "+e.tec.toLowerCase():"",e.nota].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join("")}</div>`}).join("")}</section>`).join("")}
+    <div class="fgd-b">${isSeen?`<button class="btn pri" type="button" data-fgback="${r.a.id}">Rimetti da vedere</button>`:`<button class="btn pri" type="button" data-fgseen="${r.a.id}">Visto, prossimo</button><button class="btn" type="button" data-fgsnooze="${r.a.id}">Ricordamelo domani</button>`}<a class="btn" href="${esc(waUrl(waMsg(r)))}" target="_blank" rel="noopener">Scrivi su WhatsApp</a><button class="btn" type="button" data-id="${r.a.id}" data-jtab="panoramica">Apri atleta</button></div></article>`;
+}
+const narrow=()=>window.matchMedia&&matchMedia("(max-width:959px)").matches;
+function homeFb(){
+  const hasFb=!!(S.adapter&&S.adapter.caps.client);
+  const G=fbRows(),L=G.see.concat(G.ok),sel=L.find(r=>r.a.id===S.fgSel)||(narrow()?null:L[0]);
+  return`<section class="obox o-fb2" aria-label="Feedback"><div class="fg-h"><h2>Feedback</h2>${G.ok.length?`<button class="btn" type="button" data-act="ok-seen">Togli chi sta bene</button>`:""}</div>
+    ${L.length?fbTable(L,sel,false)+(sel?`<div class="fg-out">${fbDetail(sel,false)}</div>`:""):`<div class="fg-empty"><b>${S.clientsState==="loading"?"Carico i feedback…":"Hai visto tutto"}</b>${S.clientsState==="loading"?"":"I prossimi feedback compaiono qui."}</div>`}
+    ${hasFb?`<button class="btn fg-all" type="button" data-go="feedback">Apri tutti i feedback</button>`:""}</section>`;
+}
 function viewFeedback(){
-  const head=`<div class="hello"><h1>Feedback</h1><p>Quello che gli atleti scrivono dalla pagina cliente, i più recenti in cima.</p></div>`;
+  const V=S.fbV==="week"?"week":"read";
+  const head=`<div class="fg-top"><h1>Feedback</h1><div class="sg" role="group" aria-label="Vista">${[["read","Da leggere"],["week","Per settimana"]].map(([k,l])=>`<button type="button" data-fbv="${k}" aria-pressed="${V===k}">${l}</button>`).join("")}</div></div>`;
   if(!S.adapter||!S.adapter.caps.client)return head+`<div class="empty">I feedback dalla pagina cliente si vedono nell'app installata.</div>`;
   if(S.clientsState==="loading"&&!S.fbLog.length)return head+`<p class="loading">Carico i feedback…</p>`;
   if(S.clientsState==="error")return head+`<div class="notice err">Non riesco a leggere i feedback.<br><button class="btn sm" type="button" data-act="reload">Riprova</button></div>`;
-  const all=fbSessions(),prev=S.fbPrevSeen;
-  const F={tutti:["Tutti",()=>true],avvisi:["Con avvisi",s=>!!s.alert],saltati:["Saltati o non chiusi",s=>s.skip.length>0||s.part.length>0],nuovi:["Nuovi",s=>s.at>(prev||fbCut(fbSeen()))]};
-  const L=all.filter(F[S.fbf][1]);
-  return head+`<div class="fbfl">${Object.entries(F).map(([k,[l,f]])=>`<button class="chip" type="button" data-fbf="${k}" aria-pressed="${S.fbf===k}">${l}${k!=="tutti"?" · "+all.filter(f).length:""}</button>`).join("")}</div>`+
-    (L.length?`<div class="todo">${L.slice(0,60).map(fbItem).join("")}</div>`:`<div class="empty">${all.length?"Nessun feedback con questo filtro.":"Ancora nessun feedback. Arrivano qui quando un atleta compila la sua pagina cliente."}</div>`);
+  if(V==="week")return head+weekView();
+  const G=fbRows(),f=S.fgF||"see",L=G[f],sel=L.find(r=>r.a.id===S.fgSel)||(narrow()?null:L[0]);
+  return head+`<div class="ut">${[["see","Da vedere"],["ok","Senza problemi"],["seen","Già visti"]].map(([k,l])=>`<button type="button" data-fgf="${k}" aria-pressed="${f===k}">${l} (${G[k].length})</button>`).join("")}${f==="ok"&&L.length?`<button class="btn" type="button" data-act="ok-seen">Segna tutti visti</button>`:""}</div>
+    ${L.length?`<div class="fg-2"><div>${fbTable(L,sel,true,f==="seen")}</div>${sel?`<div class="fg-out">${fbDetail(sel,true,f==="seen")}</div>`:""}</div>`:`<div class="fg-empty">${f==="seen"?"Quelli che segni come visti finiscono qui.":f==="ok"?"Nessuno in questo elenco.":"<b>Hai visto tutto</b>I prossimi feedback compaiono qui."}</div>`}`;
+}
+// Ultime 6 settimane di calendario, un numero per casella
+function weekView(){
+  const m=S.fwM||"rpe",m0=mondayOn(today()),W=Array.from({length:6},(_,i)=>addDays(m0,-7*(5-i))),D={};
+  S.fbLog.forEach(x=>{if(x.nota===MARKED&&!x.exercise)return;const d=new Date(x.at);if(isNaN(d))return;const i=5-Math.round((m0-mondayOn(new Date(d.getFullYear(),d.getMonth(),d.getDate())))/6048e5);if(i<0||i>5)return;
+    const A=D[x.athleteId]=D[x.athleteId]||{},c=A[i]=A[i]||{rpe:null,pain:null,days:{},notes:[]};const r=parseFloat(x.rpe),p=parseFloat(x.pain);
+    if(!isNaN(r))c.rpe=Math.max(c.rpe||0,r);if(!isNaN(p))c.pain=Math.max(c.pain||0,p);c.days[x.week+x.day]=1;const t=[x.why,x.nota].filter(Boolean).join(" · ");if(t)c.notes.push((x.exercise?x.exercise+": ":"")+t)});
+  const L=S.athletes.filter(a=>a.active&&D[a.id]).sort((x,y)=>x.name.localeCompare(y.name,"it"));
+  if(!L.length)return`<div class="fg-empty">Ancora nessun feedback nelle ultime sei settimane.</div>`;
+  const plan=a=>{const P=skOf(shOf(a));return P&&P.days.length||0};
+  const val=(a,i)=>{const c=(D[a.id]||{})[i];if(m==="done"){const n=c?Object.keys(c.days).length:0,p=plan(a);return{t:p?n+"/"+p:String(n),k:c||i===5?(p&&n<p&&i<5?"mid":""):"hot"}}
+    const v=c?c[m]:null;return{t:v==null?"–":String(v),k:v==null?"":m==="rpe"?(v>=10?"hot":v>=9?"mid":""):(v>=4?"hot":v>0?"mid":"")}};
+  let sel=S.fwSel&&L.find(a=>a.id===S.fwSel.id)?S.fwSel:null;
+  if(!sel){for(let i=5;i>=0&&!sel;i--)for(const a of L)if(val(a,i).k==="hot"){sel={id:a.id,i};break}}if(!sel)sel={id:L[0].id,i:5};
+  const a=byId(sel.id),c=(D[a.id]||{})[sel.i],n=c?Object.keys(c.days).length:0,p=plan(a);
+  const ttl=!c?"Nessun feedback":c.pain>=4?"Dolore "+c.pain+"/10":c.rpe>=10?"RPE 10":c.pain>0?"Fastidio lieve, "+c.pain+"/10":"Nessun problema";
+  return`<div class="ut">${[["rpe","RPE"],["pain","Dolore"],["done","Allenamenti fatti"]].map(([k,l])=>`<button type="button" data-fwm="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}<span class="ut-l">${{rpe:"RPE più alto della settimana. Rosso: 10",pain:"Dolore più alto della settimana. Rosso: da 4 in su",done:"Fatti sui previsti. Rosso: nessuno"}[m]}</span></div>
+    <div class="fg-2"><div class="mx-w"><table class="mx"><thead><tr><th scope="col">Atleta</th>${W.map((d,i)=>`<th scope="col">${i===5?"Ora":fd(d)}</th>`).join("")}</tr></thead><tbody>${L.map(x=>`<tr><th scope="row">${esc(x.name)}</th>${W.map((d,i)=>{const v=val(x,i);return`<td><button type="button" class="${v.k}${sel.id===x.id&&sel.i===i?" on":""}" data-fwsel="${x.id}" data-i="${i}" aria-label="${esc(x.name)}, settimana del ${fd(d)}: ${v.t}">${v.t}</button></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+    <article class="fgd big"><div class="fgd-h"><h2>${esc(a.name)}</h2><span>dal ${fd(W[sel.i])}</span></div><div class="fgd-t${c&&(c.pain>=4||c.rpe>=10)?" hot":""}">${ttl}</div>
+      <dl class="mxd"><div><dt>RPE più alto</dt><dd>${c&&c.rpe!=null?c.rpe:"–"}</dd></div><div><dt>Dolore più alto</dt><dd>${c&&c.pain!=null?c.pain+"/10":"–"}</dd></div><div><dt>Allenamenti fatti</dt><dd>${p?n+"/"+p:n}</dd></div></dl>
+      ${c&&c.notes.length?`<ul>${c.notes.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}<button class="btn" type="button" data-id="${a.id}" data-jtab="panoramica">Apri atleta</button></article></div>`;
+}
+
+/* ---- 3.8 · schede dell'atleta: in corso e prossime, dalle date vere dei fogli ---- */
+function planOf(a){
+  const F=S.ftabs[a.id],t0=today();let cur=null,next=[],old=[];
+  const mk=(t,id,url)=>{const st=pd(t.start),d=t.draft;return{sheetId:id,gid:String(t.gid),name:t.name,st,weeks:t.weeks||null,draft:d,hidden:!!(d&&!d.publishedAt),shown:!!(d&&d.publishedAt),url:url.replace(/#.*$/,"")+"#gid="+t.gid,pos:t.pos}};
+  if(F&&F.status==="ok"&&F.id===a.sheetId){
+    const L=F.tabs.filter(t=>t.ex||t.draft).map(t=>mk(t,F.id,F.url));
+    const mx=Math.max(0,...L.filter(x=>x.st&&!x.hidden).map(x=>+x.st)),un=L.filter(x=>!x.st&&!x.hidden);
+    if(un.length&&a.startD&&+a.startD>mx){const u=un.find(x=>x.gid===String(a.sheetGid||""))||un[0];u.st=a.startD;u.weeks=u.weeks||a.dur}
+    const D=L.filter(x=>x.st).sort((x,y)=>x.st-y.st||y.pos-x.pos);
+    D.forEach(x=>{if(x.st<=t0&&!x.hidden){if(cur)old.unshift(cur);cur=x}else next.push(x)});
+    if(cur&&a.startD&&+a.startD>=+cur.st&&a.startD<=t0&&!next.some(x=>!x.hidden)){cur.st=a.startD;if(a.dur)cur.weeks=a.dur}
+  }
+  if(a.run&&a.run.sheetId!==a.sheetId)cur={sheetId:a.run.sheetId,gid:String(a.run.gid||""),name:a.run.title||"Scheda in corso",st:a.runD,weeks:a.run.dur,cross:true,url:"https://docs.google.com/spreadsheets/d/"+a.run.sheetId+"/edit"};
+  if(!cur){const i=next.findIndex(x=>!x.hidden);if(i>=0)cur=next.splice(i,1)[0]}
+  if(!cur&&a.sheetId)cur={sheetId:a.sheetId,gid:String(a.sheetGid||""),name:"Scheda",st:a.startD,weeks:a.dur,url:"https://docs.google.com/spreadsheets/d/"+a.sheetId+"/edit",loose:true};
+  return{cur,next,old,wk:cur?weekInfo(cur.st,cur.weeks):null,loading:!!(S.adapter.fileTabs&&a.src==="coach"&&a.sheetId&&(!F||F.status==="loading"))};
+}
+// Mostra nella pagina il foglio della scheda in corso, anche se quello collegato è un altro
+function ensurePlan(a){
+  const P=planOf(a);if(P.loading||!P.cur||P.cur.loose||S.alt[a.id])return;const sh=shOf(a);
+  if(!sh||sh.status!=="ok")return;if(sh.id===P.cur.sheetId&&(sh.tab===P.cur.name||P.cur.cross&&!P.cur.gid))return;
+  if(!P.cur.gid)return;S.alt[a.id]={id:P.cur.sheetId,gid:P.cur.gid,title:P.cur.name,plan:true};renderSoon();
+}
+const planErr=e=>/sconosciuta/i.test(String(e&&e.message||""));
+function planEdit(a,y){const e=S.stEd;if(!e||e.id!==a.id||e.gid!==y.gid||e.sheetId!==y.sheetId)S.stEd={id:a.id,gid:y.gid,sheetId:y.sheetId,start:y.st||nextMonday(),weeks:y.weeks||a.dur||6}}
+async function savePlan(a){
+  const e=S.stEd;if(!e||e.id!==a.id)return;const P=planOf(a),x=[P.cur].concat(P.next).find(y=>y&&y.gid===e.gid&&y.sheetId===e.sheetId);if(!x)return;
+  S.busySet=a.id;render();
+  try{
+    let r=null;
+    try{if(!S.adapter.planSet||!e.gid)throw{message:"Azione sconosciuta"};r=await S.adapter.planSet(a,{sheetId:e.sheetId,gid:e.gid,start:iso(e.start),weeks:e.weeks,oldStart:x.st?iso(x.st):"",oldWeeks:x.weeks||""})}
+    catch(er){if(!planErr(er))throw er;
+      if(x!==P.cur||P.next.length)throw{message:"Per spostare insieme le schede serve l'aggiornamento del backend"};
+      await S.adapter.athleteSet(a,{start:iso(e.start),weeks:a.src==="coach"?e.weeks:null,header:a.src==="coach"?{sheetId:e.sheetId,gid:e.gid,start:iso(e.start),weeks:e.weeks}:null});r={top:{start:iso(e.start),weeks:e.weeks},header:true,moved:[]}}
+    if(r.top){a.start=r.top.start;a.startD=pd(a.start);if(a.src==="coach")a.dur=r.top.weeks;if(a.run){if(a.startD<=today()){a.run=null;a.runWk=null}else if(x===P.cur){a.run.start=iso(e.start);a.run.dur=e.weeks;a.runD=e.start;a.runWk=weekInfo(a.runD,a.run.dur)}}refreshA(a)}
+    S.stEd=null;const mv=(r.moved||[])[0];
+    toast(r.notion&&r.notion.error?"Foglio aggiornato, Notion no: "+r.notion.error:r.header===false?"Date salvate, ma nel foglio manca la riga del periodo":"Aggiornato ovunque · fine "+fd(addDays(e.start,e.weeks*7-1))+(mv?" · la prossima parte il "+fd(pd(mv.to)):""));
+    S.busySet=null;const alt=S.alt[a.id];if(alt)alt.sh=null;
+    await ensureFtabs(a,true);if(a.sheetId)loadOneSheet(a,true);loadClients();
+  }catch(er){toast("Non riesco a salvare: "+errText(er))}
+  finally{S.busySet=null;render()}
+}
+function planCard(a,x,P){
+  const isCur=x===P.cur,busy=S.busySet===a.id||S.bzBusy?"disabled":"",can=S.adapter.caps.set&&(a.src==="coach"||x.loose),ed=S.stEd&&S.stEd.id===a.id&&S.stEd.gid===x.gid&&S.stEd.sheetId===x.sheetId?S.stEd:null;
+  const st=ed?ed.start:x.st,wks=ed?ed.weeks:x.weeks,end=st&&wks?addDays(st,wks*7-1):null,fut=x.st&&x.st>today(),W=!fut?weekInfo(x.st,x.weeks):null;
+  const minW=isCur&&!fut?Math.max(1,Math.min(W&&W.week||1,x.weeks||1)):1;
+  let h=`<section class="pc"><h3>${isCur&&!fut?"Scheda in corso":"Prossima scheda"}</h3><p>${st?"Dal "+fd(st)+(end?" al "+fd(end):""):"Data da definire"}${x.name&&!x.loose?`<br><small>${esc(x.name)}</small>`:""}</p>`;
+  if(can){
+    h+=`<div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span><button class="btn sq" type="button" data-pl="w+" data-gid="${x.gid}" aria-label="Aggiungi una settimana" ${busy}>+</button></div>
+      <div class="pc-r"><button class="btn sq" type="button" data-pl="d-" data-gid="${x.gid}" aria-label="Inizio una settimana prima" ${busy}>‹</button><label>Inizio <input class="inp" type="date" data-pldate="${x.gid}" value="${st?iso(st):""}" ${busy}></label><button class="btn sq" type="button" data-pl="d+" data-gid="${x.gid}" aria-label="Inizio una settimana dopo" ${busy}>›</button></div>`;
+    if(ed){const oldEnd=x.st&&x.weeks?addDays(x.st,x.weeks*7):null,dl=oldEnd?Math.round((addDays(ed.start,ed.weeks*7)-oldEnd)/864e5):0,nx=P.next.filter(y=>y!==x&&y.st&&(!x.st||y.st>x.st)&&y.st>today())[0];
+      h+=`<p class="pc-n">${nx&&dl?`La scheda dopo si sposta dal ${fd(nx.st)} al ${fd(new Date(Math.max(+addDays(nx.st,dl),+addDays(ed.start,ed.weeks*7))))}. `:""}I feedback già scritti restano al loro posto.</p><div class="ed-row"><button class="btn pri" type="button" data-act="pl-ok" ${busy}>${busy?"Aggiorno…":"Salva"}</button><button class="btn" type="button" data-act="sted-no" ${busy}>Annulla</button></div>`}
+  }
+  if(!isCur||fut){
+    const d=x.draft;
+    h+=`<button class="cl-sw" type="button" role="switch" aria-checked="${!x.hidden&&x.shown}" data-plvis="${x.gid}" data-on="${x.shown?"1":""}" ${busy}><span><b>Visibile all'atleta</b><br><small>${x.shown?"La vede già adesso, anche prima dell'inizio":x.hidden?"Per ora la vedi solo tu":"L'atleta sa solo quando parte"}</small></span><span class="tr${x.shown?" on":""}"><i></i></span></button>`;
+    if(d&&!d.publishedAt&&shared(a))h+=`<div class="ft-c"><button type="button" class="ftk${d.mine?" on":""}" data-bz="mine" data-gid="${x.gid}" ${busy}>${d.mine?"✓":"○"} Mia parte finita</button><button type="button" class="ftk${d.simo?" on":""}" data-bz="simo" data-gid="${x.gid}" ${busy}>${d.simo?"✓":"○"} Parte di Simo finita</button></div>`;
+  }
+  return h+`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">Apri il foglio</a></section>`;
+}
+function managePanel(a){
+  const P=planOf(a),c=S.clients[a.id],cl=S.adapter.caps.client&&a.src==="coach";
+  let h="";
+  if(P.loading&&!P.cur)h+=`<p class="loading">Leggo i fogli…</p>`;
+  if(P.cur)h+=planCard(a,P.cur,P);
+  h+=P.next.map(x=>planCard(a,x,P)).join("");
+  if(!P.next.length&&!(P.cur&&P.cur.st&&P.cur.st>today()))h+=`<section class="pc"><h3>Prossima scheda</h3><p>Non ancora creata</p><button class="btn" type="button" data-new="scheda" data-aid="${a.id}">Prepara</button></section>`;
+  if(P.old.length)h+=`<details class="pc"><summary>Schede passate (${P.old.length})</summary>${P.old.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} · ${fdy(x.st)}</a>`).join("")}</details>`;
+  if(cl)h+=`<section class="pc"><div class="pc-l"><span><h3>Link cliente</h3>${S.clientsState!=="ok"&&!c?"…":c?(c.active?"Attivo":"Disattivato"):"Da creare"}</span><span class="ed-row">${c?`<button class="btn" type="button" data-act="client-copy">Copia</button>`:""}<button class="btn" type="button" data-act="client" aria-expanded="${!!S.clientOpen}">${S.clientOpen?"Chiudi":c?"Opzioni":"Crea"}</button></span></div>${S.clientOpen?clientPanel(a):""}</section>`;
+  const g=gestCard(a);if(g)h+=g.replace('class="gcard"','class="pc"');
+  return h+sigHtml(a);
+}
+/* ---- 3.8 · andamento: tutta la scheda in griglia ---- */
+function fbVals(s){s=String(s||"").trim();if(!s)return null;
+  const p=painOf(s),skip=/(^|‖\s*[^‖:]{1,60}:\s*)SALTATO/i.test(s),part=/(^|·\s*|‖\s*)non chiuso/i.test(s),r=SK.rpeMax(s);
+  return{s,r,p,skip,part,txt:p==null&&!skip&&RED.test(s.replace(/non male/ig,""))}}
+function doseShort(d,n){const L=SK.doseFor(d,n).split("\n").map(x=>x.trim()).filter(x=>x&&!/^rest\b/i.test(x)),k=[...L.join(" ").matchAll(/(\d+(?:[.,]\d+)?)\s*kg/gi)];
+  return k.length?k[k.length-1][1]+" kg":((L[0]||"").match(/\d+\s*[x×]\s*[\d\/\-]+/)||[(L[0]||"–").slice(0,9)])[0]}
+function matrix(a){
+  const cs=curSheet(a);
+  if(!cs.alt&&!a.sheetId)return{h:`<div class="empty">Nessuna scheda collegata in Notion.</div>`};
+  if(cs.loading)return{h:`<p class="loading">Leggo la scheda…</p>`};
+  if(cs.sh.status==="error")return{h:errBox(cs.sh.err,"Google Sheets","reload-sheet")};
+  const P=skOf(cs.sh);if(!P||!P.days.length)return{h:`<div class="empty">Questa scheda ha un formato vecchio: esercizi e feedback li trovi in <button class="lnk" type="button" data-tab="scheda">Scheda</button>.</div>`};
+  const PL=planOf(a),x=[PL.cur].concat(PL.next).find(y=>y&&y.sheetId===cs.sh.id&&y.name===cs.sh.tab)||PL.cur;
+  const W=x?weekInfo(x.st,x.weeks):a.wk,dur=Math.min(16,x&&x.weeks||P.weeks||6),now=W&&!W.future?Math.min(W.week,dur):0,m=S.mxM||"pain",N=Array.from({length:dur},(_,i)=>i+1);
+  const cell=(it,n)=>{const v=fbVals(SK.readFb(it.fb,n));
+    if(m==="dose")return{t:doseShort(it.dose,n),k:""};if(!v)return{t:"–",k:"no"};if(v.skip)return{t:"salt.",k:"mid"};
+    return m==="pain"?(v.txt?{t:"sì",k:"hot"}:v.p==null?{t:v.r!=null?"0":"·",k:""}:{t:String(v.p),k:v.p>=4?"hot":v.p>0?"mid":""}):{t:v.r==null?"·":String(v.r),k:v.r>=10?"hot":v.part?"mid":""}};
+  const vk=a.id+cs.sh.id+cs.sh.tab;let sel=S.mxSel&&S.mxSel.vk===vk?S.mxSel:null;
+  if(!sel){let best=null;P.days.forEach((d,di)=>d.items.forEach((it,i)=>{for(let n=dur;n>=1;n--){const v=fbVals(SK.readFb(it.fb,n));if(!v)continue;const sc=n*10+(v.p>=4||v.txt?9:v.r>=10?8:v.p>0?5:v.skip||v.part?4:0);if(!best||sc>best.sc)best={sc,di,i,n};break}}));sel=Object.assign({vk},best||{di:0,i:0,n:Math.max(1,now)})}
+  if(!P.days[sel.di]||!P.days[sel.di].items[sel.i]||sel.n>dur)sel={vk,di:0,i:0,n:1};
+  const seg=PL.next.length&&PL.cur?`<div class="sg" role="group" aria-label="Scheda">${[PL.cur].concat(PL.next).map(y=>`<button type="button" data-plview="${y.gid}" data-sid="${y.sheetId}" aria-pressed="${y===x}">${y===PL.cur&&!(y.st>today())?"In corso":"Dal "+fd(y.st)}</button>`).join("")}</div>`:"";
+  const h=`<div class="ut">${[["pain","Dolore"],["rpe","RPE"],["dose","Carico"]].map(([k,l])=>`<button type="button" data-mxm="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}${seg}</div>
+    ${P.days.map((d,di)=>`<section class="mx-d"><h2>${esc(d.label)}</h2><div class="mx-w"><table class="mx" style="--n:${dur}"><thead><tr><th scope="col">Esercizio</th>${N.map(n=>`<th scope="col" class="${n===now?"now":""}">S${n}${n===now?" · ora":""}</th>`).join("")}</tr></thead><tbody>${d.items.map((it,i)=>`<tr><th scope="row">${esc(it.name)}</th>${N.map(n=>{const c=cell(it,n);return`<td><button type="button" class="${c.k}${m==="dose"?" ds":""}${sel.di===di&&sel.i===i&&sel.n===n?" on":""}" data-mx="${di},${i},${n}" aria-label="${esc(it.name)}, settimana ${n}: ${esc(c.t)}">${esc(c.t)}</button></td>`}).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")}`;
+  const D=P.days[sel.di],it=D.items[sel.i],raw=SK.readFb(it.fb,sel.n),v=fbVals(raw),u=raw?SK.unline(raw,SK.groupOf(it.name)):null;
+  const ttl=!v?(now&&sel.n>now?"Settimana futura":now?"Nessun feedback":"Non ancora iniziata"):v.p>=4?"Dolore "+v.p+"/10":v.txt?"Parla di dolore":v.r>=10?"RPE 10":v.skip?"Saltato":v.part?"Non finito":v.p>0?"Fastidio lieve, "+v.p+"/10":"Nessun problema";
+  const note=u?(u.parts||u.free?raw:[u.why,u.nota,u.tec&&u.tec!=="Pulita"?"Tecnica: "+u.tec.toLowerCase():"",u.part?[u.partWhy,u.partDone].filter(Boolean).join(", "):""].filter(Boolean).join(" · ")):"";
+  const det=`<div class="fgd-h"><h2>${esc(it.name)}</h2></div><p class="mut">${esc(D.label)} · settimana ${sel.n}</p><div class="fgd-t${v&&(v.p>=4||v.txt||v.r>=10)?" hot":""}">${ttl}</div>
+    <dl class="mxd"><div><dt>Programmato</dt><dd class="pre">${esc(SK.doseFor(it.dose,sel.n).trim().replace(/\n\s*\n+/g,"\n")||"–")}</dd></div><div><dt>RPE</dt><dd>${v&&v.r!=null?v.r:"–"}</dd></div><div><dt>Dolore</dt><dd>${v&&v.p!=null?v.p+"/10":v&&v.r!=null?"0/10":"–"}</dd></div></dl>${note?`<p>«${esc(note)}»</p>`:""}${it.note?`<p class="mut">La tua nota: ${esc(it.note)}</p>`:""}`;
+  return{h,det};
+}
+function tabPanoramica(a){
+  const M=matrix(a),side=S.mxSide==="man"||!M.det?"man":"fb";
+  return`<div class="fg-2 at"><div>${M.h}</div><aside class="fgd big" id="mxside">${M.det?`<div class="sg wide" role="group" aria-label="Riquadro">${[["fb","Feedback"],["man","Gestisci"]].map(([k,l])=>`<button type="button" data-mxside="${k}" aria-pressed="${side===k}">${l}</button>`).join("")}</div>`:""}${side==="fb"?M.det:managePanel(a)}</aside></div>`;
+}
+function viewAtleta(a){
+  const P=planOf(a),w=P.wk||a.wk,c=P.cur,ns=nextStep(a);
+  S.tab={feedback:"panoramica",file:"note",notion:"note"}[S.tab]||S.tab;
+  const tabs=[["panoramica","Andamento"],["scheda","Scheda"],["carichi","Carichi"],["test",a.src==="vf"?"Valutazione":"Test"],["note","Note e file"]];if(S.adapter.caps.ai)tabs.push(["ai","Analisi AI"]);
+  if(!tabs.some(t=>t[0]===S.tab))S.tab="panoramica";
+  const when=!w?"":w.future?"Inizia il "+fd(c&&c.st||a.startD):w.dur?(w.week>w.dur?"Scheda finita il "+fd(w.end):"Settimana "+w.week+" di "+w.dur+", finisce il "+fd(w.end)):"Settimana "+w.week;
+  const sub=[isKineva(a)?"Kineva":SEDE[a.sede],a.status,when,shared(a)?"Con Simo":""].filter(Boolean).join(" · ");
+  const byA={};fbSessions().forEach(s=>{(byA[s.athleteId]=byA[s.athleteId]||[]).push(s)});const r=fbRow(a,byA,false),imp=r.has&&r.lv===2&&!r.snooze;
+  const acts=actionsOf(a).filter(x=>x.k!=="open"),url=c?c.url:null;
+  return`<div class="a-head">${avatar(a)}<div class="a-ttl"><h1>${esc(a.name)}</h1><p>${esc(sub)}</p></div>
+      <div class="a-acts">${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Apri scheda</a>`:""}<a class="btn" href="${esc(waUrl(waMsg(r)))}" target="_blank" rel="noopener">Scrivi su WhatsApp</a><button class="btn" type="button" data-act="more" aria-expanded="${!!S.moreOpen}">Altro</button></div></div>
+    ${S.moreOpen?`<div class="more-l">${acts.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${x.l}</a>`:`<button type="button" ${x.data}>${x.l}</button>`).join("")}<button type="button" data-act="cols">${document.body.classList.contains("cols-off")?"Apri le colonne a sinistra":"Chiudi le colonne a sinistra"}</button></div>`:""}
+    ${S.stOpen?stPanel(a):""}
+    ${imp?`<div class="impb"><div><strong>${esc(r.what)}</strong>${r.ses.map(s=>s.note).filter(Boolean).length||r.txt?`<p>«${esc(r.ses.map(s=>s.note).filter(Boolean).join(" · ")||r.txt)}»</p>`:""}</div><button class="btn" type="button" data-fgseen="${a.id}">Visto</button></div>`:""}
+    ${ns.lv&&ns.lv!=="ok"&&ns.t!=="Da guardare"?`<div class="nbar ${ns.lv}"><span><b>${esc(ns.t)}:</b> ${esc(ns.p)}</span>${ns.b?`<span class="ed-row">${ns.b}</span>`:""}</div>`:""}
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div>
+    <div id="tabbody">${tabBody(a)}</div>`;
 }
 
 /* ---- atleta ---- */
@@ -2780,6 +3088,7 @@ function actionsOf(a){
   L.push({k:"new",ic:ICON.plus,l:"Nuova scheda",data:`data-new="scheda" data-aid="${a.id}"`});
   L.push({k:"test",ic:ICON.test,l:a.src==="vf"?"Nuova valutazione":"Nuovo test",data:`data-new="${a.src==="vf"?"vf":a.sede==="stenika"?"test-presenza":"test-online"}" data-aid="${a.id}"`});
   if(S.adapter.caps.client)L.push({k:"client",ic:ICON.link,l:"Link cliente",data:`data-act="client"`,sub:S.clients[a.id]?"già creato":""});
+  if(S.adapter.caps.set&&a.status&&a.status!=="—")L.push({k:"stato",ic:ICON.edit,l:"Cambia stato",data:`data-act="stato"`,sub:a.status});
   if(a.notionUrl)L.push({k:"notion",ic:ICON.notion,l:"Apri in Notion",href:a.notionUrl});
   if(!S.adapter.caps.ai)L.push({k:"ai",ic:ICON.copy,l:"Copia per Claude",data:`data-act="copy-ai"`});
   return L;
@@ -2790,87 +3099,19 @@ function nextStep(a){
   const bCl=`<button class="btn" type="button" data-act="client">${ICON.link}${S.clients[a.id]?"Link cliente":"Crea link cliente"}</button>`;
   if(!a.active)return{lv:"",t:"Collaborazione finita",p:"Nessuna scheda da preparare.",b:""};
   if(a.run&&a.runWk&&a.wk&&a.wk.future){const rw=a.runWk;
-    return{lv:"info",t:"Nuova scheda pronta",p:"Parte "+GIORNI[a.startD.getDay()]+" "+fd(a.startD)+". Fino ad allora il link cliente resta sulla scheda in corso"+(rw.dur&&!rw.future?" (sett. "+Math.min(rw.week,rw.dur)+"/"+rw.dur+(rw.end?", finisce "+fd(rw.end):"")+")":"")+", così l'atleta chiude l'ultima settimana e i feedback.",
-      b:`<button class="btn" type="button" data-act="run-view">Feedback della scheda in corso</button>`}}
+    return{lv:"info",t:"Nuova scheda pronta",p:"Parte "+GIORNI[a.startD.getDay()]+" "+fd(a.startD)+". Fino ad allora l'atleta compila la scheda in corso"+(rw.dur&&!rw.future?" (sett. "+Math.min(rw.week,rw.dur)+"/"+rw.dur+(rw.end?", finisce "+fd(rw.end):"")+")":"")+", così l'atleta chiude l'ultima settimana e i feedback.",b:""}}
   if(sc&&sc.rank<=1)return{lv:"bad",t:"Prossimo passo",p:(sc.rank===0?"La scheda è finita il "+fd(a.wk.end):"È l'ultima settimana della scheda")+". Prepara la nuova"+(cl?" e crea il suo link cliente.":"."),b:bNew+(S.adapter.caps.client&&a.src==="coach"?bCl:"")};
   if(testDoneOf(a))return{lv:"warn",t:"Prossimo passo",p:"Ha compilato il test il "+fd(testDoneOf(a))+". Guarda i risultati e prepara la scheda.",b:`<button class="btn pri" type="button" data-tab="test">Vedi i risultati</button>`+bNew};
-  if(isTest(a)&&testSentOf(a))return{lv:"warn",t:"Test mandato",p:"Aspetto che compili i test dal suo link.",b:`<button class="btn" type="button" data-tab="test">Vedi il test</button>`};
-  if(isTest(a))return{lv:"warn",t:"Prossimo passo",p:"Test da fare. Crea il file del test dal template.",b:`<button class="btn pri" type="button" data-new="${a.sede==="stenika"?"test-presenza":a.src==="vf"?"vf":"test-online"}" data-aid="${a.id}">${ICON.plus}${a.src==="vf"?"Nuova valutazione":"Nuovo test"}</button>`};
-  if(sg.level==="bad")return{lv:"bad",t:"Da guardare",p:sg.reasons[0],b:`<button class="btn pri" type="button" data-tab="feedback">Guarda i feedback</button>`};
+  if(isTest(a)&&testSentOf(a))return{lv:"warn",t:"Test mandato",p:"Aspetto che compili i test dal suo link.",b:`<button class="btn" type="button" data-tab="test">Vedi il test</button><button class="btn" type="button" data-act="test-done">Segna test fatto</button>`};
+  if(isTest(a))return{lv:"warn",t:"Prossimo passo",p:"Test da fare. Crea il file del test dal template.",b:`<button class="btn pri" type="button" data-new="${a.sede==="stenika"?"test-presenza":a.src==="vf"?"vf":"test-online"}" data-aid="${a.id}">${ICON.plus}${a.src==="vf"?"Nuova valutazione":"Nuovo test"}</button><button class="btn" type="button" data-act="test-done">Segna test fatto</button>`};
+  if(sg.level==="bad")return{lv:"bad",t:"Da guardare",p:sg.reasons[0],b:`<button class="btn pri" type="button" data-tab="panoramica">Guarda i feedback</button>`};
   if(cl&&a.sheetId)return{lv:"warn",t:"Prossimo passo",p:"Non ha ancora la pagina cliente. Crea il link e mandalo su WhatsApp: lo fai una volta sola.",b:`<button class="btn pri" type="button" data-act="client">${ICON.link}Crea link cliente</button>`};
   if(sc)return{lv:"warn",t:"Prossimo passo",p:sc.label+": inizia a preparare la prossima scheda.",b:bNew};
-  if(sg.level==="warn")return{lv:"warn",t:"Da guardare",p:sg.reasons[0],b:`<button class="btn" type="button" data-tab="feedback">Guarda i feedback</button>`};
+  if(sg.level==="warn")return{lv:"warn",t:"Da guardare",p:sg.reasons[0],b:`<button class="btn" type="button" data-tab="panoramica">Guarda i feedback</button>`};
   return{lv:"ok",t:"Tutto in ordine",p:sg.reasons[0]||"Nessuna azione richiesta.",b:""};
-}
-function viewAtleta(a){
-  const w=a.wk,ns=nextStep(a);
-  const sub=[SEDE[a.sede],a.src==="coach"&&a.tag&&norm(a.tag)!==norm(SEDE[a.sede])?a.tag:"",a.status!=="In corso"?a.status:""].filter(Boolean).join(" · ");
-  const acts=actionsOf(a),main=acts.filter(x=>["open","new","client"].includes(x.k)),rest=acts.filter(x=>!["open","new","client"].includes(x.k));
-  const btn=x=>x.href?`<a class="btn${x.k==="open"?" pri":""}" href="${esc(x.href)}" target="_blank" rel="noopener">${x.ic}${x.l}</a>`:`<button class="btn${S.clientOpen&&x.k==="client"?" on":""}" type="button" ${x.data}>${x.ic}${x.l}</button>`;
-  const tabs=[["panoramica","Panoramica"],["scheda","Scheda"],["feedback","Feedback"],["carichi","Carichi"],["test",a.src==="vf"?"Valutazione":"Test"],["note","Note"],["file","File"],["notion","Notion"]];
-  if(S.adapter.caps.ai)tabs.push(["ai","Analisi AI"]);
-  if(!tabs.some(t=>t[0]===S.tab))S.tab="panoramica";
-  const facts=[];
-  if(w&&a.dur&&!w.future){const n=Math.max(a.dur,w.week);facts.push(["Settimane",`<span class="wkb" aria-label="Settimana ${w.week} di ${a.dur}">${Array.from({length:n},(_,i)=>`<i class="${i+1>a.dur?"o":i+1<w.week?"d":i+1===w.week?"c":""}"></i>`).join("")}</span> <span class="num">${w.week}/${a.dur}</span>`])}
-  else facts.push(["Settimana",esc(w?(w.future?"inizia "+fd(a.startD):String(w.week)):"—")]);
-  facts.push(["Fine scheda",esc(w&&w.end?fdy(w.end):"—")]);
-  const ls=lastSession(a);facts.push(["Ultimo allenamento",esc(ls?ls.text:"—")]);
-  if(S.adapter.caps.client&&a.src==="coach")facts.push(["Pagina cliente",esc(S.clientsState!=="ok"?"…":S.clients[a.id]?(S.clients[a.id].active?"Attiva":"Disattivata"):"Da creare")]);
-  const sc=a.active&&w&&w.scad;
-  return`<div class="a-head">${avatar(a)}<div class="a-ttl"><h1>${esc(a.name)}</h1><p>${esc(sub)}</p></div>
-      ${S.adapter.caps.set&&a.status&&a.status!=="—"?`<button class="btn stbtn ${stCls(a.status)}" type="button" data-act="stato" aria-expanded="${!!S.stOpen}">Stato: ${esc(a.status)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:""}
-      <button class="btn colbtn" type="button" data-act="cols" title="Chiudi o apri le colonne a sinistra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>${document.body.classList.contains("cols-off")?"Apri colonne":"Chiudi colonne"}</button>
-      <div class="a-acts">${main.map(btn).join("")}${rest.length?`<span class="a-more">${rest.map(btn).join("")}</span>`:""}</div></div>
-    <div class="strip">${facts.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}${sc?`<div><small>Stato</small><span class="pill ${sc.rank===2?"info":sc.level}">${esc(sc.rank===2?"Penultima settimana":sc.label)}</span></div>`:""}</div>
-    ${S.stOpen?stPanel(a):""}${wkCard(a)}
-    ${gestCard(a)||fileCard(a)?`<div class="a2">${fileCard(a)}${gestCard(a)}</div>`:""}
-    ${ns.lv&&ns.lv!=="ok"?`<div class="nbar ${ns.lv}"><span><b>${esc(ns.t)}:</b> ${esc(ns.p)}</span>${ns.b?`<span class="ed-row">${ns.b}</span>`:""}</div>`:""}
-    ${S.clientOpen?clientPanel(a):""}
-    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div>
-    <div id="tabbody">${tabBody(a)}</div>`;
 }
 function stPanel(a){
   return`<section class="st-panel"><div class="cl-h"><h3>Stato di ${esc(a.name.split(" ")[0])}</h3><span class="mut">si salva in Notion</span></div><div class="st-opts">${statiOf(a).map(([v,d,c])=>`<button type="button" class="st-o ${c}" data-stset="${esc(v)}" aria-pressed="${a.status===v}" ${S.busySet===a.id?"disabled":""}><b>${esc(v)}</b>${d?`<small>${esc(d)}</small>`:""}</button>`).join("")}</div></section>`;
-}
-// Settimane della scheda: aggiungi/togli una settimana, giornate segnate come fatte
-function startEditor(a){
-  const e=S.stEd;if(!e||e.id!==a.id)return"";const busy=S.busySet===a.id?"disabled":"",end=addDays(e.start,e.weeks*7-1);
-  return`<div class="sted"><div class="sted-r"><span class="sted-l">Lunedì di partenza</span><span class="sted-d"><button class="mini" type="button" data-sted="-7" aria-label="Lunedì prima">‹</button><input class="inp" type="date" id="sted-date" value="${iso(e.start)}" aria-label="Lunedì di partenza"><button class="mini" type="button" data-sted="7" aria-label="Lunedì dopo">›</button></span></div>
-    <div class="sted-r"><span class="sted-l">Durata</span><span class="sted-d"><button class="mini" type="button" data-stedw="-1" aria-label="Togli una settimana" ${e.weeks<=1?"disabled":""}>−</button><b>${e.weeks} settimane</b><button class="mini" type="button" data-stedw="1" aria-label="Aggiungi una settimana">+</button></span></div>
-    <p class="hint">Inizia ${esc(GIORNI[e.start.getDay()]+" "+fdy(e.start))} · finisce ${esc(GIORNI[end.getDay()]+" "+fdy(end))}. Salvando aggiorno Data inizio e Durata in Notion e la riga del periodo nel foglio.</p>
-    <div class="ed-row"><button class="mini pri" type="button" data-act="sted-ok" ${busy}>Salva</button><button class="mini" type="button" data-act="sted-no">Annulla</button></div></div>`;
-}
-async function saveStart(a){
-  const e=S.stEd;if(!e||e.id!==a.id)return;const cs=curSheet(a),sh=cs&&!cs.alt&&cs.sh&&cs.sh.status==="ok"?cs.sh:shOf(a);
-  const prev={start:a.start,startD:a.startD,dur:a.dur};
-  a.start=iso(e.start);a.startD=e.start;a.dur=e.weeks;refreshA(a);S.busySet=a.id;render();
-  try{
-    const o={start:a.start,weeks:a.src==="coach"?e.weeks:null};
-    if(sh&&sh.id&&a.src==="coach")o.header={sheetId:sh.id,tab:sh.tab||"",start:a.start,weeks:e.weeks};
-    const r=await S.adapter.athleteSet(a,o);S.stEd=null;
-    toast("Inizio "+fd(e.start)+" · "+e.weeks+" settimane"+(r&&r.header&&r.header.ok===false?" · periodo nel foglio da sistemare a mano":""));
-    if(sh&&o.header)loadOneSheet(a,true);
-  }catch(x){a.start=prev.start;a.startD=prev.startD;a.dur=prev.dur;refreshA(a);toast("Non riesco a salvare: "+errText(x))}
-  finally{S.busySet=null;render()}
-}
-function startCard(a){
-  if(!S.adapter.caps.set||!(a.src==="coach"||a.src==="vf"))return"";
-  return`<section class="wkc"><div class="wkc-h"><h3>Inizio scheda</h3><span class="mut">${a.startD?esc(GIORNI[a.startD.getDay()]+" "+fdy(a.startD)):"non impostato"}</span><span class="wkc-a">${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted">Cambia inizio</button>`}</span></div>${startEditor(a)}</section>`;
-}
-function wkCard(a){
-  if(!S.adapter.caps.set||a.src!=="coach"||!a.startD||!a.dur)return startCard(a);
-  const w=a.wk,cur=w&&!w.future?Math.min(w.week,a.dur):1,sel=Math.min(S.wkSel&&S.wkSel[a.id]||cur,a.dur);
-  const P=skOf((curSheet(a)||{}).sh),days=P&&P.days?P.days.map(d=>d.label):[];
-  const busy=S.busySet===a.id?"disabled":"";
-  let h=`<section class="wkc"><div class="wkc-h"><h3>Settimane</h3><span class="mut">dal ${esc(fdy(a.startD))} · fine scheda ${esc(fdy(addDays(a.startD,a.dur*7-1)))}</span><span class="wkc-a">`;
-  if(S.wkArm&&S.wkArm.id===a.id){const n=a.dur+S.wkArm.d;h+=`<span class="wkc-q">${S.wkArm.d>0?"Aggiungi":"Togli"} una settimana: fine scheda ${esc(fd(addDays(a.startD,n*7-1)))}, ${n} settimane</span><button class="mini pri" type="button" data-act="wk-ok" ${busy}>Conferma</button><button class="mini" type="button" data-act="wk-no">Annulla</button>`}
-  else h+=`${S.stEd&&S.stEd.id===a.id?"":`<button class="mini" type="button" data-act="sted" ${busy}>Cambia inizio</button>`}<button class="mini" type="button" data-wk="-1" ${a.dur<=Math.max(1,w&&!w.future?w.week:1)?"disabled":""} ${busy}>− Settimana</button><button class="mini pri" type="button" data-wk="1" ${busy}>+ Settimana</button>`;
-  h+=`</span></div>${startEditor(a)}<div class="wkc-w">${Array.from({length:a.dur},(_,i)=>i+1).map(n=>{const sd=sessionDates(a,n),k=days.filter(d=>sd[d]).length;return`<button type="button" class="${n===cur&&w&&!w.future?"now ":""}${days.length&&k>=days.length?"done ":""}${n===sel?"sel":""}" data-wks="${n}"><b>S${n}</b><small>${days.length?k+"/"+days.length:""}</small></button>`}).join("")}</div>`;
-  if(!days.length)h+=`<p class="hint">${(curSheet(a)||{}).loading?"Leggo la scheda…":"Giornate non lette dalla scheda."}</p>`;
-  else{const sd=sessionDates(a,sel),mk=S.fbLog.filter(x=>x.athleteId===a.id&&+x.week===sel&&x.nota==="Segnata dal coach").map(x=>x.day);
-    h+=`<div class="wkc-d">${days.map(d=>{const at=sd[d];const dt=at?new Date(at):null;return`<div class="wd${at?" ok":""}"><span><b>${esc(d)}</b><small>${at?"Fatta "+(isNaN(dt)?"":["dom","lun","mar","mer","gio","ven","sab"][dt.getDay()]+" "+fd(dt))+(mk.includes(d)?" · segnata da te":" · dall'atleta"):sel>cur&&w&&!w.future?"Settimana futura":"Da fare"}</small></span>${at?(mk.includes(d)?`<button class="mini" type="button" data-dayundo="${esc(d)}" ${busy}>Annulla</button>`:""):`<button class="mini pri" type="button" data-daydone="${esc(d)}" ${busy}>Segna fatta</button>`}</div>`}).join("")}</div>`}
-  if(isTest(a))h+=`<div class="wkc-t"><span>${testDoneOf(a)?"Test compilati il "+esc(fd(testDoneOf(a))):"Settimana test: quando ha fatto i test segnalo qui. I risultati li compili con Claude."}</span>${testDoneOf(a)?"":`<button class="mini pri" type="button" data-act="test-done" ${busy}>Segna test fatto</button>`}</div>`;
-  return h+`</section>`;
 }
 function gestCard(a){
   if(!S.adapter.gestSet||a.src!=="coach"||isKineva(a))return"";
@@ -2882,42 +3123,6 @@ function gestCard(a){
     <label class="glab" for="g-split">Come ci siamo divisi</label><textarea class="inp gsplit" id="g-split" rows="4" placeholder="Es. Io: forza e giornate A e C. Simo: mobilità, giornate B e D.">${esc(g.split||"")}</textarea><span class="hint">Si salva quando esci dal riquadro.</span>`:""}
   </section>`;
 }
-function fileCard(a){
-  if(!S.adapter.fileTabs||!a.sheetId||a.src!=="coach")return"";
-  const F=S.ftabs[a.id];
-  let h=`<section class="gcard fcard"><div class="fc-h"><h3>Schede in questo file</h3><button class="lnk" type="button" data-act="ftabs-reload">Aggiorna</button></div>`;
-  if(!F||F.status==="loading")return h+`<p class="loading">Leggo i fogli…</p></section>`;
-  if(F.status==="error")return h+`<span class="err-t">${esc(errText(F.err,"Google Sheets"))}</span></section>`;
-  const t0=today(),busy=S.bzBusy?"disabled":"";
-  const list=F.tabs.filter(t=>t.ex||t.draft).map(t=>{const st=pd(t.start),en=st&&t.weeks?addDays(st,t.weeks*7-1):null;return Object.assign({st,en},t)});
-  const liveG=(list.filter(t=>t.st&&t.st<=t0&&!(t.draft&&!t.draft.publishedAt)).sort((x,y)=>y.st-x.st)[0]||{}).gid;
-  h+=`<p class="hint">${esc(F.title)} · un foglio per scheda, il link in Notion resta lo stesso.</p>`;
-  if(!list.length)return h+`<p class="hint">Nessun foglio con esercizi.</p></section>`;
-  h+=list.map(t=>{
-    const per=t.st?fd(t.st)+(t.en?" – "+fd(t.en):""):"senza data";
-    const url=F.url.replace(/#.*$/,"")+"#gid="+t.gid;
-    const d=t.draft;
-    if(d&&!d.publishedAt){const ok=d.mine&&(!shared(a)||d.simo);
-      return`<div class="ft draft"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}${t.weeks?" · "+t.weeks+" settimane":""}</small></span><span class="pill">Bozza · nascosta al cliente</span></div>
-        <div class="ft-c"><button type="button" class="ftk${d.mine?" on":""}" data-bz="mine" data-gid="${t.gid}" ${busy}>${d.mine?"✓":"○"} Mia parte finita</button>${shared(a)?`<button type="button" class="ftk${d.simo?" on":""}" data-bz="simo" data-gid="${t.gid}" ${busy}>${d.simo?"✓":"○"} Parte di Simo finita</button>`:""}</div>
-        <div class="ed-row"><button class="mini${ok?" pri":""}" type="button" data-bz="pub" data-gid="${t.gid}" ${busy}>Mostra al cliente</button><a class="mini" href="${esc(url)}" target="_blank" rel="noopener">Apri</a><span class="hint">${ok?"Tutto pronto.":d.mine?"Manca la parte di Simo: puoi mostrarla lo stesso.":"Spunta la tua parte quando hai finito."}</span></div></div>`}
-    const live=t.gid===liveG,fut=t.st&&t.st>t0,old=t.en&&t.en<t0&&!live;
-    const pill=d&&d.publishedAt&&fut?`<span class="pill ok">Visibile · parte il ${esc(fd(t.st))}</span>`:live?`<span class="pill ok">In corso · visibile</span>`:fut?`<span class="pill info">Parte il ${esc(fd(t.st))}</span>`:old?`<span class="pill dim">Finita</span>`:`<span class="pill dim">—</span>`;
-    return`<div class="ft${old?" old":""}"><div class="ft-h"><span><b>${esc(t.name)}</b><small>${esc(per)}</small></span>${pill}</div>${d&&d.publishedAt&&fut?`<div class="ed-row"><span class="hint">Il cliente la vede in anteprima e continua a compilare quella in corso fino al ${esc(fd(t.st))}.</span><button class="mini" type="button" data-bz="unpub" data-gid="${t.gid}" ${busy}>Nascondi di nuovo</button></div>`:""}</div>`;
-  }).join("");
-  return h+`</section>`;
-}
-function tabPanoramica(a){
-  let h=sigHtml(a);
-  const sh=shOf(a),extra=[];
-  if(a.src==="coach"){if(a.startD)extra.push(["Inizio scheda",fdy(a.startD)]);if(a.subD)extra.push(["Abbonamento dal",fdy(a.subD)])}
-  else{extra.push(["Inizio programma",fdy(a.startD)]);extra.push(["Prima valutazione",fdy(a.evalD)])}
-  if(sh&&sh.status==="ok"&&sh.P.meta.periodo)extra.push(["In scheda",sh.P.meta.periodo]);
-  if(extra.length)h+=`<dl class="facts2">${extra.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-  const ses=fbSessions().filter(s=>s.athleteId===a.id).slice(0,4);
-  if(ses.length)h+=`<div class="lbl"><span>Ultimi feedback</span><button class="lnk" type="button" data-tab="feedback">Tutti</button></div><div class="todo">${ses.map(fbItem).join("")}</div>`;
-  return h;
-}
 function renderSheet(){
   const el=$("#sheet");if(!el)return;const a=S.view==="atleta"&&S.menu?byId(S.sel):null;
   if(!a){el.hidden=true;el.innerHTML="";return}
@@ -2928,16 +3133,17 @@ function afterAtleta(a){
   if(!a)return;
   if(!a.sheetId&&!S.alt[a.id]&&(S.tab==="scheda"||S.tab==="carichi")&&!S.files[a.id])ensureFiles(a).then(fl=>{const f=fl&&fl.list&&fl.list.find(x=>x.kind==="scheda");if(f&&!S.alt[a.id]&&!a.sheetId){S.alt[a.id]={id:f.id,title:f.title,auto:true};renderSoon()}});
   if((S.tab==="scheda"||S.tab==="carichi")&&S.alt[a.id])ensureAlt(a);
-  if((S.tab==="scheda"||S.tab==="feedback"||S.tab==="panoramica"||S.adapter.caps.set)&&!S.alt[a.id]&&a.sheetId&&!shOf(a))loadOneSheet(a,false);
+  if((S.tab==="scheda"||S.tab==="panoramica"||S.adapter.caps.set)&&!S.alt[a.id]&&a.sheetId&&!shOf(a))loadOneSheet(a,false);
   if(S.adapter.caps.client&&S.clientsState==="idle")loadClients();
-  if(S.tab==="feedback"&&S.alt[a.id])ensureAlt(a);
+  if(S.tab==="panoramica"&&S.alt[a.id])ensureAlt(a);
+  ensurePlan(a);
   pinClient(a);
   if(a.src==="coach"&&a.sheetId)ensureFtabs(a);
   if(S.tab==="scheda"&&a.sheetId&&!S.files[a.id])ensureFiles(a);
   if((S.tab==="scheda"||S.tab==="carichi")&&shOf(a)&&shOf(a).status==="error")missingFallback(a,shOf(a).err);
   if(S.tab==="test"&&!S.tests[a.id])ensureTests(a);
-  if(S.tab==="file"&&!S.files[a.id])ensureFiles(a);
-  if(S.tab==="notion"&&!S.bodies[a.id])ensurePage(a);
+  if(S.tab==="note"&&!S.files[a.id])ensureFiles(a);
+  if(S.tab==="note"&&!S.bodies[a.id])ensurePage(a);
 }
 function clientPanel(a){
   const c=S.clients[a.id];
@@ -2963,51 +3169,21 @@ function sigHtml(a){
 function tabBody(a){
   switch(S.tab){
     case"panoramica":return tabPanoramica(a);
-    case"feedback":return tabFeedback(a);case"scheda":return tabScheda(a);case"test":return tabTest(a);case"carichi":return tabCarichi(a);
-    case"note":return tabNote(a);case"file":return tabFile(a);case"notion":return tabNotion(a);case"ai":return tabAI(a);
+    case"scheda":return tabScheda(a);case"test":return tabTest(a);case"carichi":return tabCarichi(a);
+    case"note":return tabNote(a)+`<h2 class="sec-t">File</h2>`+tabFile(a)+`<h2 class="sec-t">Pagina Notion</h2>`+tabNotion(a);case"ai":return tabAI(a);
   }return"";
 }
 function errBox(e,srv,act,data){return`<div class="notice err">${esc(errText(e,srv))}<br><button class="btn sm" type="button" data-act="${act}"${data?` data-v="${esc(data)}"`:""}>Riprova</button></div>`}
 function curSheet(a){
   let alt=S.alt[a.id];
-  if(alt&&alt.id===a.sheetId){delete S.alt[a.id];alt=null}
+  if(alt&&alt.id===a.sheetId&&!alt.gid){delete S.alt[a.id];alt=null}
   if(alt)return{where:"alt",sh:alt.sh,loading:alt.loading||!alt.sh,alt};
   return{where:"current",sh:shOf(a),loading:!shOf(a)||["loading","queued"].includes(shOf(a).status)};
 }
-function tabFeedback(a){
-  const c=curSheet(a);
-  if(!c.alt&&!a.sheetId)return`<div class="empty">Nessuna scheda collegata in Notion.</div>`;
-  if(c.loading)return`<p class="loading">Leggo la scheda…</p>`;
-  if(c.sh.status==="error")return errBox(c.sh.err,"Google Sheets","reload-sheet");
-  const P=skOf(c.sh);
-  if(!P||!P.days.length)return`<div class="empty">Questa scheda ha un formato vecchio: i feedback li trovi nella scheda <b>Scheda</b>. La pagina cliente funziona con i template "Programmazione" e "Serkistraining".</div>`;
-  const run=c.alt&&c.alt.run&&a.run,WK=run?a.runWk:a.wk;
-  const dur=(run?a.run.dur:a.dur)||P.weeks||6,now=WK&&!WK.future?Math.min(WK.week,dur):1,V=S.fbView,vk=a.id+(c.alt?":"+c.alt.id:"");
-  if(V.aid!==vk){V.aid=vk;V.week=Math.max(now,1);V.day=0}
-  const w=V.week,D=P.days[Math.min(V.day,P.days.length-1)];
-  const kg=s=>{const m=String(s).match(/([\d,]+)\s*kg(?![\s\S]*kg)/i);return m?parseFloat(m[1].replace(",",".")):null};
-  const chg=(it,n)=>{if(n<2)return"";const x=SK.doseFor(it.dose,n-1),y=SK.doseFor(it.dose,n);if(x===y)return"";const p=kg(x),q=kg(y);return p!=null&&q!=null&&p!==q?(q>p?"+":"")+String(+(q-p).toFixed(2)).replace(".",",")+" kg":"cambia"};
-  const al=SK.alerts(P,dur),flag=(it,n)=>{const f=SK.readFb(it.fb,n),r=SK.rpeMax(f);
-    if(al.some(x=>x.ex===it.name&&x.kind==="hard"&&n<=x.week&&r===10))return"bad";if(/(^|‖\s*[^‖:]{1,60}:\s*)SALTATO/i.test(f)||/(^|·\s*)non chiuso/i.test(f))return"warn";if(tone(f)==="bad")return"bad";if(r===10||tone(f)==="warn")return"warn";return f?"ok":""};
-  const dates=sessionDates(a,w);
-  let h=run?`<div class="banner">Stai guardando i feedback della scheda in corso. La nuova parte il ${fd(a.startD)}.<button class="btn sm" type="button" data-act="alt-off">Torna alla scheda nuova</button></div>`:"";
-  h+=`<div class="fb-bar"><div class="seg2">${P.days.map((d,k)=>`<button type="button" data-fbday="${k}" class="${D===d?"on":""}">${esc(d.label)}</button>`).join("")}</div>
-    <div class="seg2">${[["week","Per settimana"],["ex","Per esercizio"]].map(([k,l])=>`<button type="button" data-fbmode="${k}" class="${V.mode===k?"on":""}">${l}</button>`).join("")}</div></div>`;
-  if(V.mode==="week"){
-    h+=`<div class="fb-weeks"><button class="btn sm" type="button" data-fbweek="${Math.max(1,w-1)}" aria-label="Settimana precedente" ${w<=1?"disabled":""}>‹</button>
-      <div class="fb-wk" style="--n:${dur}">${Array.from({length:dur},(_,i)=>i+1).map(n=>`<button type="button" data-fbweek="${n}" class="${n===w?"on":""}${n===now?" now":""}">S${n}</button>`).join("")}</div>
-      <button class="btn sm" type="button" data-fbweek="${Math.min(dur,w+1)}" aria-label="Settimana successiva" ${w>=dur?"disabled":""}>›</button></div>`;
-    const n=D.items.filter(it=>SK.readFb(it.fb,w)).length;
-    h+=`<div class="fb-st"><span>${w<now?"Settimana conclusa":w===now?"Settimana in corso":"Settimana "+w+" · non ancora iniziata"}</span><span class="pill ${n===D.items.length?"ok":""}">${n}/${D.items.length} feedback${dates[D.label]?" · fatto "+fd(new Date(dates[D.label])):""}</span></div>
-      <div class="fb-list">${D.items.map(it=>{const f=SK.readFb(it.fb,w),c=chg(it,w);return`<div class="fb-row"><div class="fb-ex"><b>${esc(it.name)}${c?` <span class="tagy">${esc(c)}</span>`:""}</b><span>${esc((SK.doseFor(it.dose,w).split("\n").find(l=>l.trim())||""))}</span></div><div class="fb-tx"><i class="dot ${flag(it,w)}"></i><span class="${f?"":"muted"}">${esc(f||(w>now?"—":"Nessun feedback"))}</span></div></div>`}).join("")}</div>`;
-  }else{
-    h+=`<p class="hint">Ogni esercizio con tutte le settimane affiancate.</p><div class="fb-ex-list">${D.items.map(it=>`<div class="fb-card"><b>${esc(it.name)}</b><div class="fb-cells">${Array.from({length:dur},(_,i)=>i+1).map(n=>{const f=SK.readFb(it.fb,n),c=chg(it,n);return`<div class="fb-cell ${flag(it,n)}${n===now?" now":""}"><div class="h"><span>S${n}</span><span class="tagy">${esc(c)}</span></div><div class="d">${esc(SK.doseFor(it.dose,n).split("\n").find(l=>l.trim())||"")}</div><div class="f${f?"":" muted"}">${esc(f||"—")}</div></div>`}).join("")}</div></div>`).join("")}</div>`;
-  }
-  return h;
-}
 function tabScheda(a){
   const c=curSheet(a);let top="";
-  if(c.alt)top=c.alt.auto?`<div class="banner">${c.alt.why==="missing"?"Il link in Notion punta a un file che non esiste più":"In Notion non c'è il link alla scheda"}: ti mostro <b>${esc(c.alt.title)}</b>, la più recente trovata su Drive.</div>`:`<div class="banner">Stai guardando <b>${esc(c.alt.title)}</b><button class="btn sm" type="button" data-act="alt-off">Torna alla scheda attuale</button></div>`;
+  if(c.alt&&c.alt.plan)top="";
+  else if(c.alt)top=c.alt.auto?`<div class="banner">${c.alt.why==="missing"?"Il link in Notion punta a un file che non esiste più":"In Notion non c'è il link alla scheda"}: ti mostro <b>${esc(c.alt.title)}</b>, la più recente trovata su Drive.</div>`:`<div class="banner">Stai guardando <b>${esc(c.alt.title)}</b><button class="btn sm" type="button" data-act="alt-off">Torna alla scheda attuale</button></div>`;
   if(!c.alt&&a.sheetId){const fl=S.files[a.id];const cur=fl&&fl.status==="ok"&&fl.list.find(f=>f.id===a.sheetId);const cc=cur&&cur.created?+new Date(cur.created):0;
     const nw=cc&&fl.list.filter(f=>f.kind==="scheda"&&f.id!==a.sheetId&&f.created&&+new Date(f.created)>cc+14*864e5&&!/vecchi|archivio|layout|\bprove?\b|copia|copy/.test(norm(f.title))).sort((x,y)=>String(y.created).localeCompare(String(x.created)))[0];
     if(nw)top+=`<div class="banner">Su Drive c'è una scheda più recente: <b>${esc(nw.title)}</b>, creata il ${fdy(anyDate(nw.created))}. In Notion il link punta ancora a quella vecchia.<button class="btn sm" type="button" data-alt="${esc(nw.id)}" data-title="${esc(nw.title)}">Mostra la più recente</button></div>`}
@@ -3159,7 +3335,7 @@ function tabCarichi(a){
   const P=c.sh.P;let h="";
   if(!hasPlan(P))h+=`<div class="empty">In questa scheda non trovo serie e carichi da leggere (colonna SCHEMA o ESERCIZIO - SERIE x REP).</div>`;
   else{
-    const isCur=!c.alt||c.alt.auto,D=(isCur&&a.dur)||maxWeek(P)||a.dur||1,cur=isCur&&a.wk&&!a.wk.future?Math.min(a.wk.week,D):null,pl=planFor(P,D);
+    const PL=planOf(a),px=c.alt&&c.alt.plan||!c.alt?[PL.cur].concat(PL.next).find(y=>y&&y.name===c.sh.tab&&y.sheetId===c.sh.id):null,isCur=!c.alt||c.alt.auto,D=(px&&px.weeks)||(isCur&&a.dur)||maxWeek(P)||a.dur||1,pw=px?weekInfo(px.st,px.weeks):isCur?a.wk:null,cur=pw&&!pw.future?Math.min(pw.week,D):null,pl=planFor(P,D);
     h+=`<section class="sec"><div class="sec-h"><h3>Serie programmate</h3><small>per settimana, tutti i giorni</small></div>${barChart(pl.weekly.map(w=>w.sets),cur)}
       <div class="tw"><table><thead><tr><th>Settimana</th><th>Serie</th><th>Tonnellaggio</th></tr></thead><tbody>${pl.weekly.map(w=>`<tr class="${w.w===cur?"cur":""}"><td>S${w.w}${w.w===cur?" · ora":""}</td><td>${w.sets}</td><td>${w.ton?Math.round(w.ton).toLocaleString("it-IT")+" kg":"—"}</td></tr>`).join("")}</tbody></table></div></section>`;
     const kg=pl.ex.filter(e=>e.hasKg);
@@ -3344,8 +3520,8 @@ function route(silent){
   const h=decodeURIComponent(location.hash.slice(1));
   const prevSel=S.sel;
   if(h.startsWith("a-")){const a=S.athletes.find(x=>x.slug===h.slice(2));S.view="atleta";S.sel=a?a.id:(S.athletes.length?null:S.sel);
-    if(a&&prevSel!==a.id){S.edit=null;S.delArm=null;S.tab=S.jumpTab||"panoramica";S.jumpTab=null;S.clientOpen=false;S.menu=false;if(a.sheetId&&!S.sheets[a.id])loadOneSheet(a,false);if(!silent)window.scrollTo(0,0)}}
-  else if(["oggi","atleti","nuovo","impostazioni","feedback","calendario"].includes(h)){if(h!=="nuovo"&&h!=="impostazioni"&&h!=="atleta")S.prev=h;if(h==="feedback"&&S.view!=="feedback")markFbSeen();S.view=h;if(h==="atleti")S.sel=null}
+    if(a&&prevSel!==a.id){S.edit=null;S.delArm=null;S.tab=S.jumpTab||"panoramica";S.jumpTab=null;S.clientOpen=false;S.menu=false;S.moreOpen=false;S.stOpen=false;S.stEd=null;S.mxSide="fb";if(a.sheetId&&!S.sheets[a.id])loadOneSheet(a,false);if(!silent)window.scrollTo(0,0)}}
+  else if(["oggi","atleti","nuovo","impostazioni","feedback","calendario"].includes(h)){if(h!=="nuovo"&&h!=="impostazioni"&&h!=="atleta")S.prev=h;S.view=h;if(h==="atleti")S.sel=null}
   else S.view="oggi";
   if(!silent)render();
 }
@@ -3365,8 +3541,27 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.ofbf){S.oggiFbf=t.dataset.ofbf;render();return}
   if(t.dataset.oown){S.oggiOwn=t.dataset.oown;store.set("oggiOwn",S.oggiOwn);render();return}
   if(t.dataset.nwhere&&S.nuovo){S.nuovo.where=t.dataset.nwhere;render();return}
-  if(t.dataset.sted&&a&&S.stEd){S.stEd.start=addDays(S.stEd.start,+t.dataset.sted);render();return}
-  if(t.dataset.stedw&&a&&S.stEd){S.stEd.weeks=Math.max(1,Math.min(16,S.stEd.weeks+ +t.dataset.stedw));render();return}
+  if(t.dataset.fgsel){S.fgSel=S.fgSel===t.dataset.fgsel&&narrow()?"-":t.dataset.fgsel;render();return}
+  if(t.dataset.fgseen||t.dataset.fgsnooze||t.dataset.fgback!=null){const id=t.dataset.fgseen||t.dataset.fgsnooze||t.dataset.fgback,G=fbRows();
+    if(t.dataset.fgback){const x=byId(id),n=x&&seenNotes(x)[0];if(n){unseen([{n,old:[]}]);toast(x.name+": rimesso da vedere")}return}
+    const L=G.see.concat(G.ok),k=L.findIndex(r=>r.a.id===id);if(k<0)return;if(S.view==="feedback"){const M=G[S.fgF||"see"],q=M.findIndex(r=>r.a.id===id);S.fgSel=(M[q+1]||M[q-1]||{a:{}}).a.id||null}else if(S.fgSel===id)S.fgSel=null;
+    markSeen([L[k]],t.dataset.fgsnooze?"domani":"");return}
+  if(t.dataset.fgf){S.fgF=t.dataset.fgf;S.fgSel=null;render();return}
+  if(t.dataset.fbv){S.fbV=t.dataset.fbv;render();return}
+  if(t.dataset.fwm){S.fwM=t.dataset.fwm;render();return}
+  if(t.dataset.fwsel){S.fwSel={id:t.dataset.fwsel,i:+t.dataset.i};render();return}
+  if(t.dataset.mxm){S.mxM=t.dataset.mxm;render();return}
+  if(t.dataset.mxside){S.mxSide=t.dataset.mxside;render();return}
+  if(t.dataset.mx&&a){const [di,i,n]=t.dataset.mx.split(",").map(Number),sh=curSheet(a).sh;S.mxSel={vk:a.id+sh.id+sh.tab,di,i,n};S.mxSide="fb";render();if(narrow()){const e=$("#mxside");if(e)e.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})}return}
+  if(t.dataset.plview!=null&&a){const P=planOf(a),y=[P.cur].concat(P.next).find(z=>z.gid===t.dataset.plview&&z.sheetId===t.dataset.sid);if(!y)return;const sh=shOf(a);
+    if(y===P.cur&&sh&&sh.status==="ok"&&sh.id===y.sheetId&&sh.tab===y.name)delete S.alt[a.id];else S.alt[a.id]={id:y.sheetId,gid:y.gid,title:y.name,plan:true};S.mxSel=null;S.edit=null;render();return}
+  if(t.dataset.pl&&a){const P=planOf(a),y=[P.cur].concat(P.next).find(z=>z&&z.gid===(t.dataset.gid||""));if(!y)return;planEdit(a,y);const e=S.stEd,k=t.dataset.pl;
+    if(k==="w-")e.weeks=Math.max(1,e.weeks-1);if(k==="w+")e.weeks=Math.min(16,e.weeks+1);if(k==="d-")e.start=addDays(e.start,-7);if(k==="d+")e.start=addDays(e.start,7);
+    if(y.st&&+e.start===+y.st&&e.weeks===y.weeks)S.stEd=null;render();return}
+  if(t.dataset.plvis!=null&&a){const P=planOf(a),y=[P.cur].concat(P.next).find(z=>z&&z.gid===t.dataset.plvis);if(!y)return;const on=t.dataset.on!=="1";S.bzBusy=true;render();
+    try{await S.adapter.draftSet({sheetId:y.sheetId,gid:y.gid,athleteId:a.id,athleteName:a.name,publish:on});
+      toast(on?"L'atleta la vede già adesso":"Nascosta all'atleta");await ensureFtabs(a,true);await loadClients();loadAll(true)}
+    catch(e){toast(/Bozza non trovata/.test(e&&e.message||"")?"Per questa scheda serve l'aggiornamento del backend":"Non riesco a salvare: "+errText(e))}S.bzBusy=false;render();return}
   if((t.dataset.gown||t.dataset.glink)&&a){const o=t.dataset.gown?{own:t.dataset.gown}:{linkBy:t.dataset.glink};S.gestBusy=a.id;S.gest[a.id]=Object.assign({athleteId:a.id,own:"solo",linkBy:"",split:""},S.gest[a.id]||{},o);render();
     try{const r=await S.adapter.gestSet(a,o);if(r&&r.gest)S.gest[a.id]=r.gest}catch(e){toast("Non riesco a salvare: "+errText(e))}S.gestBusy=null;render();return}
   if(t.dataset.bz&&a){const F=S.ftabs[a.id];if(!F||!F.tabs)return;const tb=F.tabs.find(x=>x.gid===t.dataset.gid);if(!tb||!tb.draft)return;const d=tb.draft,k=t.dataset.bz;
@@ -3403,23 +3598,15 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.dec){const x=byId(t.dataset.aid);if(!x)return;const d=t.dataset.dec;
     await setAthlete(x,{status:d==="test"?"Mandare test/testare":d==="nuova"?"Da fare":"In corso"},x.name+(d==="test"?": in «Mandare i test»":d==="nuova"?": in «Mandare la scheda»":": di nuovo da decidere"));return}
   if(t.dataset.stset&&a){S.stOpen=false;if(t.dataset.stset!==a.status)await setAthlete(a,{status:t.dataset.stset},"Stato: "+t.dataset.stset);else render();return}
-  if(t.dataset.wk&&a){S.wkArm={id:a.id,d:+t.dataset.wk};render();return}
-  if(t.dataset.wks&&a){S.wkSel=S.wkSel||{};S.wkSel[a.id]=+t.dataset.wks;render();return}
-  if((t.dataset.daydone||t.dataset.dayundo)&&a){const undo=!!t.dataset.dayundo,day=t.dataset.daydone||t.dataset.dayundo,cur=a.wk&&!a.wk.future?Math.min(a.wk.week,a.dur):1,week=(S.wkSel&&S.wkSel[a.id])||cur,cs=curSheet(a);
-    S.busySet=a.id;render();
-    try{const r=await S.adapter.dayMark(a,{day,week,undo,date:iso(today()),sheetId:cs&&cs.sh&&cs.sh.id||a.sheetId,tab:cs&&cs.sh&&cs.sh.tab||""});
-      if(undo)S.fbLog=S.fbLog.filter(x=>!(x.athleteId===a.id&&+x.week===week&&x.day===day&&x.nota==="Segnata dal coach"));else if(r&&r.entry)S.fbLog.push(r.entry);
-      toast(undo?"Annullato":day+" segnata come fatta")}catch(e){toast("Non riesco a salvare: "+errText(e))}
-    S.busySet=null;render();return}
   const act=t.dataset.act;if(!act)return;
-  if(act==="stato"&&a){S.stOpen=!S.stOpen;render();return}
+  if(act==="stato"&&a){S.moreOpen=false;S.stOpen=!S.stOpen;render();return}
   if(act==="cols"){const off=document.body.classList.toggle("cols-off");store.set("colsOff",off);render();return}
-  if(act==="wk-no"){S.wkArm=null;render();return}
-  if(act==="sted"&&a){const nm=nextMonday();S.stEd={id:a.id,start:a.startD?mondayOn(a.startD):nm,weeks:a.dur||6};render();return}
+  if(act==="pl-ok"&&a){savePlan(a);return}
+  if(act==="seen-undo"){$("#toast").hidden=true;if(S.seenUndo)unseen(S.seenUndo);return}
+  if(act==="ok-seen"){const L=fbRows().ok;if(L.length)markSeen(L);return}
+  if(act==="more"){S.moreOpen=!S.moreOpen;render();return}
   if(act==="sted-no"){S.stEd=null;render();return}
-  if(act==="sted-ok"&&a){saveStart(a);return}
   if(act==="ftabs-reload"&&a){ensureFtabs(a,true);return}
-  if(act==="wk-ok"&&a&&S.wkArm){const n=a.dur+S.wkArm.d;S.wkArm=null;await setAthlete(a,{weeks:n},"Scheda di "+n+" settimane · fine "+fd(addDays(a.startD,n*7-1)));return}
   if(act==="test-done"&&a){S.busySet=a.id;render();try{const r=await S.adapter.athleteSet(a,{testDone:true,status:"Da fare"});if(r&&r.client)S.clients[a.id]=Object.assign(S.clients[a.id]||{},r.client);else S.clients[a.id]=Object.assign(S.clients[a.id]||{},{testDone:new Date().toISOString()});a.status="Da fare";refreshA(a);toast("Test fatto · "+a.name.split(" ")[0]+" passa a «Da fare»")}catch(e){toast("Non riesco a salvare: "+errText(e))}S.busySet=null;render();return}
   if(act==="rail"){store.set("railMini",!store.get("railMini",true));applyRail();return}
   if(act==="menu"&&a){S.menu=true;renderSheet();return}
@@ -3428,7 +3615,7 @@ document.addEventListener("click",async ev=>{
   if(act==="cal-prev"||act==="cal-next"||act==="cal-today"){const d=today(),m=S.calM||new Date(d.getFullYear(),d.getMonth(),1);S.calM=act==="cal-today"?null:new Date(m.getFullYear(),m.getMonth()+(act==="cal-next"?1:-1),1);render();anim(".cal","fade");return}
   if(act==="cal-past"){S.calPast=!S.calPast;render();return}
   if(act==="cal-est"){store.set("calEst",!store.get("calEst",true));render();return}
-  if(act==="client"&&a){if(!S.clientOpen)window.scrollTo({top:0,behavior:calm()?"auto":"smooth"});S.clientOpen=!S.clientOpen;S.renewArm=false;if(S.clientOpen&&S.clientsState!=="ok")loadClients();render();if(S.clientOpen)anim(".cl-panel","drop");return}
+  if(act==="client"&&a){S.moreOpen=false;S.tab="panoramica";S.mxSide="man";S.clientOpen=!S.clientOpen;S.renewArm=false;if(S.clientOpen&&S.clientsState!=="ok")loadClients();render();if(S.clientOpen)anim(".cl-panel","drop");return}
   if(act==="client-create"&&a){S.clientBusy=true;render();try{S.clients[a.id]=await S.adapter.clientLink(a,true);pinClient(a)}catch(e){toast("Non riesco a creare il link: "+errText(e))}S.clientBusy=false;render();return}
   if((act==="test-send"||act==="test-off")&&a){const ses=curSession(a);if(!ses)return;S.clientBusy=true;render();
     try{S.clients[a.id]=await S.adapter.clientTest(a,ses.fileId,ses.tab,act==="test-off");toast(act==="test-off"?"Test tolto dal link":"Test pronto: mandalo su WhatsApp")}catch(e){toast("Non riesco: "+errText(e))}
@@ -3484,7 +3671,7 @@ document.addEventListener("change",ev=>{
   if(t.id==="nf-weeks"){S.nuovo.weeks=+t.value;return}
   if(t.id==="nf-date"){S.nuovo.date=t.value;if(S.nuovo.nc)ncDefaults(S.nuovo);if(!S.nuovo.titleEdited||S.nuovo.nc)render();return}
   if(t.id==="nf-notion"){S.nuovo.notion=t.checked;return}
-  if(t.id==="sted-date"&&S.stEd){const d=pd(t.value);if(d){S.stEd.start=mondayOn(d);render()}return}
+  if(t.dataset&&t.dataset.pldate!=null){const a=byId(S.sel),d=pd(t.value);if(!a||!d)return;const P=planOf(a),y=[P.cur].concat(P.next).find(z=>z&&z.gid===t.dataset.pldate);if(!y)return;planEdit(a,y);S.stEd.start=mondayOn(d);t.blur();render();return}
   if(t.id==="g-split"){const a=byId(S.sel);if(!a)return;const v=t.value;const g=gestOf(a)||{};if((g.split||"")===v)return;S.gest[a.id]=Object.assign({athleteId:a.id,own:"simo",linkBy:""},g,{split:v});
     S.adapter.gestSet(a,{split:v}).then(r=>{if(r&&r.gest)S.gest[a.id]=r.gest;toast("Divisione salvata")}).catch(e=>toast("Non riesco a salvare: "+errText(e)));return}
 });

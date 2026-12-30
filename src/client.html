@@ -263,9 +263,11 @@ async function load(){
     const d=await call("c_load");S.d=d;S.T=d.test||null;S.P=null;
     S.first=(d.name||"").split(" ")[0];S.g=SK.genderOf(d.name,d.g);
     if(S.T){S.TI=[];S.T.groups.forEach((g,gi)=>g.items.forEach(x=>{x.g=g.title;x.gi=gi;S.TI.push(x)}))}
-    S.onPrev=false;S.prevP=null;S.mainP=null;
+    S.onPrev=false;S.onNext=false;S.prevP=null;S.mainP=null;S.nextP=null;
     if(d.sheet){const P=SK.parse(d.sheet.values);if(P.days.length){S.mainP=P;useSheet(d.sheet,P,d.start,d.dur)}}
     if(d.prev&&d.prev.sheet){const P=SK.parse(d.prev.sheet.values);if(P.days.length)S.prevP=P}
+    // scheda nuova già visibile: si apre anche prima della data di inizio; se quella in corso è finita, è la prima che si vede
+    if(d.next&&d.next.sheet){const P=SK.parse(d.next.sheet.values);if(P.days.length){S.nextP=P;if(!S.P||S.ended)showNext(true)}}
     if(!S.P&&!S.T){S.screen="msg";S.msg="Non riesco a leggere questa scheda dal telefono. Aprila dal foglio Google o chiedi al tuo coach.";return render()}
     const want=/[&#]v=test/.test(location.hash);
     S.mode=S.T&&(want||!S.P||!testAllDone())?"test":"scheda";
@@ -293,6 +295,11 @@ function earlyWeek(){
   if(!weekDone(S.dateCur))return false;
   S.cur=S.dateCur+1;S.early=true;return true;
 }
+function showNext(on){
+  S.onNext=on;S.onPrev=false;S.forms={};S.pain={};S.day=0;
+  if(on)useSheet(S.d.next.sheet,S.nextP,S.d.next.start,S.d.next.dur);
+  else useSheet(S.d.sheet,S.mainP,S.d.start,S.d.dur);
+}
 function showPrev(on){
   S.onPrev=on;S.forms={};S.pain={};S.day=0;
   if(on)useSheet(S.d.prev.sheet,S.prevP,S.d.prev.start,S.d.prev.dur);
@@ -305,6 +312,8 @@ function prevMissing(){
 }
 function passBox(){
   if(S.onPrev)return`<div class="pass y"><p><b>Scheda precedente.</b> Completa i feedback dell'ultima settimana: mi servono per tarare la scheda nuova.</p><button class="btn" data-a="mainsheet">Torna alla scheda nuova</button></div>`;
+  if(S.onNext)return`<div class="pass y"><p><b>Questa è la tua nuova scheda.</b> Parte ${esc(fd(isoDate(S.d.next.start)))}: puoi già guardarla tutta.</p>${S.mainP?`<button class="btn" data-a="cursheet">Torna alla scheda in corso</button>`:""}</div>`;
+  if(S.nextP)return`<div class="pass y"><p>La tua <b>nuova scheda</b> è pronta e parte <b>${esc(fd(isoDate(S.d.next.start)))}</b>. Fino ad allora continui con questa.</p><button class="btn" data-a="nextsheet">Guarda la nuova scheda</button></div>`;
   if(S.d.next&&S.d.next.start){const n=isoDate(S.d.next.start);return`<div class="pass"><p>La tua <b>nuova scheda</b> parte <b>${esc(fd(n))}</b>. Fino ad allora continui con questa: finisci la settimana e compila i feedback.</p></div>`}
   // niente richiamo ai feedback mancanti della scheda precedente (tolto il 21/12/2026)
   return"";
@@ -601,6 +610,8 @@ document.addEventListener("click",e=>{
   switch(a){
     case"retry":S.screen="load";render();load();break;
     case"nb":S.nbOpen=!S.nbOpen;render();if(S.nbOpen)anim(".nb-b","fd");break;
+    case"nextsheet":showNext(true);render();window.scrollTo(0,0);anim(".scroll","in-r");break;
+    case"cursheet":showNext(false);render();window.scrollTo(0,0);anim(".scroll","in-l");break;
     case"prevsheet":showPrev(true);render();window.scrollTo(0,0);anim(".scroll","in-l");break;
     case"mainsheet":showPrev(false);render();window.scrollTo(0,0);anim(".scroll","in-r");break;
     case"week":S.week=+b.dataset.w;render();tapped(b);anim(".list","fd");break;

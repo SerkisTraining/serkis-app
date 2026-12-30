@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.6";
+const VERSION = "2.7";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -122,6 +122,7 @@ const ACTIONS = {
   dayMark: dayMark_,
   gestSet: gestSet_,
   draftSet: draftSet_,
+  planSet: planSet_,
   fileTabs: fileTabs_
 };
 
@@ -266,6 +267,10 @@ function athletes_(req) {
     if (a.src !== "coach" || !a.sheetId || !a.start || a.start <= todayIso_()) return;
     try {
       const P = schedule_({ id: a.id, start: a.start, dur: a.dur, links: a.sheetLinks || [] }, reg);
+      if (!P.next && publishedGid_(a.sheetId, null)) {
+        const T = tabByDate_(a.sheetId, a.start, a.sheetGid);
+        if (T && T.next && T.live && T.live.start && T.live.start <= todayIso_()) a.run = { sheetId: a.sheetId, gid: T.live.gid, start: T.live.start, dur: T.live.weeks, title: T.live.name };
+      }
       if (P.next) a.run = { sheetId: P.live.id, gid: P.live.gid || null, start: P.live.start, dur: P.live.dur, title: P.live.title || "" };
     } catch (e) {}
   });
@@ -932,7 +937,7 @@ function clientSheet_(c) {
   }
   else { const cur = pickCurrent_(a.links); if (cur) { sheetId = cur.id; gid = cur.gid; } }
   const out = { a: a, sheet: null, start: P.next ? P.live.start : a.start, dur: P.next ? P.live.dur : a.dur,
-    next: P.next ? { start: P.next.start, dur: P.next.dur } : null, prev: null };
+    next: P.next ? { start: P.next.start, dur: P.next.dur, id: P.next.id, gid: P.next.gid || null } : null, prev: null };
   // 2) quale FOGLIO dentro il file: decidono le date (intestazione e Data inizio di Notion), mai i nomi dei fogli
   let T = null;
   if (!P.next && sheetId) { try { T = tabByDate_(sheetId, a.start, gid); } catch (e) { T = null; } }
@@ -941,7 +946,7 @@ function clientSheet_(c) {
     // scheda più recente: vale la data più avanti tra Notion e intestazione (Notion vecchio non la riporta indietro)
     if (T.newest && a.start && (!T.live.start || a.start >= T.live.start)) { /* Data inizio e Durata di Notion */ }
     else { out.start = T.live.start || out.start; out.dur = T.live.weeks || out.dur; }
-    out.next = T.next ? { start: T.next.start, dur: T.next.weeks || null } : null;
+    out.next = T.next ? { start: T.next.start, dur: T.next.weeks || null, id: sheetId, gid: T.next.gid } : null;
   }
   if (!sheetId && !c.pinSheet) return out;
   let s;
@@ -955,6 +960,10 @@ function clientSheet_(c) {
   // il pin segue il foglio letto davvero (serve solo se il file viene eliminato)
   if (c.pinSheet && s.id === c.pinSheet && s.tab !== c.pinTab) {
     try { tab_("Clienti", CL_COLS).getRange(c.row, 8).setNumberFormat("@").setValue(s.tab); } catch (e) {}
+  }
+  if (out.next) {
+    const vis = publishedGid_(out.next.id, out.next.gid);
+    if (vis) { try { out.next.sheet = readSheet_(out.next.id, null, 220, 12, vis, true); } catch (e) {} }
   }
   if (T && T.prev) {
     try { out.prev = { sheet: readSheet_(sheetId, T.prev.name, 220, 12, null, true), start: T.prev.start, dur: T.prev.weeks }; } catch (e) {}
@@ -1013,7 +1022,7 @@ const CLIENT_ACTIONS = {
     const pack = function (x) { return { id: x.id, tab: x.tab, title: x.title, values: x.values, links: x.links || {} }; };
     return { name: a.name, start: r ? r.start : a.start, dur: r ? r.dur : a.dur, showFuture: c.showFuture, g: c.gender || "",
       sheet: r && r.sheet ? pack(r.sheet) : null, test: test,
-      next: r ? r.next : null, prev: r && r.prev ? { sheet: pack(r.prev.sheet), start: r.prev.start, dur: r.prev.dur } : null };
+      next: r && r.next ? { start: r.next.start, dur: r.next.dur, sheet: r.next.sheet && hasEx_(r.next.sheet.values) ? pack(r.next.sheet) : null } : null, prev: r && r.prev ? { sheet: pack(r.prev.sheet), start: r.prev.start, dur: r.prev.dur } : null };
   },
   // Test dal link cliente: scrive il risultato nella colonna RISULTATO della prova
   c_test_save: function (req) {
@@ -1057,7 +1066,7 @@ const CLIENT_ACTIONS = {
     const c = clientByToken_(req.token);
     if (!c || !c.active) return { error: "Link non valido o disattivato.", code: "token" };
     const r0 = clientSheet_(c);
-    const pick = [r0.sheet, r0.prev && r0.prev.sheet].filter(function (x) { return x && x.id === req.sheetId && x.tab === req.tab; })[0];
+    const pick = [r0.sheet, r0.prev && r0.prev.sheet, r0.next && r0.next.sheet].filter(function (x) { return x && x.id === req.sheetId && x.tab === req.tab; })[0];
     if (!pick) return { error: "La scheda è cambiata: ricarica la pagina.", code: "changed" };
     const r = { sheet: pick };
     const row = Number(req.row), col = Number(req.col), week = Number(req.week);
@@ -1741,6 +1750,13 @@ function hiddenGids_(sheetId) {
   try { draftRows_().forEach(function (d) { if (d.sheetId === sheetId && !d.publishedAt) out[String(d.gid)] = true; }); } catch (e) {}
   return out;
 }
+// Codice del foglio dichiarato visibile al cliente ("Mostra al cliente"); senza gid basta un foglio visibile di quel file
+function publishedGid_(sheetId, gid) {
+  try {
+    const d = draftRows_().filter(function (x) { return x.sheetId === sheetId && x.publishedAt && (!gid || String(x.gid) === String(gid)); }).pop();
+    return d ? String(d.gid) : null;
+  } catch (e) { return null; }
+}
 // Copia il primo foglio del template dentro il file che il cliente ha già (stesso link in Notion)
 function createInto_(req) {
   const dest = SpreadsheetApp.openById(req.intoId);
@@ -1774,8 +1790,18 @@ function draftSet_(req) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = tab_("Bozze", BZ_COLS), all = draftRows_();
-    const d = all.filter(function (x) { return x.sheetId === req.sheetId && String(x.gid) === String(req.gid); })[0];
+    let d = all.filter(function (x) { return x.sheetId === req.sheetId && String(x.gid) === String(req.gid); })[0];
+    const info = planTabs_(req.sheetId).filter(function (x) { return x.gid === String(req.gid); })[0];
+    if (!d && req.athleteId && info) {
+      const row = [req.athleteId, req.athleteName || "", req.sheetId, String(req.gid), info.name, "scheda", info.start || "", String(info.weeks || ""), new Date().toISOString(), "", "", "", "", ""];
+      sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat("@").setValues([row]);
+      d = draftRows_().filter(function (x) { return x.sheetId === req.sheetId && String(x.gid) === String(req.gid); })[0];
+    }
     if (!d) throw new Error("Bozza non trovata");
+    if (info && info.start && (info.start !== d.start || String(info.weeks || "") !== d.weeks)) {
+      d.start = info.start; d.weeks = String(info.weeks || d.weeks);
+      sh.getRange(d.row, 7, 1, 2).setNumberFormat("@").setValues([[d.start, d.weeks]]);
+    }
     const yn = function (v) { return v ? "si" : ""; };
     if (req.mine != null) sh.getRange(d.row, 10).setValue(yn(req.mine));
     if (req.simo != null) sh.getRange(d.row, 11).setValue(yn(req.simo));
@@ -1825,9 +1851,93 @@ function periodSync_(sheetId, gid, tab, start, weeks) {
   const v = sh.getRange(1, 1, lr, lc).getDisplayValues(), txt = periodo_({ weeks: weeks, startDate: start });
   for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
     const t = String(v[r][c] || "").trim();
-    if (/\d{1,2}\s*settimane/i.test(t) && /\d{1,2}\/\d{1,2}\/\d{4}/.test(t) || /^N settimane/i.test(t)) { sh.getRange(r + 1, c + 1).setValue(txt); return done(); }
+    if (/\d{1,2}\s*settimane/i.test(t) && /\d{1,2}\/\d{1,2}\/\d{4}|definir/i.test(t) || /^N settimane/i.test(t)) { sh.getRange(r + 1, c + 1).setValue(txt); return done(); }
     if (t.toUpperCase() === "PERIODO" && c + 1 < lc) { sh.getRange(r + 1, c + 2).setValue(txt); return done(); }
   }
   return { ok: false, why: "riga del periodo non trovata" };
   function done() { SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(["tb2:" + sheetId, "sh:" + sheetId + "::", "sh:" + sheetId + "::" + String(sh.getSheetId())]); return { ok: true, tab: sh.getName() }; }
+}
+
+/* ---------- 2.7 · inizio e durata: un solo comando aggiorna tutto ---------- */
+// Fogli con esercizi di un file, con inizio e settimane letti ora dall'intestazione (senza cache)
+function planTabs_(sheetId) {
+  return SpreadsheetApp.openById(sheetId).getSheets().slice(0, 20).map(function (sh, i) {
+    const lr = Math.min(sh.getLastRow(), 60), lc = Math.min(sh.getLastColumn(), 12);
+    const v = (lr > 0 && lc > 0) ? sh.getRange(1, 1, lr, lc).getDisplayValues() : [], d = sheetDates_(v);
+    return { sheetId: sheetId, name: sh.getName(), gid: String(sh.getSheetId()), pos: i, start: d.start, weeks: d.weeks, ex: hasEx_(v) };
+  }).filter(function (x) { return x.ex; });
+}
+function daysBetween_(a, b) {
+  const p = function (s) { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return Date.UTC(+m[1], +m[2] - 1, +m[3]); };
+  return Math.round((p(b) - p(a)) / 864e5);
+}
+// Cambia inizio e/o durata di una scheda. Aggiorna: intestazione del foglio, schede successive non ancora partite
+// (si spostano di altrettanti giorni, mai sopra quella prima), Bozze, Passaggi e Notion (= la scheda visibile più recente).
+// I feedback restano nella loro settimana: non vengono mai toccati.
+function planSet_(req) {
+  const isoOk = /^\d{4}-\d{2}-\d{2}$/;
+  if (!req.athleteId || !req.sheetId || !isoOk.test(String(req.start))) throw new Error("Dati mancanti");
+  const weeks = Math.max(1, Math.min(16, parseInt(req.weeks, 10) || 0));
+  if (!parseInt(req.weeks, 10)) throw new Error("Durata mancante");
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const t = todayIso_(), a = athleteOne_(req.athleteId), moved = [];
+    let all = planTabs_(req.sheetId);
+    const cur = pickCurrent_(a.links || []);
+    // scheda nuova in un altro file (quello collegato in Notion)
+    if (cur && cur.id !== req.sheetId) { try { all = all.concat(planTabs_(cur.id)); } catch (e) {} }
+    const mine = all.filter(function (x) { return x.sheetId === req.sheetId; });
+    const tg = mine.filter(function (x) { return x.gid === String(req.gid || ""); })[0] || (mine.length === 1 ? mine[0] : null);
+    if (!tg) throw new Error("Non trovo il foglio della scheda: aggiorna la pagina e riprova");
+    const oldStart = tg.start || (isoOk.test(String(req.oldStart)) ? req.oldStart : a.start) || req.start;
+    const oldWeeks = tg.weeks || parseInt(req.oldWeeks, 10) || a.dur || weeks;
+    const delta = daysBetween_(isoAdd_(oldStart, oldWeeks * 7), isoAdd_(req.start, weeks * 7));
+    const follow = all.filter(function (x) { return x !== tg && x.start && x.start > oldStart && x.start > t; })
+      .sort(function (x, y) { return x.start < y.start ? -1 : 1; });
+    const h = periodSync_(tg.sheetId, tg.gid, tg.name, req.start, weeks);
+    tg.start = req.start; tg.weeks = weeks; tg.header = !!h.ok;
+    let free = isoAdd_(req.start, weeks * 7);
+    follow.forEach(function (x) {
+      const w = x.weeks || 6; let n = isoAdd_(x.start, delta);
+      if (n < free) n = free;
+      if (n !== x.start) {
+        const r = periodSync_(x.sheetId, x.gid, x.name, n, w);
+        moved.push({ sheetId: x.sheetId, gid: x.gid, name: x.name, from: x.start, to: n, ok: !!r.ok });
+        x.start = n;
+      }
+      free = isoAdd_(n, w * 7);
+    });
+    // Bozze: stesse date; chi è già visibile ricorda anche le date nuove della scheda in corso (per "Nascondi")
+    const rows = draftRows_(), hid = {};
+    if (rows.length) {
+      const bz = tab_("Bozze", BZ_COLS);
+      rows.forEach(function (d) {
+        const x = all.filter(function (y) { return y.sheetId === d.sheetId && y.gid === String(d.gid); })[0];
+        if (!x) return;
+        if (!d.publishedAt) hid[x.sheetId + x.gid] = true;
+        if ((x === tg || follow.indexOf(x) >= 0) && (d.start !== x.start || String(x.weeks || "") !== d.weeks)) bz.getRange(d.row, 7, 1, 2).setNumberFormat("@").setValues([[x.start, String(x.weeks || d.weeks)]]);
+        if (d.publishedAt && x !== tg && follow.indexOf(x) >= 0 && d.prevStart) bz.getRange(d.row, 13, 1, 2).setNumberFormat("@").setValues([[tg.start, String(tg.weeks)]]);
+      });
+    }
+    // Passaggi tra file diversi
+    const ps = SpreadsheetApp.openById(CONFIG.NOTES_ID).getSheetByName("Passaggi");
+    if (ps) rows_(ps, PS_COLS.length).forEach(function (r, i) {
+      if (r[1] !== req.athleteId) return;
+      if (r[3] === tg.sheetId && (!r[4] || String(r[4]) === tg.gid) && r[5] === oldStart) ps.getRange(i + 2, 6, 1, 2).setNumberFormat("@").setValues([[tg.start, String(tg.weeks)]]);
+      const nx = [tg].concat(follow).filter(function (x) { return x.sheetId === r[7] && x.sheetId !== r[3]; })[0];
+      if (nx) ps.getRange(i + 2, 9, 1, 2).setNumberFormat("@").setValues([[nx.start, String(nx.weeks || "")]]);
+    });
+    // Notion: Data inizio e Durata sono sempre quelle della scheda visibile più recente
+    const vis = all.filter(function (x) { return x.start && !hid[x.sheetId + x.gid]; }).sort(function (x, y) { return x.start < y.start ? -1 : 1; });
+    const top = vis[vis.length - 1] || null;
+    let notion = null;
+    if (top && (top.start !== a.start || (req.src !== "vf" && top.weeks && top.weeks !== a.dur))) {
+      try { athleteSet_({ athleteId: req.athleteId, src: req.src, start: top.start, weeks: req.src === "vf" ? null : top.weeks }); notion = { ok: true }; }
+      catch (e) { notion = { error: e.message }; }
+    }
+    const keys = ["athletes"];
+    all.forEach(function (x) { keys.push("tb2:" + x.sheetId, "sh:" + x.sheetId + "::", "sh:" + x.sheetId + "::" + x.gid, "sh:" + x.sheetId + ":" + x.name + ":", "pd:" + x.sheetId + ":", "pd:" + x.sheetId + ":" + x.gid); });
+    CacheService.getScriptCache().removeAll(keys);
+    return { ok: true, header: tg.header, start: tg.start, weeks: tg.weeks, moved: moved, notion: notion, top: top ? { start: top.start, weeks: top.weeks } : null };
+  } finally { lock.releaseLock(); }
 }

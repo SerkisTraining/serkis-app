@@ -113,16 +113,21 @@ self.addEventListener("fetch",e=>{
 """ % VER
 open(os.path.join(OUT, "sw.js"), "w").write(sw)
 
-# pagina cliente: sempre in docs/c/
+# pagina cliente: docs/c/ (ufficiale) oppure docs/beta/c/ (prova: non tocca quella che usano gli atleti)
+CDIR = "docs/beta/c" if BETA else "docs/c"
 PRIVACY_EMAIL = "s.pretta98@gmail.com"
 BACKEND = re.search(r'const DEFAULT_BACKEND="([^"]+)"', js).group(1)
 import hashlib
 client = put_logos(rd("src/client.html")).replace("%%SCHEDA%%", rd("src/scheda.js")).replace("%%BACKEND%%", BACKEND)
 client = client.replace("%%BUILD%%", hashlib.sha1(client.encode()).hexdigest()[:10])
-os.makedirs(os.path.join(ROOT, "docs/c"), exist_ok=True)
-open(os.path.join(ROOT, "docs/c/index.html"), "w", encoding="utf-8").write(client)
-shutil.copy(os.path.join(ROOT, "brand/svg/icona-app-notte.svg"), os.path.join(ROOT, "docs/c/favicon.svg"))
-shutil.copy(os.path.join(ROOT, "docs/icons/apple-touch-icon.png"), os.path.join(ROOT, "docs/c/icon.png"))
+os.makedirs(os.path.join(ROOT, CDIR), exist_ok=True)
+open(os.path.join(ROOT, CDIR + "/index.html"), "w", encoding="utf-8").write(client)
+shutil.copy(os.path.join(ROOT, "brand/svg/icona-app-notte.svg"), os.path.join(ROOT, CDIR + "/favicon.svg"))
+shutil.copy(os.path.join(ROOT, "docs/icons/apple-touch-icon.png"), os.path.join(ROOT, CDIR + "/icon.png"))
+if BETA:
+    shutil.copy(os.path.join(ROOT, "docs/c/serkis.jpg"), os.path.join(ROOT, CDIR, "serkis.jpg"))
+    print("build ok", VER, len(app_html), "· pagina cliente di prova", len(client))
+    sys.exit(0)
 # Questionario di candidatura (pagina pubblica) e informativa privacy: docs/candidatura/
 import datetime
 CD = os.path.join(ROOT, "docs/candidatura"); os.makedirs(CD, exist_ok=True)
