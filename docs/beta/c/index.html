@@ -150,6 +150,11 @@ label.f{font-size:16px;font-weight:600}
 .lnkb{align-self:center;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 .tmb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 18px;border-radius:16px;border:1px solid var(--line2);background:var(--bg);font-size:16px;font-weight:600;width:100%;text-align:left;font-variant-numeric:tabular-nums}
 .vb{display:flex;align-items:center;justify-content:center;height:48px;font-size:15px;background:var(--bg);cursor:pointer}.vb.pri{background:var(--y)}.vb:focus-within{outline:2px solid var(--giallo);outline-offset:2px}
+.v-ask{display:flex;flex-direction:column;gap:14px;padding:18px 16px 16px;border-radius:20px;background:var(--giallo);color:var(--notte)}.v-h{display:flex;gap:12px;align-items:flex-start}.v-h>svg{width:30px;height:30px;margin-top:1px}.v-h div{display:flex;flex-direction:column;gap:3px}.v-h b{font-size:21px;line-height:1.2}.v-h span{font-size:15px;line-height:1.4}
+.v-ws{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.v-ws i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:500;opacity:.5}.v-ws i.y{opacity:1;font-weight:700;background:rgba(255,255,255,.65)}.v-ws i.n{background:var(--notte);color:#fff}.v-ws span{font-size:13px;margin-left:4px}.v-w{font-size:14px;font-weight:600}
+.v-pick{display:flex;gap:8px}.v-ask .vb{border-color:transparent;background:#fff}.v-ask .vb.pri{background:var(--notte);color:#fff}
+.v-opt{display:flex;flex-direction:column;gap:8px}.v-l{display:flex;align-items:center;gap:12px}.v-l>span:last-child{display:flex;flex-direction:column}.v-l small{font-size:13px;font-weight:400;color:var(--mut)}.v-opt .tmb{padding:9px 18px}.v-ok{width:22px;height:22px;flex:none;border-radius:7px;background:var(--notte);color:var(--giallo);display:grid;place-items:center;font-size:13px}
+.v-t{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:9px;background:var(--giallo);color:var(--notte);font-size:13px;font-weight:600;margin:2px 0}.v-t svg{width:17px;height:17px}.v-t.ok{background:var(--s3);font-weight:500}
 .v-el{width:100%;max-height:52dvh;border-radius:18px;background:var(--notte);display:block}
 .v-r{display:flex;flex-direction:column;gap:12px}.v-r label{font-weight:500}.v-r b{float:right;font-variant-numeric:tabular-nums}.v-r input{width:100%;height:34px;margin:0;accent-color:var(--notte)}
 @keyframes in-r{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
@@ -280,13 +285,24 @@ const SK=(()=>{
   function leadWeeks(text){let m=0;String(text||"").split("\n").forEach(l=>{const k=l.match(LEAD);if(k)m=Math.max(m,+(k[2]||k[1]))});return m}
   function hasWeeks(text){return MARK.test(String(text||""))||leadWeeks(text)>0}
 
-  // Settimane in cui la nota chiede un video. Nessuna settimana indicata = tutte.
+  // Settimane in cui la nota chiede un video. Nessuna settimana indicata = tutte (all:true).
+  // Legge "settimana 1, 2", "sett. 2 e 5", "S1 e S3", "1a e 3a settimana", "prima e ultima settimana", "dalla 2 alla 4", "ogni settimana".
+  const ORD={prima:1,seconda:2,terza:3,quarta:4,quinta:5,sesta:6,settima:7,ottava:8};
+  const ORDW="prima|seconda|terza|quarta|quinta|sesta|settima|ottava|penultima|ultima",JOIN="(?:\\s*(?:,|/|-|–|&|\\+|\\be\\b|\\bed\\b|\\bo\\b|\\bpoi\\b)\\s*)+(?:(?:alla|la|nella|anche)\\s+)?";
   function video(note,n){
-    const s=String(note||"").split(/(?<=[.!?])\s+|\n+/).find(x=>/video/i.test(x));
+    const L=String(note||"").replace(/\b(sett|set|sec|es|min|rep)\./gi,"$1").split(/(?<=[.!?])\s+|\n+/);
+    const ask=/\b(mand|invi|registr|film|fa[ir]|fammi|gir[ai]|riprend|vogli|serve)/i;
+    const s=L.find(x=>/video|\bfilma|\bregistra/i.test(x)&&!(!ask.test(x)&&(/https?:/i.test(x)||/\b(guarda|vedi|segui|come|nel|dal|del)\b[^.]{0,20}video/i.test(x))));
     if(!s)return null;
-    const tail=s.slice(s.search(/video/i));
-    const nums=/settiman|sett\./i.test(s)?[...tail.matchAll(/(\d+(?:[.,]\d+)?)(?!\s*(?:kg|rep|x|×|″|"|'|′|%|[.,]?\d))/gi)].map(m=>+m[1].replace(",",".")).filter(x=>Number.isInteger(x)&&x>=1&&x<=n):[];
-    return{weeks:nums.length?[...new Set(nums)]:Array.from({length:n},(_,i)=>i+1),text:s.trim()};
+    const txt=s.trim().replace(/\bsett (?=\d)/gi,x=>x.trim()+". "),all=Array.from({length:n},(_,i)=>i+1),W=new Set(),add=x=>{if(Number.isInteger(x)&&x>=1&&x<=n)W.add(x)};let m;
+    if(/\b(ogni|tutte le)\s+sett/i.test(s))return{weeks:all,text:txt,all:true};
+    if(m=s.match(/\bdalla?\s+(?:sett\w*\s*)?(\d)\s*(?:a|ª|°)?\s*(?:sett\w*\s*)?(?:alla?|fino alla)\s+(?:sett\w*\s*)?(\d)/i))for(let i=+m[1];i<=+m[2];i++)add(i);
+    const list=t=>{const r=t.match(/^\s*(\d)\s*[-–]\s*[SW]?(\d)\s*$/i);if(r&&+r[1]<+r[2]){for(let i=+r[1];i<=+r[2];i++)add(i)}else(t.match(/\d+/g)||[]).forEach(x=>add(+x))};
+    const N="\\d{1,2}(?:\\s?[aª°^])?(?![\\d.]*\\s*(?:kg|rep|serie|x|×|″|\"|'|′|%|min|sec)|\\d)";
+    for(const k of s.matchAll(new RegExp("(?:\\bsett(?:iman[ae])?|\\bweek|\\b[SW])\\s*(?:n\\s*)?("+N+"(?:"+JOIN+"(?:sett(?:iman[ae])?\\s*|[SW])?"+N+")*)","gi")))list(k[1].replace(/sett\w*|[SWaª°^]/gi,""));
+    for(const k of s.matchAll(new RegExp("("+N+"(?:"+JOIN+N+")*)\\s*sett(?:iman[ae])?\\b","gi")))list(k[1].replace(/[aª°^]/g,""));
+    for(const k of s.matchAll(new RegExp("\\b((?:"+ORDW+")(?:"+JOIN+"(?:"+ORDW+"))*)\\s+sett","gi")))(k[1].toLowerCase().match(new RegExp(ORDW,"g"))||[]).forEach(o=>add(o==="ultima"?n:o==="penultima"?n-1:ORD[o]));
+    return W.size?{weeks:[...W].sort((x,y)=>x-y),text:txt,all:W.size===n}:{weeks:all,text:txt,all:true};
   }
 
   // Riga della settimana w nella cella FEEDBACK
@@ -452,7 +468,7 @@ if(typeof module!=="undefined")module.exports=SK;
 </script>
 <script>
 const BACKEND="https://script.google.com/macros/s/AKfycbw3n7F9-MfjAbRasuj6DICyN_plOyC8MxJOcryWQ8uayT1CxiTFtDRiDg9gV7OdsUMv/exec";
-const BUILD="cf48298506";
+const BUILD="6e1be48e91";
 // Il telefono tiene in memoria la pagina per qualche minuto: se online c'è una versione nuova, ricarica una volta sola
 (async()=>{try{const r=await fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"});const m=(await r.text()).match(/const BUILD="([0-9a-f]{10})"/);
   if(m&&m[1]!==BUILD){const k="st_reload_"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}})();
@@ -736,6 +752,7 @@ async function tSave(){
   }catch(e){S.saving=false;S.err=e&&e.error?e.error:"Non sono riuscito a salvare. Controlla la connessione e riprova.";render()}
 }
 function tPrevUpd(){const p=$("#tprev");if(p)p.innerHTML="Nel foglio del coach arriva:<br><b>"+esc(tText(S.tidx))+"</b>";const ft=$("#foot");if(ft)ft.innerHTML=tFoot()}
+function vTag(it,i,w){const v=SK.video(it.note,S.dur);if(!v||!v.weeks.includes(w))return"";return vSent(i,w)?`<span class="v-t ok">✓ Video condiviso</span>`:w<S.cur?"":`<span class="v-t">${IC.vid}Manda il video</span>`}
 function vDay(){
   const D=days()[S.day],w=S.week;
   const weeks=Array.from({length:S.dur},(_,k)=>k+1).filter(n=>S.d.showFuture||n<=Math.max(1,S.cur));
@@ -759,7 +776,7 @@ function vDay(){
       const s=sent(S.day,i,w),sk=/^SALTATO/i.test(s),c=change(it,w);
       const sub=sk?s.replace(/^SALTATO\s*·?\s*/i,"Saltato · "):SK.doseFor(it.dose,w).split("\n").find(l=>l.trim())||"";
       const lf=!s&&w>=S.cur?lastFb(S.day,i,w):null;
-      return`<button class="it" data-a="open" data-i="${i}"><span class="n ${s?(sk?"skip":"done"):""}">${s?(sk?"–":"✓"):i+1}</span><span class="tx"><span class="nm">${esc(it.name)}${linksOf(it).length?`<span class="vi" title="Video">${IC.playS}</span>`:""}${c?`<span class="tag">${esc(c)}</span>`:""}</span><span class="ds">${esc(sub)}</span>${lf?`<span class="ls"><b>Sett. ${lf.k}:</b> ${esc(lf.s)}</span>`:""}</span>${IC.next}</button>`}).join("")}</div>
+      return`<button class="it" data-a="open" data-i="${i}"><span class="n ${s?(sk?"skip":"done"):""}">${s?(sk?"–":"✓"):i+1}</span><span class="tx"><span class="nm">${esc(it.name)}${linksOf(it).length?`<span class="vi" title="Video">${IC.playS}</span>`:""}${c?`<span class="tag">${esc(c)}</span>`:""}</span>${vTag(it,i,w)}<span class="ds">${esc(sub)}</span>${lf?`<span class="ls"><b>Sett. ${lf.k}:</b> ${esc(lf.s)}</span>`:""}</span>${IC.next}</button>`}).join("")}</div>
     ${FIRMA}
   </div><div class="foot">${btn}</div>`;
 }
@@ -768,6 +785,7 @@ function vEx(){
   const dose=splitRest(SK.doseFor(it.dose,w)),c=change(it,w),v=SK.video(it.note,S.dur),meth=SK.methodsIn(it.dose,S.P.methods);
   const ed=editable(w),f=ed?form(d,i,w):null,was=sent(d,i,w),lf=lastFb(d,i,w);
   const lastBox=lf?`<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><div class="lbl">LA VOLTA SCORSA · SETT. ${lf.k}</div><div class="quote">“${esc(lf.s)}”</div></div>`:"";
+  const askNow=ed&&v&&v.weeks.includes(w)&&!vSent();
   const G=SK.groupOf(it.name);
   let fb="";
   if(ed){
@@ -800,8 +818,9 @@ function vEx(){
     <div class="dose"><div class="t">${dose.body?linkify(dose.body):"—"}</div>
       ${dose.rest.length||meth.length?`<div class="pills">${dose.rest.map(r=>`<span class="pill">${IC.rest}${esc(r)}</span>`).join("")}${meth.map(m=>`<button class="gl ${S.gloss===m?"on":""}" data-a="gloss" data-v="${esc(m)}">${IC.q}${esc(m[0]+m.slice(1).toLowerCase())}</button>`).join("")}</div>`:""}
       ${S.gloss&&S.P.methods[S.gloss]?`<div class="gloss">${esc(S.P.methods[S.gloss])}</div>`:""}</div>
+    ${askNow?videoBox(v):""}
     ${ed?`<button class="tmb" data-a="timer"><span id="tm-live">${esc(timerLabel())}</span>${IC.next}</button>`:""}
-    ${v&&v.weeks.includes(w)?ed?videoBox(v):`<div class="video">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">MANDA VIDEO</div><div style="font-size:14px;line-height:1.4">${esc(v.text)}</div></div></div>`:""}
+    ${askNow?"":w<=Math.max(1,S.cur)?videoBox(v):v&&v.weeks.includes(w)?`<div class="video">${IC.vid}<div style="font-size:14px;line-height:1.4"><b>Qui ti chiederò un video.</b> ${esc(v.text)}</div></div>`:""}
     ${it.note?`<div class="fold"><button data-a="note"><span style="display:flex;align-items:center;gap:10px"><img class="av" src="serkis.jpg" alt="" width="32" height="32">Note del coach</span><span style="transform:rotate(${S.note?180:0}deg);display:flex">${IC.chev}</span></button>${S.note?`<div>${linkify(it.note)}</div>`:""}</div>`:""}
     ${fb}
   </div>
@@ -920,10 +939,16 @@ const V={file:null,url:"",a:0,b:0,len:0,out:null,busy:false,msg:"",note:"",cut:t
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
 const vKey=(i,w)=>"serkis-video:"+S.sh.id+":"+S.sh.tab+":"+S.day+":"+(i==null?S.idx:i)+":"+(w==null?S.week:w);
 function vSent(i,w){try{return!!localStorage.getItem(vKey(i,w))}catch(e){return false}}
+const vPick=(pri)=>`<div class="v-pick"><label class="btn vb ${pri?"pri":""}">Registra<input class="sr" type="file" accept="video/*" capture="environment" data-vid></label><label class="btn vb">Dalla galleria<input class="sr" type="file" accept="video/*" data-vid></label></div>`;
+const wkList=W=>W.length===1?"settimana "+W[0]:"settimane "+W.slice(0,-1).join(", ")+" e "+W[W.length-1];
+// chiesto questa settimana: riquadro giallo; già condiviso o non chiesto: riga discreta, sempre disponibile
 function videoBox(v){
-  const ok=vSent();
-  return`<div class="video" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:12px">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">${ok?"VIDEO CONDIVISO":"MANDA VIDEO"}</div><div style="font-size:14px;line-height:1.4">${esc(v.text)}</div></div></div>
-    <div style="display:flex;gap:8px"><label class="btn vb ${ok?"":"pri"}">${ok?"Rifai":"Registra"}<input class="sr" type="file" accept="video/*" capture="environment" data-vid></label><label class="btn vb">Dalla galleria<input class="sr" type="file" accept="video/*" data-vid></label></div></div>`;
+  const w=S.week,ask=v&&v.weeks.includes(w),ok=vSent();
+  if(ask&&!ok)return`<section class="v-ask" aria-label="Video da mandare"><div class="v-h">${IC.vid}<div><b>Manda il video</b><span>${esc(v.text)}</span></div></div>
+    ${v.all?`<div class="v-w">Ogni settimana</div>`:`<div class="v-ws" aria-label="Video chiesto alle ${wkList(v.weeks)}">${Array.from({length:S.dur},(_,i)=>i+1).map(n=>`<i class="${v.weeks.includes(n)?"y":""}${n===w?" n":""}">${v.weeks.includes(n)&&n!==w&&vSent(null,n)?"✓":n}</i>`).join("")}<span>${v.weeks.length>1?"Settimane con video":"Settimana con video"}</span></div>`}
+    ${vPick(true)}</section>`;
+  const sub=ok?"Tocca per mandarne un altro":v&&!ask?"Te lo chiedo alla "+(v.weeks.length>1?wkList(v.weeks).replace("settimane","settimana"):wkList(v.weeks)):"Se vuoi un parere sulla tecnica";
+  return`<div class="v-opt"><button class="tmb" data-a="v-open" aria-expanded="${!!S.vo}"><span class="v-l">${ok?`<span class="v-ok">✓</span>`:IC.vid}<span>${ok?"Video condiviso":"Manda un video"}<small>${sub}</small></span></span><span style="transform:rotate(${S.vo?180:0}deg);display:flex">${IC.chev}</span></button>${S.vo?vPick(false):""}</div>`;
 }
 function doseLines(){const it=item(S.day,S.idx);return SK.doseFor(it.dose,S.week).split("\n").map(x=>x.trim()).filter(Boolean)}
 function videoText(){return"*"+item(S.day,S.idx).name+"*\nSettimana "+S.week+" di "+S.dur+" · "+days()[S.day].label+"\n"+doseLines().join("\n")+"\n\nCom'è andata: "}
@@ -1009,14 +1034,14 @@ function vDone(){
     <div class="ok-ic">${IC.check}</div>
     <div><h1>${esc(D.label)} completato</h1><p class="sub">Settimana ${w}. Bel lavoro${S.g==="f"?", brava":""}.</p></div>
     <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px"><img class="av" src="serkis.jpg" alt="${COACH}" width="44" height="44"><div><div style="font-size:15px;font-weight:600">Feedback inviato a ${COACH}</div><div class="hint">Li legge prima di aggiornarti la scheda.</div></div></div>
-    ${missingVideos().length?`<div class="list"><div class="lbl">VIDEO ANCORA DA MANDARE</div>${missingVideos().map(([it,i])=>`<button class="it" data-a="open" data-i="${i}"><span class="tx"><span class="nm">${esc(it.name)}</span></span>${IC.next}</button>`).join("")}</div>`:""}
+    ${missingVideos().length?`<div class="v-ask"><div class="v-h">${IC.vid}<div><b>${missingVideos().length>1?"Mancano "+missingVideos().length+" video":"Manca un video"}</b><span>Tocca l'esercizio per mandarlo.</span></div></div>${missingVideos().map(([it,i])=>`<button class="it" data-a="open" data-i="${i}"><span class="tx"><span class="nm">${esc(it.name)}</span></span>${IC.next}</button>`).join("")}</div>`:""}
     <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">COSA HAI INVIATO</div>
       ${D.items.map((it,i)=>`<div class="sum"><b>${esc(it.name)}</b><span>${esc(sent(S.day,i,w)||"nessun feedback")}</span></div>`).join("")}</div>
   </div><div class="foot"><button class="btn" data-a="home">Torna alla scheda</button></div>`;
 }
 
 /* ---------- azioni ---------- */
-function go(i,dir){const back=dir==="back"||(S.screen==="ex"&&i<S.idx);S.idx=i;S.note=false;S.gloss=null;S.err=null;S.screen="ex";render();window.scrollTo(0,0);anim(".scroll",back?"in-l":"in-r")}
+function go(i,dir){const back=dir==="back"||(S.screen==="ex"&&i<S.idx);S.idx=i;S.vo=false;S.note=false;S.gloss=null;S.err=null;S.screen="ex";render();window.scrollTo(0,0);anim(".scroll",back?"in-l":"in-r")}
 async function save(){
   const d=S.day,i=S.idx,w=S.week,it=item(d,i),f=form(d,i,w),D=days()[d];
   if(!canSave(f)||S.saving)return;
@@ -1040,6 +1065,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   const f=()=>form(S.day,S.idx,S.week);
   if(a==="timer"||a.startsWith("tm-")){timerAct(a,b);return}
+  if(a==="v-open"){S.vo=!S.vo;render();return}
   if(a.startsWith("v-")){videoAct(a);return}
   const tgt=x=>x.dataset.p!=null&&f().parts?f().parts[+x.dataset.p]:f();
   switch(a){

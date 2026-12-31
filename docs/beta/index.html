@@ -1356,13 +1356,24 @@ const SK=(()=>{
   function leadWeeks(text){let m=0;String(text||"").split("\n").forEach(l=>{const k=l.match(LEAD);if(k)m=Math.max(m,+(k[2]||k[1]))});return m}
   function hasWeeks(text){return MARK.test(String(text||""))||leadWeeks(text)>0}
 
-  // Settimane in cui la nota chiede un video. Nessuna settimana indicata = tutte.
+  // Settimane in cui la nota chiede un video. Nessuna settimana indicata = tutte (all:true).
+  // Legge "settimana 1, 2", "sett. 2 e 5", "S1 e S3", "1a e 3a settimana", "prima e ultima settimana", "dalla 2 alla 4", "ogni settimana".
+  const ORD={prima:1,seconda:2,terza:3,quarta:4,quinta:5,sesta:6,settima:7,ottava:8};
+  const ORDW="prima|seconda|terza|quarta|quinta|sesta|settima|ottava|penultima|ultima",JOIN="(?:\\s*(?:,|/|-|–|&|\\+|\\be\\b|\\bed\\b|\\bo\\b|\\bpoi\\b)\\s*)+(?:(?:alla|la|nella|anche)\\s+)?";
   function video(note,n){
-    const s=String(note||"").split(/(?<=[.!?])\s+|\n+/).find(x=>/video/i.test(x));
+    const L=String(note||"").replace(/\b(sett|set|sec|es|min|rep)\./gi,"$1").split(/(?<=[.!?])\s+|\n+/);
+    const ask=/\b(mand|invi|registr|film|fa[ir]|fammi|gir[ai]|riprend|vogli|serve)/i;
+    const s=L.find(x=>/video|\bfilma|\bregistra/i.test(x)&&!(!ask.test(x)&&(/https?:/i.test(x)||/\b(guarda|vedi|segui|come|nel|dal|del)\b[^.]{0,20}video/i.test(x))));
     if(!s)return null;
-    const tail=s.slice(s.search(/video/i));
-    const nums=/settiman|sett\./i.test(s)?[...tail.matchAll(/(\d+(?:[.,]\d+)?)(?!\s*(?:kg|rep|x|×|″|"|'|′|%|[.,]?\d))/gi)].map(m=>+m[1].replace(",",".")).filter(x=>Number.isInteger(x)&&x>=1&&x<=n):[];
-    return{weeks:nums.length?[...new Set(nums)]:Array.from({length:n},(_,i)=>i+1),text:s.trim()};
+    const txt=s.trim().replace(/\bsett (?=\d)/gi,x=>x.trim()+". "),all=Array.from({length:n},(_,i)=>i+1),W=new Set(),add=x=>{if(Number.isInteger(x)&&x>=1&&x<=n)W.add(x)};let m;
+    if(/\b(ogni|tutte le)\s+sett/i.test(s))return{weeks:all,text:txt,all:true};
+    if(m=s.match(/\bdalla?\s+(?:sett\w*\s*)?(\d)\s*(?:a|ª|°)?\s*(?:sett\w*\s*)?(?:alla?|fino alla)\s+(?:sett\w*\s*)?(\d)/i))for(let i=+m[1];i<=+m[2];i++)add(i);
+    const list=t=>{const r=t.match(/^\s*(\d)\s*[-–]\s*[SW]?(\d)\s*$/i);if(r&&+r[1]<+r[2]){for(let i=+r[1];i<=+r[2];i++)add(i)}else(t.match(/\d+/g)||[]).forEach(x=>add(+x))};
+    const N="\\d{1,2}(?:\\s?[aª°^])?(?![\\d.]*\\s*(?:kg|rep|serie|x|×|″|\"|'|′|%|min|sec)|\\d)";
+    for(const k of s.matchAll(new RegExp("(?:\\bsett(?:iman[ae])?|\\bweek|\\b[SW])\\s*(?:n\\s*)?("+N+"(?:"+JOIN+"(?:sett(?:iman[ae])?\\s*|[SW])?"+N+")*)","gi")))list(k[1].replace(/sett\w*|[SWaª°^]/gi,""));
+    for(const k of s.matchAll(new RegExp("("+N+"(?:"+JOIN+N+")*)\\s*sett(?:iman[ae])?\\b","gi")))list(k[1].replace(/[aª°^]/g,""));
+    for(const k of s.matchAll(new RegExp("\\b((?:"+ORDW+")(?:"+JOIN+"(?:"+ORDW+"))*)\\s+sett","gi")))(k[1].toLowerCase().match(new RegExp(ORDW,"g"))||[]).forEach(o=>add(o==="ultima"?n:o==="penultima"?n-1:ORD[o]));
+    return W.size?{weeks:[...W].sort((x,y)=>x-y),text:txt,all:W.size===n}:{weeks:all,text:txt,all:true};
   }
 
   // Riga della settimana w nella cella FEEDBACK
@@ -1527,7 +1538,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.10.1";
+const VERSION="3.11";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
