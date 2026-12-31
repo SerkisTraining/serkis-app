@@ -78,6 +78,8 @@ const SK=(()=>{
     for(const k of s.matchAll(new RegExp("(?:\\bsett(?:iman[ae])?|\\bweek|\\b[SW])\\s*(?:n\\s*)?("+N+"(?:"+JOIN+"(?:sett(?:iman[ae])?\\s*|[SW])?"+N+")*)","gi")))list(k[1].replace(/sett\w*|[SWaª°^]/gi,""));
     for(const k of s.matchAll(new RegExp("("+N+"(?:"+JOIN+N+")*)\\s*sett(?:iman[ae])?\\b","gi")))list(k[1].replace(/[aª°^]/g,""));
     for(const k of s.matchAll(new RegExp("\\b((?:"+ORDW+")(?:"+JOIN+"(?:"+ORDW+"))*)\\s+sett","gi")))(k[1].toLowerCase().match(new RegExp(ORDW,"g"))||[]).forEach(o=>add(o==="ultima"?n:o==="penultima"?n-1:ORD[o]));
+    // "Se hai dubbi mandami un video", "Quando chiudi le serie, mandami il video": non è una richiesta fissa
+    if(!W.size&&/^\s*(se|quando|qualora|nel caso)\b/i.test(s))return{weeks:[],text:txt,all:false,cond:true};
     return W.size?{weeks:[...W].sort((x,y)=>x-y),text:txt,all:W.size===n}:{weeks:all,text:txt,all:true};
   }
 

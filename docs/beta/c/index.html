@@ -302,6 +302,8 @@ const SK=(()=>{
     for(const k of s.matchAll(new RegExp("(?:\\bsett(?:iman[ae])?|\\bweek|\\b[SW])\\s*(?:n\\s*)?("+N+"(?:"+JOIN+"(?:sett(?:iman[ae])?\\s*|[SW])?"+N+")*)","gi")))list(k[1].replace(/sett\w*|[SWaª°^]/gi,""));
     for(const k of s.matchAll(new RegExp("("+N+"(?:"+JOIN+N+")*)\\s*sett(?:iman[ae])?\\b","gi")))list(k[1].replace(/[aª°^]/g,""));
     for(const k of s.matchAll(new RegExp("\\b((?:"+ORDW+")(?:"+JOIN+"(?:"+ORDW+"))*)\\s+sett","gi")))(k[1].toLowerCase().match(new RegExp(ORDW,"g"))||[]).forEach(o=>add(o==="ultima"?n:o==="penultima"?n-1:ORD[o]));
+    // "Se hai dubbi mandami un video", "Quando chiudi le serie, mandami il video": non è una richiesta fissa
+    if(!W.size&&/^\s*(se|quando|qualora|nel caso)\b/i.test(s))return{weeks:[],text:txt,all:false,cond:true};
     return W.size?{weeks:[...W].sort((x,y)=>x-y),text:txt,all:W.size===n}:{weeks:all,text:txt,all:true};
   }
 
@@ -468,7 +470,7 @@ if(typeof module!=="undefined")module.exports=SK;
 </script>
 <script>
 const BACKEND="https://script.google.com/macros/s/AKfycbw3n7F9-MfjAbRasuj6DICyN_plOyC8MxJOcryWQ8uayT1CxiTFtDRiDg9gV7OdsUMv/exec";
-const BUILD="6e1be48e91";
+const BUILD="2c26ae6e0a";
 // Il telefono tiene in memoria la pagina per qualche minuto: se online c'è una versione nuova, ricarica una volta sola
 (async()=>{try{const r=await fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"});const m=(await r.text()).match(/const BUILD="([0-9a-f]{10})"/);
   if(m&&m[1]!==BUILD){const k="st_reload_"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}})();
@@ -752,7 +754,7 @@ async function tSave(){
   }catch(e){S.saving=false;S.err=e&&e.error?e.error:"Non sono riuscito a salvare. Controlla la connessione e riprova.";render()}
 }
 function tPrevUpd(){const p=$("#tprev");if(p)p.innerHTML="Nel foglio del coach arriva:<br><b>"+esc(tText(S.tidx))+"</b>";const ft=$("#foot");if(ft)ft.innerHTML=tFoot()}
-function vTag(it,i,w){const v=SK.video(it.note,S.dur);if(!v||!v.weeks.includes(w))return"";return vSent(i,w)?`<span class="v-t ok">✓ Video condiviso</span>`:w<S.cur?"":`<span class="v-t">${IC.vid}Manda il video</span>`}
+function vTag(it,i,w){const v=SK.video(it.note,S.dur);if(!v||!v.weeks.includes(w))return"";return vSent(i,w)?`<span class="v-t ok">✓ Video condiviso</span>`:w<S.cur||/^SALTATO/i.test(sent(S.day,i,w)||"")?"":`<span class="v-t">${IC.vid}Manda il video</span>`}
 function vDay(){
   const D=days()[S.day],w=S.week;
   const weeks=Array.from({length:S.dur},(_,k)=>k+1).filter(n=>S.d.showFuture||n<=Math.max(1,S.cur));
@@ -785,7 +787,7 @@ function vEx(){
   const dose=splitRest(SK.doseFor(it.dose,w)),c=change(it,w),v=SK.video(it.note,S.dur),meth=SK.methodsIn(it.dose,S.P.methods);
   const ed=editable(w),f=ed?form(d,i,w):null,was=sent(d,i,w),lf=lastFb(d,i,w);
   const lastBox=lf?`<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><div class="lbl">LA VOLTA SCORSA · SETT. ${lf.k}</div><div class="quote">“${esc(lf.s)}”</div></div>`:"";
-  const askNow=ed&&v&&v.weeks.includes(w)&&!vSent();
+  const askNow=ed&&v&&v.weeks.includes(w)&&!vSent()&&!(f&&f.skip);
   const G=SK.groupOf(it.name);
   let fb="";
   if(ed){
@@ -837,17 +839,39 @@ function foot(){
 /* ---------- contaserie e timer ---------- */
 const K={key:"",mode:"rest",n:0,sets:4,rest:120,every:60,rounds:10,total:600,run:null,tick:0,beep:0};
 const mmss=s=>Math.floor(Math.max(0,s)/60)+":"+String(Math.max(0,s)%60).padStart(2,"0");
-// legge serie, recupero, EMOM e AMRAP da quello che c'è scritto in scheda
+// legge serie, recupero, EMOM e AMRAP da quello che c'è scritto in scheda (casi veri in tools/test_timer.js)
+const QS="(?:\"|″|s\\b|sec)",QM="(?:'|′|min\\b)";
+// primo tempo scritto: "1'30\"/2'" = 90, "45\"/1'" = 45, "1:30" = 90, "Rest 2" = 2 minuti
+function readTime(x){
+  const c=x.match(/^[^\d]{0,14}(\d):(\d\d)/);if(c)return +c[1]*60+ +c[2];
+  const m=x.match(new RegExp("(\\d{1,3})\\s*(?:[-–/]\\s*\\d{1,3}\\s*)?(?:("+QM+")\\s*(\\d{1,2})?|"+QS+")","i"));
+  if(m)return m[2]?+m[1]*60+(+m[3]||0):+m[1];
+  const n=x.match(/^[^\d]{0,4}(\d{1,3})\s*$/);return n?(+n[1]<=10?+n[1]*60:+n[1]):0;
+}
 function readTiming(t){
-  t=String(t||"").replace(/[’´`]/g,"'").replace(/''/g,'"');const o={};let m;
-  if(m=t.match(/\bE\s?(\d+(?:[.,]\d+)?)?\s*(["″]|'|′|sec|min)?\s*(\d{1,2})?\s*["″]?\s*MOM\b\s*:?\s*(\d{1,2})?\s*(?:'|′|min)?/i)){
-    let e=m[1]?parseFloat(m[1].replace(",",".")):1;e=/["″]|sec/i.test(m[2]||"")||(!m[2]&&e>=20)?e:e*60+(m[3]?+m[3]:0);
-    o.mode="emom";o.every=Math.max(10,Math.round(e));const tot=m[4]?+m[4]:(+((t.match(/(\d{1,2})\s*(?:'|′|min)/)||[])[1])||10);o.rounds=Math.max(1,Math.round(tot*60/o.every))}
-  else if(m=t.match(/\bAMRAP\b[^\d\n]{0,6}(\d{1,2})|(\d{1,2})\s*(?:'|′|min)\s*(?:di\s*)?AMRAP/i)){o.mode="time";o.total=+(m[1]||m[2])*60}
-  if(m=t.match(/(\d{1,2})\s*(?:set|serie)?\s*[x×]\s*\(?\d/i)){if(+m[1]>=1&&+m[1]<=20)o.sets=+m[1]}
-  const r=t.match(/\b(?:rest|rec(?:upero|\.)?)\b[^\d\n]{0,12}([^\n]{1,18})/i);
-  if(r){const a=r[1].match(/(\d+)\s*(?:[-–\/]\s*\d+\s*)?(?:'|′|min)\s*(\d{1,2})?/i),b=r[1].match(/(\d+)\s*(?:[-–\/]\s*\d+\s*)?(?:"|″|s)/i),c=r[1].match(/^\s*(\d):(\d\d)/);
-    if(c)o.rest=+c[1]*60+ +c[2];else if(a)o.rest=+a[1]*60+(+a[2]||0);else if(b)o.rest=+b[1]}
+  t=String(t||"").replace(/[’´`]/g,"'").replace(/''|[“”]/g,'"').replace(/│/g," ");const o={},L=t.split("\n").map(x=>x.trim()).filter(Boolean);let m,at=-1;
+  const E=[...t.matchAll(/\bE\s?(\d+(?:[.,]\d+)?)?\s*(["″]|'|′|sec|min)?\s*(\d{1,2})?\s*["″]?\s*MOM\b[\s:]*(?:x\s*)?(?:(\d{1,2})(?:\s*(?:'|′|min)?\s*[-–\/]\s*(\d{1,2}))?\s*(?:'|′|min)?)?/gi)],e=E.find(x=>x[4])||E.find(x=>x[1])||E[0];
+  const og=t.match(/\bogni\s+([^\n×x]{1,8}?)\s*[x×]\s*(\d{1,2})\s*(?:serie|set|giri)/i);
+  if(e){
+    let v=e[1]?parseFloat(e[1].replace(",",".")):1;v=/["″]|sec/i.test(e[2]||"")||(!e[2]&&v>=20)?v:v*60+(+e[3]||0);
+    const tot=Math.max(+e[4]||0,+e[5]||0)||+((t.match(/(\d{1,2})\s*(?:'|′|min)/)||[])[1])||10;
+    o.mode="emom";at=E[0].index;o.every=Math.max(10,Math.round(v));o.rounds=Math.max(1,Math.round(tot*60/o.every));
+  }else if(og&&readTime(og[1])){o.mode="emom";at=og.index;o.every=readTime(og[1]);o.rounds=+og[2]}
+  else if(m=t.match(/\bAMRAP\b[^\d\n]{0,6}(\d{1,2})(?:\s*(?:'|′|min)?\s*[-–\/]\s*(\d{1,2}))?|(\d{1,2})\s*(?:'|′|min)\s*(?:di\s*)?AMRAP/i)){o.mode="time";at=m.index;o.total=Math.max(+m[1]||0,+m[2]||0,+m[3]||0)*60}
+  // recupero: prima le righe che iniziano con "Rest", poi quelli dentro la riga, poi "10\" di rest"
+  const RE=/\b(?:rest|rec(?:upero|\.)?)\b(?![-\s]*pause)([^\n]{1,24})/i,line=L.filter(x=>/^(?:rest|rec(?:upero|\.)?)\b(?![-\s]*pause)/i.test(x)),inner=/tra\s+(?:le\s+)?(?:rep|ripetizioni|gli\s+esercizi|esercizi)/i;
+  const pick=line.find(x=>!inner.test(x)&&RE.test(x)&&readTime(x.match(RE)[1]))||line.find(x=>RE.test(x)&&readTime(x.match(RE)[1]))||L.filter(x=>RE.test(x)&&readTime(x.match(RE)[1])).pop();
+  if(pick)o.rest=readTime(pick.match(RE)[1]);
+  else if(m=t.match(/(\d{1,3})\s*(?:"|″|sec)\s*(?:di\s*)?(?:rest|recupero)\b/i))o.rest=+m[1];
+  if(o.rest)o.rest=Math.max(5,Math.min(900,o.rest));else delete o.rest;
+  // serie: "4×6", "4×4 + 1×8" = 5, "8-9-8-9" = 4, "x 3 giri" = 3; con un intervallo ("3/4 x") vale il numero più alto
+  const SR=/(\d{1,2})\s*(?:set|serie)?\s*[x×]\s*(?:\(|max|\d)/gi,cnt=x=>[...x.matchAll(SR)].map(k=>+k[1]).filter(n=>n>=1&&n<=20),rows=L.map(cnt).filter(x=>x.length);
+  const giri=t.match(/(\d{1,2})\s*(?:giri|round)\b/i),wave=L.find(x=>/^\d{1,2}(?:\s*[-–]\s*\d{1,2}){2,}(?:\s*(?:rep|@|\+).*)?$/i.test(x));
+  const sum=x=>x.reduce((p,q)=>p+q,0);
+  if(giri)o.sets=+giri[1];else if(rows.length)o.sets=/top\s*set|back\s*-?\s*off/i.test(t)?sum(rows.map(sum)):sum(rows[0]);else if(wave)o.sets=wave.match(/^\d{1,2}(?:\s*[-–]\s*\d{1,2})+/)[0].split(/[-–]/).length;
+  if(o.sets&&(o.sets<1||o.sets>20))delete o.sets;
+  // prima le serie, poi un EMOM o un AMRAP finale: si parte dal contaserie
+  if(o.mode&&o.rest&&o.sets&&at>t.search(/\b(?:rest|recupero)\b/i)&&at>t.search(/\d\s*(?:set|serie)?\s*[x×]/i))o.mode="rest";
   return o;
 }
 function openTimer(){
@@ -943,11 +967,11 @@ const vPick=(pri)=>`<div class="v-pick"><label class="btn vb ${pri?"pri":""}">Re
 const wkList=W=>W.length===1?"settimana "+W[0]:"settimane "+W.slice(0,-1).join(", ")+" e "+W[W.length-1];
 // chiesto questa settimana: riquadro giallo; già condiviso o non chiesto: riga discreta, sempre disponibile
 function videoBox(v){
-  const w=S.week,ask=v&&v.weeks.includes(w),ok=vSent();
-  if(ask&&!ok)return`<section class="v-ask" aria-label="Video da mandare"><div class="v-h">${IC.vid}<div><b>Manda il video</b><span>${esc(v.text)}</span></div></div>
+  const w=S.week,sk=S.forms[fkey(S.day,S.idx,w)]&&S.forms[fkey(S.day,S.idx,w)].skip,ask=v&&v.weeks.includes(w),ok=vSent();
+  if(ask&&!ok&&!sk&&editable(w))return`<section class="v-ask" aria-label="Video da mandare"><div class="v-h">${IC.vid}<div><b>Manda il video</b><span>${esc(v.text)}</span></div></div>
     ${v.all?`<div class="v-w">Ogni settimana</div>`:`<div class="v-ws" aria-label="Video chiesto alle ${wkList(v.weeks)}">${Array.from({length:S.dur},(_,i)=>i+1).map(n=>`<i class="${v.weeks.includes(n)?"y":""}${n===w?" n":""}">${v.weeks.includes(n)&&n!==w&&vSent(null,n)?"✓":n}</i>`).join("")}<span>${v.weeks.length>1?"Settimane con video":"Settimana con video"}</span></div>`}
     ${vPick(true)}</section>`;
-  const sub=ok?"Tocca per mandarne un altro":v&&!ask?"Te lo chiedo alla "+(v.weeks.length>1?wkList(v.weeks).replace("settimane","settimana"):wkList(v.weeks)):"Se vuoi un parere sulla tecnica";
+  const sub=ok?"Tocca per mandarne un altro":v&&v.cond?esc(v.text):v&&!ask?"Te lo chiedo alla "+(v.weeks.length>1?wkList(v.weeks).replace("settimane","settimana"):wkList(v.weeks)):"Se vuoi un parere sulla tecnica";
   return`<div class="v-opt"><button class="tmb" data-a="v-open" aria-expanded="${!!S.vo}"><span class="v-l">${ok?`<span class="v-ok">✓</span>`:IC.vid}<span>${ok?"Video condiviso":"Manda un video"}<small>${sub}</small></span></span><span style="transform:rotate(${S.vo?180:0}deg);display:flex">${IC.chev}</span></button>${S.vo?vPick(false):""}</div>`;
 }
 function doseLines(){const it=item(S.day,S.idx);return SK.doseFor(it.dose,S.week).split("\n").map(x=>x.trim()).filter(Boolean)}
@@ -1004,7 +1028,8 @@ async function makeVideo(){
     V.job=job;job.onProgress=x=>{const i=$("#v-p i"),t=$("#v-pt");if(i)i.style.width=Math.round(x*100)+"%";if(t)t.textContent="Preparo il video… "+Math.round(x*100)+"%"};
     await job.execute();out=new Blob([target.buffer],{type:"video/mp4"});if(out.size<2000)throw new Error("vuoto");
   }catch(e){out=null;V.err=String(e&&e.message||e)}
-  if(V.file!==src||S.screen!=="video"){V.busy=false;return}
+  if(V.file!==src)return; // nel frattempo ha scelto un altro video
+  if(S.screen!=="video"){V.busy=false;return}
   V.job=null;V.busy=false;const nm=item(S.day,S.idx).name.normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"video";
   if(out){V.out=new File([out],nm+"-sett-"+S.week+".mp4",{type:"video/mp4"});V.note=""}
   else{V.out=src;V.note="Questo telefono non riesce a tagliare il video: lo mandi intero. Lo schema è nel messaggio."}

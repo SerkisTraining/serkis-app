@@ -1479,7 +1479,7 @@ function planCard(a,x,P){
   const st=ed?ed.start:x.st,wks=ed?ed.weeks:x.weeks,end=st&&wks?addDays(st,wks*7-1):null,fut=x.st&&x.st>today(),W=!fut?weekInfo(x.st,x.weeks):null;
   const minW=isCur&&!fut?Math.max(1,Math.min(W&&W.week||1,x.weeks||1)):1;
   const running=isCur&&!fut,wk0=W?Math.min(W.week,x.weeks||W.week):0;
-  let h=`<section class="pc"><h3>${running?"Scheda in corso":"Prossima scheda"}</h3><p>${running?(wk0?`Settimana <b>${wk0} di ${x.weeks||"?"}</b>`:"Data da definire")+(end?", finisce il "+fd(end):""):st?`Parte il <b>${fd(st)}</b>${wks?", "+wks+" settimane":""}`:"Data da definire"}</p>`;
+  let h=`<section class="pc"><h3>${running?"Scheda in corso":"Prossima scheda"}</h3><p>${running?(wk0?`Settimana <b>${wk0} di ${x.weeks||"?"}</b>`:"Data da definire")+(end?(end<today()?", finita il ":", finisce il ")+fd(end):""):st?`Parte il <b>${fd(st)}</b>${wks?", "+wks+" settimane":""}`:"Data da definire"}</p>`;
   const sheetL=`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">Apri il foglio${x.name&&!x.loose?" ("+esc(x.name)+")":""}</a>`;
   if(can){
     if(running&&!ed)h+=`<button class="btn wide" type="button" data-pl="d+" data-gid="${x.gid}" ${busy}>Rimanda di una settimana</button>`;
