@@ -142,6 +142,15 @@ label.f{font-size:16px;font-weight:600}
 .prev{padding:12px 14px;border-radius:14px;border:1px dashed var(--line2);font-size:13px;color:var(--mut);line-height:1.45}
 .prev b{color:var(--ink2);font-weight:600}
 .it .ds.res{color:var(--grafite);font-weight:600}
+.tabs.t3{grid-template-columns:repeat(3,1fr)}
+.tm{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 0;font-size:17px;color:var(--ink2)}.tm strong{font-family:var(--f-d);font-size:104px;line-height:1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.tm-n{display:flex;flex-wrap:wrap;gap:8px}.tm-n i{flex:1 1 44px;max-width:90px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:600;background:var(--s2);border:1px solid var(--line);color:var(--mut)}.tm-n i.d{background:var(--giallo);border-color:var(--giallo);color:var(--ink)}.tm-n i.c{border-color:var(--ink);color:var(--ink)}
+.tm-l{border-radius:18px;background:var(--s2);padding:4px 14px}.tm-s{display:flex;align-items:center;gap:10px;padding:8px 0}.tm-s+.tm-s{border-top:1px solid var(--line)}.tm-s span{flex:1;font-weight:500}.tm-s b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;font-size:17px}.tm-s .btn{flex:none;width:46px;height:46px;font-size:20px;background:var(--bg)}
+.lnkb{align-self:center;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.tmb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 18px;border-radius:16px;border:1px solid var(--line2);background:var(--bg);font-size:16px;font-weight:600;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+.vb{display:flex;align-items:center;justify-content:center;height:48px;font-size:15px;background:var(--bg);cursor:pointer}.vb.pri{background:var(--y)}.vb:focus-within{outline:2px solid var(--giallo);outline-offset:2px}
+.v-el{width:100%;max-height:52dvh;border-radius:18px;background:var(--notte);display:block}
+.v-r{display:flex;flex-direction:column;gap:12px}.v-r label{font-weight:500}.v-r b{float:right;font-variant-numeric:tabular-nums}.v-r input{width:100%;height:34px;margin:0;accent-color:var(--notte)}
 @keyframes in-r{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes in-l{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes in-u{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -442,7 +451,7 @@ if(typeof module!=="undefined")module.exports=SK;
 </script>
 <script>
 const BACKEND="https://script.google.com/macros/s/AKfycbw3n7F9-MfjAbRasuj6DICyN_plOyC8MxJOcryWQ8uayT1CxiTFtDRiDg9gV7OdsUMv/exec";
-const BUILD="76c79fc76a";
+const BUILD="b7957c059f";
 // Il telefono tiene in memoria la pagina per qualche minuto: se online c'è una versione nuova, ricarica una volta sola
 (async()=>{try{const r=await fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"});const m=(await r.text()).match(/const BUILD="([0-9a-f]{10})"/);
   if(m&&m[1]!==BUILD){const k="st_reload_"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}})();
@@ -615,6 +624,8 @@ function render(){
   else if(S.screen==="day")a.innerHTML=vDay();
   else if(S.screen==="ex")a.innerHTML=vEx();
   else if(S.screen==="done")a.innerHTML=vDone();
+  else if(S.screen==="timer")a.innerHTML=vTimer();
+  else if(S.screen==="video"){a.innerHTML=vVideo();bindVideo()}
   else if(S.screen==="tday")a.innerHTML=tDay();
   else if(S.screen==="tex")a.innerHTML=tEx();
   else if(S.screen==="tdone")a.innerHTML=tDone();
@@ -788,7 +799,8 @@ function vEx(){
     <div class="dose"><div class="t">${dose.body?linkify(dose.body):"—"}</div>
       ${dose.rest.length||meth.length?`<div class="pills">${dose.rest.map(r=>`<span class="pill">${IC.rest}${esc(r)}</span>`).join("")}${meth.map(m=>`<button class="gl ${S.gloss===m?"on":""}" data-a="gloss" data-v="${esc(m)}">${IC.q}${esc(m[0]+m.slice(1).toLowerCase())}</button>`).join("")}</div>`:""}
       ${S.gloss&&S.P.methods[S.gloss]?`<div class="gloss">${esc(S.P.methods[S.gloss])}</div>`:""}</div>
-    ${v&&v.weeks.includes(w)?`<div class="video">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">MANDA VIDEO</div><div style="font-size:14px;line-height:1.4">${esc(v.text)}</div></div></div>`:""}
+    ${ed?`<button class="tmb" data-a="timer"><span id="tm-live">${esc(timerLabel())}</span>${IC.next}</button>`:""}
+    ${v&&v.weeks.includes(w)?ed?videoBox(v):`<div class="video">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">MANDA VIDEO</div><div style="font-size:14px;line-height:1.4">${esc(v.text)}</div></div></div>`:""}
     ${it.note?`<div class="fold"><button data-a="note"><span style="display:flex;align-items:center;gap:10px"><img class="av" src="serkis.jpg" alt="" width="32" height="32">Note del coach</span><span style="transform:rotate(${S.note?180:0}deg);display:flex">${IC.chev}</span></button>${S.note?`<div>${linkify(it.note)}</div>`:""}</div>`:""}
     ${fb}
   </div>
@@ -802,12 +814,182 @@ function foot(){
   const lbl=S.saving?"Salvo…":ok?(last?"Salva e chiudi la giornata":"Salva e avanti"):(f.skip?"Scrivi perché l'hai saltato":(f.parts?f.parts.every(p=>p.skip?!!(p.why&&p.why.trim()):p.rpe&&p.tec):f.rpe&&f.tec)&&f.part?"Scegli cosa ti ha fermato":f.parts?"Completa ogni esercizio (o segna il motivo se saltato)":"Scegli fatica e tecnica");
   return prev+`<button class="btn ${ok?"pri":"off"}" data-a="save" ${ok&&!S.saving?"":"aria-disabled=\"true\""}>${lbl}</button>`;
 }
+/* ---------- contaserie e timer ---------- */
+const K={key:"",mode:"rest",n:0,sets:4,rest:120,every:60,rounds:10,total:600,run:null,tick:0,beep:0};
+const mmss=s=>Math.floor(Math.max(0,s)/60)+":"+String(Math.max(0,s)%60).padStart(2,"0");
+// legge serie, recupero, EMOM e AMRAP da quello che c'è scritto in scheda
+function readTiming(t){
+  t=String(t||"").replace(/[’´`]/g,"'").replace(/''/g,'"');const o={};let m;
+  if(m=t.match(/\bE\s?(\d+(?:[.,]\d+)?)?\s*(["″]|'|′|sec|min)?\s*(\d{1,2})?\s*["″]?\s*MOM\b\s*:?\s*(\d{1,2})?\s*(?:'|′|min)?/i)){
+    let e=m[1]?parseFloat(m[1].replace(",",".")):1;e=/["″]|sec/i.test(m[2]||"")||(!m[2]&&e>=20)?e:e*60+(m[3]?+m[3]:0);
+    o.mode="emom";o.every=Math.max(10,Math.round(e));const tot=m[4]?+m[4]:(+((t.match(/(\d{1,2})\s*(?:'|′|min)/)||[])[1])||10);o.rounds=Math.max(1,Math.round(tot*60/o.every))}
+  else if(m=t.match(/\bAMRAP\b[^\d\n]{0,6}(\d{1,2})|(\d{1,2})\s*(?:'|′|min)\s*(?:di\s*)?AMRAP/i)){o.mode="time";o.total=+(m[1]||m[2])*60}
+  if(m=t.match(/(\d{1,2})\s*(?:set|serie)?\s*[x×]\s*\(?\d/i)){if(+m[1]>=1&&+m[1]<=20)o.sets=+m[1]}
+  const r=t.match(/\b(?:rest|rec(?:upero|\.)?)\b[^\d\n]{0,12}([^\n]{1,18})/i);
+  if(r){const a=r[1].match(/(\d+)\s*(?:[-–\/]\s*\d+\s*)?(?:'|′|min)\s*(\d{1,2})?/i),b=r[1].match(/(\d+)\s*(?:[-–\/]\s*\d+\s*)?(?:"|″|s)/i),c=r[1].match(/^\s*(\d):(\d\d)/);
+    if(c)o.rest=+c[1]*60+ +c[2];else if(a)o.rest=+a[1]*60+(+a[2]||0);else if(b)o.rest=+b[1]}
+  return o;
+}
+function openTimer(){
+  const it=item(S.day,S.idx),k=S.sh.id+S.sh.tab+S.day+":"+S.idx+":"+S.week;
+  if(K.key!==k){stopRun();Object.assign(K,{key:k,mode:"rest",n:0,sets:4,rest:120,every:60,rounds:10,total:600},readTiming(SK.doseFor(it.dose,S.week)+"\n"+(/\b(rest|recuper|emom|amrap)/i.test(SK.doseFor(it.dose,S.week))?"":it.note||"")))}
+  S.screen="timer";render();window.scrollTo(0,0);anim(".scroll","in-r");
+}
+let AC=null;
+function sound(f,d){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function wakeSound(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+let WL=null;
+async function awake(on){try{if(on&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&K.run&&!K.run.left)awake(true)});
+function startRun(type,secs){wakeSound();K.run={type,t0:Date.now(),secs,left:null};K.beep=-1;clearInterval(K.tick);K.tick=setInterval(onTick,200);awake(true)}
+function stopRun(){K.run=null;clearInterval(K.tick);awake(false)}
+const gone=()=>K.run?K.run.left!=null?K.run.secs-K.run.left:(Date.now()-K.run.t0)/1000:0;
+function view(){ // cosa mostra il cronometro adesso
+  const g=gone(),r=K.run;
+  if(!r)return null;
+  if(r.type==="emom"){const i=Math.min(K.rounds,Math.floor(g/K.every)+1);return{left:Math.ceil(K.every-(g-(i-1)*K.every)),i,end:g>=r.secs}}
+  return{left:Math.ceil(r.secs-g),end:g>=r.secs};
+}
+function onTick(){
+  const v=view();if(!v)return;
+  if(v.end){const e=K.run.type;stopRun();sound(1175,.7);if(navigator.vibrate)navigator.vibrate([200,100,200]);if(e==="emom")K.done=true;paintTimer(true);return}
+  const id=(v.i||0)*1000+v.left;
+  if(id!==K.beep){if(v.left<=3&&v.left>0)sound(660,.12);else if(K.run.type==="emom"&&v.left===K.every&&K.beep>=0){sound(1175,.5);if(navigator.vibrate)navigator.vibrate(200)}K.beep=id;paintTimer()}
+}
+function paintTimer(full){
+  if(S.screen==="timer"){if(full){render();return}const v=view(),b=$("#tm-big"),s=$("#tm-sub");if(b&&v)b.textContent=mmss(v.left);if(s&&v&&v.i)s.textContent="Giro "+v.i+" di "+K.rounds;return}
+  const l=$("#tm-live");if(l)l.textContent=timerLabel();
+}
+function timerLabel(){const v=view(),k=S.sh.id+S.sh.tab+S.day+":"+S.idx+":"+S.week;if(K.key!==k)return"Contaserie e timer";if(v)return(K.run.type==="rest"?"Recupero ":K.run.type==="emom"?"EMOM ":"Tempo ")+mmss(v.left);return K.n?K.n+" di "+K.sets+" serie fatte":"Contaserie e timer"}
+const stepper=(l,k,v,d)=>`<div class="tm-s"><span>${l}</span><button class="btn" data-a="tm-set" data-k="${k}" data-v="${-d}" aria-label="${l}: meno">−</button><b>${v}</b><button class="btn" data-a="tm-set" data-k="${k}" data-v="${d}" aria-label="${l}: più">+</button></div>`;
+function vTimer(){
+  const it=item(S.day,S.idx),v=view(),r=K.run,m=K.mode,ds=SK.doseFor(it.dose,S.week).trim(),paused=r&&r.left!=null;let big,sub,main,extra="";
+  if(m==="rest"){
+    const end=K.n>=K.sets;
+    big=v?mmss(v.left):end?K.sets+"/"+K.sets:String(K.n+1);sub=v?"Recupero":end?"Tutte le serie fatte":"Serie "+(K.n+1)+" di "+K.sets;
+    main=v?`<button class="btn pri" data-a="tm-skip">Salta il recupero</button>`:end?`<button class="btn pri" data-a="tm-back">Lascia il feedback</button>`:`<button class="btn pri" data-a="tm-serie">Serie fatta</button>`;
+    extra=`<div class="tm-n" role="img" aria-label="${K.n} serie fatte su ${K.sets}">${Array.from({length:K.sets},(_,i)=>`<i class="${i<K.n?"d":i===K.n&&!end?"c":""}">${i+1}</i>`).join("")}</div>`;
+  }else{
+    const e=m==="emom";big=v?mmss(v.left):K.done?"Fine":mmss(e?K.every:K.total);sub=v&&e?"Giro "+v.i+" di "+K.rounds:K.done?"Ben fatto":e?K.rounds+" giri, uno ogni "+mmss(K.every):"Conto alla rovescia";
+    main=r?`<button class="btn" data-a="tm-stop">Ferma</button><button class="btn pri" data-a="tm-pause">${paused?"Riprendi":"Pausa"}</button>`:`<button class="btn pri" data-a="tm-go">${K.done?"Ripeti":"Avvia"}</button>`;
+  }
+  return`<div class="top"><div class="row"><button class="back" data-a="tm-back">${IC.back}Torna all'esercizio</button></div></div>
+  <div class="scroll" style="padding-top:18px"><div><h1 class="ex-h1">${esc(it.name)}</h1><p class="sub" style="white-space:pre-line">${esc(ds)}</p></div>
+    <div class="tabs t3" role="tablist">${[["rest","Recupero"],["emom","EMOM"],["time","Tempo"]].map(([k,l])=>`<button role="tab" class="${m===k?"on":""}" aria-selected="${m===k}" data-a="tm-mode" data-v="${k}">${l}</button>`).join("")}</div>
+    ${extra}
+    <div class="tm" aria-live="off"><span id="tm-sub">${sub}</span><strong id="tm-big">${big}</strong></div>
+    ${r&&m!=="rest"?"":`<div class="tm-l">${m==="rest"?stepper("Recupero","rest",mmss(K.rest),15)+stepper("Serie","sets",K.sets,1):m==="emom"?stepper("Ogni","every",mmss(K.every),15)+stepper("Giri","rounds",K.rounds,1):stepper("Durata","total",mmss(K.total),60)}</div>`}
+    ${m==="rest"&&K.n&&!v?`<button class="lnkb" data-a="tm-undo">Annulla l'ultima serie</button>`:""}
+  </div><div class="foot">${main}</div>`;
+}
+function timerAct(a,b){
+  if(a==="timer")return openTimer();
+  if(a==="tm-back"){S.screen="ex";render();window.scrollTo(0,0);anim(".scroll","in-l");return}
+  if(a==="tm-mode"){if(K.mode!==b.dataset.v){stopRun();K.mode=b.dataset.v;K.done=false}}
+  if(a==="tm-set"){const k=b.dataset.k,d=+b.dataset.v,L={rest:[15,900],sets:[1,20],every:[15,600],rounds:[1,60],total:[60,5400]}[k];K[k]=Math.max(L[0],Math.min(L[1],K[k]+d));if(k==="sets")K.n=Math.min(K.n,K.sets);if(k==="rest"&&K.run&&K.run.type==="rest")K.run.secs=Math.max(1,K.run.secs+d);K.done=false}
+  if(a==="tm-serie"){K.n++;wakeSound();if(K.n<K.sets)startRun("rest",K.rest)}
+  if(a==="tm-undo")K.n=Math.max(0,K.n-1);
+  if(a==="tm-skip"||a==="tm-stop")stopRun();
+  if(a==="tm-go"){K.done=false;startRun(K.mode,K.mode==="emom"?K.every*K.rounds:K.total)}
+  if(a==="tm-pause"&&K.run){if(K.run.left!=null){K.run.t0=Date.now()-(K.run.secs-K.run.left)*1000;K.run.left=null;wakeSound();clearInterval(K.tick);K.tick=setInterval(onTick,200);awake(true)}else{K.run.left=K.run.secs-gone();clearInterval(K.tick);awake(false)}}
+  render();
+}
+
+/* ---------- video per il coach ---------- */
+const V={file:null,url:"",a:0,b:0,len:0,out:null,busy:false,msg:"",note:"",cut:true};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const vKey=(i,w)=>"serkis-video:"+S.sh.id+":"+S.sh.tab+":"+S.day+":"+(i==null?S.idx:i)+":"+(w==null?S.week:w);
+function vSent(i,w){try{return!!localStorage.getItem(vKey(i,w))}catch(e){return false}}
+function videoBox(v){
+  const ok=vSent();
+  return`<div class="video" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;gap:12px">${IC.vid}<div style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="color:var(--y)">${ok?"VIDEO CONDIVISO":"MANDA VIDEO"}</div><div style="font-size:14px;line-height:1.4">${esc(v.text)}</div></div></div>
+    <div style="display:flex;gap:8px"><label class="btn vb ${ok?"":"pri"}">${ok?"Rifai":"Registra"}<input class="sr" type="file" accept="video/*" capture="environment" data-vid></label><label class="btn vb">Dalla galleria<input class="sr" type="file" accept="video/*" data-vid></label></div></div>`;
+}
+function doseLines(){const it=item(S.day,S.idx);return SK.doseFor(it.dose,S.week).split("\n").map(x=>x.trim()).filter(Boolean)}
+function videoText(){return"*"+item(S.day,S.idx).name+"*\nSettimana "+S.week+" di "+S.dur+" · "+days()[S.day].label+"\n"+doseLines().join("\n")+"\n\nCom'è andata: "}
+function openVideo(file){
+  dropVideo();Object.assign(V,{file,url:URL.createObjectURL(file),a:0,b:0,len:0,out:null,busy:false,msg:videoText(),note:"",cut:true});
+  S.screen="video";render();window.scrollTo(0,0);
+}
+function dropVideo(){if(V.job){try{V.job.cancel()}catch(e){}V.job=null}if(V.url)URL.revokeObjectURL(V.url);if(V.outUrl)URL.revokeObjectURL(V.outUrl);V.url=V.outUrl="";V.file=V.out=null}
+const sec1=n=>n.toFixed(1).replace(".",",")+"″";
+function vVideo(){
+  const it=item(S.day,S.idx);
+  return`<div class="top"><div class="row"><button class="back" data-a="v-back">${IC.back}Torna all'esercizio</button></div></div>
+  <div class="scroll" style="padding-top:16px;gap:16px"><h1 class="ex-h1">${V.out?"Pronto da mandare":"Taglia il video"}</h1>
+    <video id="v-el" class="v-el" src="${V.out?V.outUrl:V.url}" playsinline controls preload="auto"></video>
+    ${V.out?`<div class="q"><label class="f" for="v-msg">Messaggio</label><textarea id="v-msg" rows="7">${esc(V.msg)}</textarea></div>
+      ${V.note?`<div class="info">${esc(V.note)}</div>`:""}${isIOS?`<div class="hint">Quando premi Condividi il messaggio viene anche copiato: in WhatsApp tieni premuto sulla didascalia e scegli Incolla.</div>`:""}`
+    :`<div class="v-r"><label>Inizio <b id="v-at">0,0″</b><input type="range" id="v-a" min="0" max="1" step="0.1" value="0"></label><label>Fine <b id="v-bt"></b><input type="range" id="v-b" min="0" max="1" step="0.1" value="1"></label></div>
+      <div class="hint">Nel video compare lo schema: ${esc(it.name)}, sett. ${S.week}, ${esc(doseLines()[0]||"")}.</div>
+      <div id="v-p" hidden><div class="bar"><i style="width:0"></i></div><p class="hint" id="v-pt" style="margin:8px 0 0">Preparo il video…</p></div>`}
+  </div><div class="foot">${V.out?`<button class="btn" data-a="v-redo">Ritaglia</button><button class="btn pri" data-a="v-share">Condividi</button>`:`<button class="btn pri" id="v-go" data-a="v-cut">Continua</button>`}</div>`;
+}
+function bindVideo(){
+  const el=$("#v-el");if(!el||V.out)return;const A=$("#v-a"),B=$("#v-b");
+  const lab=()=>{$("#v-at").textContent=sec1(V.a);$("#v-bt").textContent=sec1(V.b);const g=$("#v-go");if(g&&!V.busy)g.textContent="Continua con "+sec1(V.b-V.a)};
+  const ready=()=>{const d=el.duration;if(!isFinite(d)||!d){if(d===Infinity){el.currentTime=1e7;el.ondurationchange=()=>{if(isFinite(el.duration)){el.ondurationchange=null;el.currentTime=0;ready()}}}return}
+    if(!V.len){V.len=d;V.a=0;V.b=d}A.max=B.max=d;A.value=V.a;B.value=V.b;lab()};
+  if(el.readyState>=1)ready();else el.onloadedmetadata=ready;
+  A.oninput=()=>{V.a=Math.min(+A.value,V.b-.5);if(V.a<0)V.a=0;A.value=V.a;el.pause();el.currentTime=V.a;lab()};
+  B.oninput=()=>{V.b=Math.max(+B.value,V.a+.5);B.value=V.b;el.pause();el.currentTime=Math.max(0,V.b-.05);lab()};
+  el.onplay=()=>{if(el.currentTime<V.a||el.currentTime>=V.b-.1)el.currentTime=V.a};
+  el.ontimeupdate=()=>{if(!el.paused&&el.currentTime>=V.b){el.pause();el.currentTime=V.a}};
+}
+// schema scritto in basso nel video: resta anche se il testo si perde
+function drawBand(c,w,h){
+  const u=Math.min(w,h)/360,p=14*u,t=item(S.day,S.idx).name+" · Sett. "+S.week,L=doseLines(),d=(L[0]||"")+(L.slice(1).find(x=>/rest|recuper/i.test(x))?" · "+L.slice(1).find(x=>/rest|recuper/i.test(x)):"");
+  const fit=(s,f)=>{c.font=f;while(s.length>4&&c.measureText(s).width>w-2*p)s=s.slice(0,-2).trimEnd()+"…";return s};
+  const bh=58*u;c.fillStyle="rgba(19,27,44,.82)";c.fillRect(0,h-bh,w,bh);c.fillStyle="#F2C200";c.fillRect(0,h-bh,w,3*u);c.textBaseline="alphabetic";
+  c.fillStyle="#fff";const f1="600 "+17*u+"px Inter,system-ui,sans-serif",f2="500 "+14*u+"px Inter,system-ui,sans-serif";
+  c.fillText(fit(t,f1),p,h-bh+25*u);c.fillText(fit(d,f2),p,h-bh+45*u);
+}
+async function makeVideo(){
+  if(V.busy)return;V.busy=true;const g=$("#v-go"),src=V.file;g.textContent="Preparo il video…";g.className="btn off";$("#v-p").hidden=false;$("#v-el").pause();$("#v-a").disabled=$("#v-b").disabled=true;
+  let out=null;
+  try{
+    if(!window.VideoEncoder||!window.VideoDecoder)throw new Error("no");
+    const M=await import("./mediabunny.min.mjs"),input=new M.Input({source:new M.BlobSource(src),formats:M.ALL_FORMATS}),target=new M.BufferTarget(),output=new M.Output({format:new M.Mp4OutputFormat({fastStart:"in-memory"}),target});
+    const tr=await input.getPrimaryVideoTrack();if(!tr)throw new Error("traccia");
+    const dw=tr.displayWidth||await tr.getDisplayWidth(),dh=tr.displayHeight||await tr.getDisplayHeight(),k=Math.min(1,1280/Math.max(dw,dh)),w=Math.round(dw*k/2)*2,h=Math.round(dh*k/2)*2;
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");
+    const secs=Math.max(.5,V.b-V.a),rate=Math.min(3e6,Math.floor(55e6*8/secs));
+    const job=await M.Conversion.init({input,output,trim:{start:V.a,end:V.b||undefined},video:{width:w,height:h,fit:"fill",codec:"avc",bitrate:rate,forceTranscode:true,process:s=>{s.draw(c,0,0,w,h);drawBand(c,w,h);return cv}},audio:{codec:"aac",bitrate:96e3}});
+    if(!job.isValid&&!job.utilizedTracks.some(t=>t.type==="video"))throw new Error("formato");
+    V.job=job;job.onProgress=x=>{const i=$("#v-p i"),t=$("#v-pt");if(i)i.style.width=Math.round(x*100)+"%";if(t)t.textContent="Preparo il video… "+Math.round(x*100)+"%"};
+    await job.execute();out=new Blob([target.buffer],{type:"video/mp4"});if(out.size<2000)throw new Error("vuoto");
+  }catch(e){out=null;V.err=String(e&&e.message||e)}
+  if(V.file!==src||S.screen!=="video"){V.busy=false;return}
+  V.job=null;V.busy=false;const nm=item(S.day,S.idx).name.normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"video";
+  if(out){V.out=new File([out],nm+"-sett-"+S.week+".mp4",{type:"video/mp4"});V.note=""}
+  else{V.out=src;V.note="Questo telefono non riesce a tagliare il video: lo mandi intero. Lo schema è nel messaggio."}
+  V.outUrl=URL.createObjectURL(V.out);render();window.scrollTo(0,0);
+}
+async function shareVideo(){
+  const t=$("#v-msg");if(t)V.msg=t.value;const txt=V.msg.trim(),d={files:[V.out]};
+  const copy=()=>{try{return navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}};
+  if(!navigator.canShare||!navigator.canShare(d)){copy();const a=document.createElement("a");a.href=V.outUrl;a.download=V.out.name;a.click();V.note="Da qui non si può condividere direttamente: ho scaricato il video e copiato il messaggio. Allegalo tu in WhatsApp.";render();return}
+  if(isIOS)copy();else d.text=txt;
+  try{await navigator.share(d);try{localStorage.setItem(vKey(),"1")}catch(e){}dropVideo();S.screen="ex";render();window.scrollTo(0,0);anim(".scroll","in-l")}
+  catch(e){if(e&&e.name==="AbortError")return;copy();V.note="La condivisione non è partita. Riprova: il messaggio è copiato.";render()}
+}
+function videoAct(a){
+  if(a==="v-back"){dropVideo();V.busy=false;S.screen="ex";render();window.scrollTo(0,0);anim(".scroll","in-l")}
+  if(a==="v-cut")makeVideo();
+  if(a==="v-redo"){const t=$("#v-msg");if(t)V.msg=t.value;if(V.outUrl)URL.revokeObjectURL(V.outUrl);V.out=null;V.outUrl="";render()}
+  if(a==="v-share")shareVideo();
+}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.vid!=null&&t.files&&t.files[0]){const f=t.files[0];t.value="";openVideo(f)}});
+// a fine giornata ricorda i video chiesti e non ancora condivisi
+function missingVideos(){const D=days()[S.day];return D.items.map((it,i)=>[it,i]).filter(([it,i])=>{const v=SK.video(it.note,S.dur);return v&&v.weeks.includes(S.week)&&!vSent(i,S.week)&&!/^SALTATO/i.test(sent(S.day,i,S.week)||"")})}
+
 function vDone(){
   const D=days()[S.day],w=S.week;
   return`<div class="scroll" style="padding-top:calc(env(safe-area-inset-top,0px) + 56px)">
     <div class="ok-ic">${IC.check}</div>
     <div><h1>${esc(D.label)} completato</h1><p class="sub">Settimana ${w}. Bel lavoro${S.g==="f"?", brava":""}.</p></div>
     <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px"><img class="av" src="serkis.jpg" alt="${COACH}" width="44" height="44"><div><div style="font-size:15px;font-weight:600">Feedback inviato a ${COACH}</div><div class="hint">Li legge prima di aggiornarti la scheda.</div></div></div>
+    ${missingVideos().length?`<div class="list"><div class="lbl">VIDEO ANCORA DA MANDARE</div>${missingVideos().map(([it,i])=>`<button class="it" data-a="open" data-i="${i}"><span class="tx"><span class="nm">${esc(it.name)}</span></span>${IC.next}</button>`).join("")}</div>`:""}
     <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">COSA HAI INVIATO</div>
       ${D.items.map((it,i)=>`<div class="sum"><b>${esc(it.name)}</b><span>${esc(sent(S.day,i,w)||"nessun feedback")}</span></div>`).join("")}</div>
   </div><div class="foot"><button class="btn" data-a="home">Torna alla scheda</button></div>`;
@@ -837,6 +1019,8 @@ async function save(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   const f=()=>form(S.day,S.idx,S.week);
+  if(a==="timer"||a.startsWith("tm-")){timerAct(a,b);return}
+  if(a.startsWith("v-")){videoAct(a);return}
   const tgt=x=>x.dataset.p!=null&&f().parts?f().parts[+x.dataset.p]:f();
   switch(a){
     case"retry":S.screen="load";render();load();break;
@@ -875,7 +1059,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const tk=e.target.dataset&&e.target.dataset.tin;
   if(tk){const f=tf(S.tidx);if(tk==="nota"||tk==="why")f[tk]=e.target.value;else f.v[tk==="_"?"":tk]=e.target.value;tPrevUpd();return}
   const k=e.target.dataset&&e.target.dataset.in;if(!k)return;const F=form(S.day,S.idx,S.week);(e.target.dataset.p!=null&&F.parts?F.parts[+e.target.dataset.p]:F)[k]=e.target.value;const ft=$("#foot");if(ft)ft.innerHTML=foot()});
-window.addEventListener("hashchange",()=>{S.screen="load";render();load()});
+window.addEventListener("hashchange",()=>{stopRun();dropVideo();S.screen="load";render();load()});
 load();
 </script>
 </body></html>

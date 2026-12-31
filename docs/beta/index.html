@@ -1227,6 +1227,7 @@ a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center
   .o-fb2 .fg-h{padding-top:6px}.ut-l{margin:0;flex-basis:100%}
   .fg-2 .fgd.big{padding:14px}
 }
+.btn.wide{justify-content:center;min-height:44px;width:100%}.pc details summary{min-height:32px;cursor:pointer}.pc details>.pc-r{margin-top:8px}
 </style>
 </head><body>
 <header class="bar gut">
@@ -1524,7 +1525,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.8";
+const VERSION="3.9";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -3004,10 +3005,13 @@ function planCard(a,x,P){
   const minW=isCur&&!fut?Math.max(1,Math.min(W&&W.week||1,x.weeks||1)):1;
   let h=`<section class="pc"><h3>${isCur&&!fut?"Scheda in corso":"Prossima scheda"}</h3><p>${st?"Dal "+fd(st)+(end?" al "+fd(end):""):"Data da definire"}${x.name&&!x.loose?`<br><small>${esc(x.name)}</small>`:""}</p>`;
   if(can){
-    h+=`<div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span><button class="btn sq" type="button" data-pl="w+" data-gid="${x.gid}" aria-label="Aggiungi una settimana" ${busy}>+</button></div>
-      <div class="pc-r"><button class="btn sq" type="button" data-pl="d-" data-gid="${x.gid}" aria-label="Inizio una settimana prima" ${busy}>‹</button><label>Inizio <input class="inp" type="date" data-pldate="${x.gid}" value="${st?iso(st):""}" ${busy}></label><button class="btn sq" type="button" data-pl="d+" data-gid="${x.gid}" aria-label="Inizio una settimana dopo" ${busy}>›</button></div>`;
+    const wk0=W?Math.min(W.week,x.weeks||W.week):0,dRow=`<div class="pc-r"><button class="btn sq" type="button" data-pl="d-" data-gid="${x.gid}" aria-label="Inizio una settimana prima" ${busy}>‹</button><label>Inizio <input class="inp" type="date" data-pldate="${x.gid}" value="${st?iso(st):""}" ${busy}></label><button class="btn sq" type="button" data-pl="d+" data-gid="${x.gid}" aria-label="Inizio una settimana dopo" ${busy}>›</button></div>`;
+    if(isCur&&!fut){
+      h+=`<p><b>${wks||"?"} settimane</b>${wk0?", ora è alla "+wk0:""}</p>${ed?"":`<button class="btn wide" type="button" data-pl="d+" data-gid="${x.gid}" ${busy}>Rimanda di una settimana</button>`}
+        <details${ed&&(ed.weeks!==x.weeks||+ed.start!==+addDays(x.st||ed.start,7))?" open":""}><summary>Altre modifiche</summary><div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span></div>${dRow}</details>`;
+    }else h+=`<div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span><button class="btn sq" type="button" data-pl="w+" data-gid="${x.gid}" aria-label="Aggiungi una settimana" ${busy}>+</button></div>${dRow}`;
     if(ed){const oldEnd=x.st&&x.weeks?addDays(x.st,x.weeks*7):null,dl=oldEnd?Math.round((addDays(ed.start,ed.weeks*7)-oldEnd)/864e5):0,nx=P.next.filter(y=>y!==x&&y.st&&(!x.st||y.st>x.st)&&y.st>today())[0];
-      h+=`<p class="pc-n">${nx&&dl?`La scheda dopo si sposta dal ${fd(nx.st)} al ${fd(new Date(Math.max(+addDays(nx.st,dl),+addDays(ed.start,ed.weeks*7))))}. `:""}I feedback già scritti restano al loro posto.</p><div class="ed-row"><button class="btn pri" type="button" data-act="pl-ok" ${busy}>${busy?"Aggiorno…":"Salva"}</button><button class="btn" type="button" data-act="sted-no" ${busy}>Annulla</button></div>`}
+      const nw=weekInfo(ed.start,ed.weeks);h+=`<p class="pc-n">${isCur&&!fut&&+ed.start!==+x.st?(nw&&!nw.future?`L'atleta passa alla settimana <b>${Math.min(nw.week,ed.weeks)} di ${ed.weeks}</b>. `:`L'atleta riparte dalla prima il ${fd(ed.start)}. `):""}${nx&&dl?`La scheda dopo si sposta dal ${fd(nx.st)} al ${fd(new Date(Math.max(+addDays(nx.st,dl),+addDays(ed.start,ed.weeks*7))))}. `:""}I feedback già scritti restano al loro posto.</p><div class="ed-row"><button class="btn pri" type="button" data-act="pl-ok" ${busy}>${busy?"Aggiorno…":"Salva"}</button><button class="btn" type="button" data-act="sted-no" ${busy}>Annulla</button></div>`}
   }
   if(!isCur||fut){
     const d=x.draft;
@@ -3154,7 +3158,7 @@ function clientPanel(a){
   const sw=(k,l,on)=>`<button class="cl-sw" type="button" role="switch" aria-checked="${on}" data-clset="${k}" ${S.clientBusy?"disabled":""}><span>${l}</span><span class="tr${on?" on":""}"><i></i></span></button>`;
   return`<section class="cl-panel"><div class="cl-h"><h3>Pagina cliente</h3>${c.active?"":`<span class="pill bad">Disattivata</span>`}</div>
     <div class="cl-link"><span class="mono">${esc(c.url)}</span></div>
-    <div class="ed-row"><button class="btn pri" type="button" data-act="client-copy">${ICON.copy}Copia link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ICON.chat}Manda su WhatsApp</a><a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri come la vede</a></div>
+    <div class="ed-row"><button class="btn pri" type="button" data-act="client-copy">${ICON.copy}Copia link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ICON.chat}Manda su WhatsApp</a><a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${ICON.ext}Apri come la vede</a>${location.pathname.includes("/beta/")?`<a class="btn ghost" href="${esc(c.url.replace("/serkis-app/c/","/serkis-app/beta/c/"))}" target="_blank" rel="noopener">Pagina di prova</a>`:""}</div>
     <div class="cl-g"><span>Nella pagina si rivolge a</span><div class="seg2">${[["m","lui"],["f","lei"]].map(([k,l])=>`<button type="button" data-clg="${k}" class="${SK.genderOf(a.name,c.gender)===k?"on":""}" ${S.clientBusy?"disabled":""}>${l}</button>`).join("")}</div></div>
     <div class="cl-sws">${sw("active","Pagina attiva",c.active)}${sw("showFuture","Mostra le settimane future",c.showFuture)}${sw("notify","Email quando chiude una giornata",c.notify)}</div>
     <p class="hint">Il link è lo stesso per tutte le schede: quando aggiorni il link in Notion, la pagina passa da sola alla scheda nuova. <button class="lnk" type="button" data-act="client-renew">${S.renewArm?"Conferma: crea un link nuovo (il vecchio smette di funzionare)":"Crea un link nuovo"}</button></p></section>`;

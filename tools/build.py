@@ -124,6 +124,7 @@ os.makedirs(os.path.join(ROOT, CDIR), exist_ok=True)
 open(os.path.join(ROOT, CDIR + "/index.html"), "w", encoding="utf-8").write(client)
 shutil.copy(os.path.join(ROOT, "brand/svg/icona-app-notte.svg"), os.path.join(ROOT, CDIR + "/favicon.svg"))
 shutil.copy(os.path.join(ROOT, "docs/icons/apple-touch-icon.png"), os.path.join(ROOT, CDIR + "/icon.png"))
+shutil.copy(os.path.join(ROOT, "src/vendor/mediabunny.min.mjs"), os.path.join(ROOT, CDIR, "mediabunny.min.mjs"))
 if BETA:
     shutil.copy(os.path.join(ROOT, "docs/c/serkis.jpg"), os.path.join(ROOT, CDIR, "serkis.jpg"))
     print("build ok", VER, len(app_html), "· pagina cliente di prova", len(client))
