@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.7";
+const VERSION = "2.7.1";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -819,11 +819,13 @@ function passRows_() {
 }
 // Inizio e settimane scritti nell'intestazione della scheda ("5 settimane · 16/11/2026 - 20/12/2026")
 function sheetDates_(values) {
+  // anni impossibili (es. 28/09/2926 per un errore di battitura) = data non letta
+  const maxY = new Date().getFullYear() + 2;
   let start = null, weeks = null;
   (values || []).slice(0, 12).forEach(function (row) { (row || []).forEach(function (c) {
     c = String(c || "");
     if (weeks == null) { const w = c.match(/(\d{1,2})\s*settimane/i); if (w) weeks = +w[1]; }
-    if (!start) { const d = c.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (d) start = d[3] + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2); }
+    if (!start) { const d = c.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (d && +d[3] >= 2015 && +d[3] <= maxY) start = d[3] + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2); }
   }); });
   return { start: start, weeks: weeks };
 }
@@ -872,7 +874,7 @@ function schedule_(a, reg) {
 // se Notion ha una "Data inizio" più recente di tutte le altre, prende quella (scheda nuova con "DA DEFINIRE").
 // live = in corso oggi · next = nuova con inizio futuro · prev = appena finita (prima settimana della nuova)
 function tabByDate_(id, notionStart, gidHint) {
-  const cache = CacheService.getScriptCache(), k = "tb2:" + id, hit = cache.get(k);
+  const cache = CacheService.getScriptCache(), k = "tb3:" + id, hit = cache.get(k);
   let tabs;
   if (hit) tabs = JSON.parse(hit);
   else {
@@ -1781,7 +1783,7 @@ function createInto_(req) {
       draft = {}; BZ_COLS.forEach(function (k, j) { draft[k] = row[j]; }); draft.row = lg.getLastRow();
     } finally { lock.releaseLock(); }
   }
-  CacheService.getScriptCache().removeAll(["tb2:" + req.intoId, "sh:" + req.intoId + "::", "athletes"]);
+  CacheService.getScriptCache().removeAll(["tb3:" + req.intoId, "sh:" + req.intoId + "::", "athletes"]);
   return { id: req.intoId, url: dest.getUrl() + "#gid=" + gid, tab: name, gid: gid, notion: { skipped: true, sameFile: true }, draft: draft };
 }
 // Spunte "mia parte / parte di Simo" e "Mostra al cliente" (publish) o "Nascondi di nuovo" (unpublish).
@@ -1825,7 +1827,7 @@ function draftSet_(req) {
         } catch (e) { notion = { error: e.message }; }
       }
     }
-    CacheService.getScriptCache().removeAll(["tb2:" + d.sheetId, "athletes"]);
+    CacheService.getScriptCache().removeAll(["tb3:" + d.sheetId, "athletes"]);
     const n = draftRows_().filter(function (x) { return x.row === d.row; })[0];
     return { draft: n, notion: notion };
   } finally { lock.releaseLock(); }
@@ -1855,7 +1857,7 @@ function periodSync_(sheetId, gid, tab, start, weeks) {
     if (t.toUpperCase() === "PERIODO" && c + 1 < lc) { sh.getRange(r + 1, c + 2).setValue(txt); return done(); }
   }
   return { ok: false, why: "riga del periodo non trovata" };
-  function done() { SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(["tb2:" + sheetId, "sh:" + sheetId + "::", "sh:" + sheetId + "::" + String(sh.getSheetId())]); return { ok: true, tab: sh.getName() }; }
+  function done() { SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(["tb3:" + sheetId, "sh:" + sheetId + "::", "sh:" + sheetId + "::" + String(sh.getSheetId())]); return { ok: true, tab: sh.getName() }; }
 }
 
 /* ---------- 2.7 · inizio e durata: un solo comando aggiorna tutto ---------- */
@@ -1891,7 +1893,9 @@ function planSet_(req) {
     if (!tg) throw new Error("Non trovo il foglio della scheda: aggiorna la pagina e riprova");
     const oldStart = tg.start || (isoOk.test(String(req.oldStart)) ? req.oldStart : a.start) || req.start;
     const oldWeeks = tg.weeks || parseInt(req.oldWeeks, 10) || a.dur || weeks;
-    const delta = daysBetween_(isoAdd_(oldStart, oldWeeks * 7), isoAdd_(req.start, weeks * 7));
+    // Lo spostamento parte da ciò che l'app mostrava: la durata in Notion può essere diversa da quella scritta nel foglio
+    const seenW = parseInt(req.oldWeeks, 10) || oldWeeks, seenS = isoOk.test(String(req.oldStart)) ? req.oldStart : oldStart;
+    const delta = daysBetween_(isoAdd_(seenS, seenW * 7), isoAdd_(req.start, weeks * 7));
     const follow = all.filter(function (x) { return x !== tg && x.start && x.start > oldStart && x.start > t; })
       .sort(function (x, y) { return x.start < y.start ? -1 : 1; });
     const h = periodSync_(tg.sheetId, tg.gid, tg.name, req.start, weeks);
@@ -1936,7 +1940,7 @@ function planSet_(req) {
       catch (e) { notion = { error: e.message }; }
     }
     const keys = ["athletes"];
-    all.forEach(function (x) { keys.push("tb2:" + x.sheetId, "sh:" + x.sheetId + "::", "sh:" + x.sheetId + "::" + x.gid, "sh:" + x.sheetId + ":" + x.name + ":", "pd:" + x.sheetId + ":", "pd:" + x.sheetId + ":" + x.gid); });
+    all.forEach(function (x) { keys.push("tb3:" + x.sheetId, "sh:" + x.sheetId + "::", "sh:" + x.sheetId + "::" + x.gid, "sh:" + x.sheetId + ":" + x.name + ":", "pd:" + x.sheetId + ":", "pd:" + x.sheetId + ":" + x.gid); });
     CacheService.getScriptCache().removeAll(keys);
     return { ok: true, header: tg.header, start: tg.start, weeks: tg.weeks, moved: moved, notion: notion, top: top ? { start: top.start, weeks: top.weeks } : null };
   } finally { lock.releaseLock(); }

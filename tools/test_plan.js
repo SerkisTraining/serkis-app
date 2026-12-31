@@ -56,4 +56,12 @@ const F="F".repeat(30),G="G".repeat(30);
 { // 5 · cambio inizio della sola scheda nuova; data da definire
   const W=world("2026-12-30"),n=W.tab(F,"Nuova",null,6),s=W.tab(F,"S1","2026-11-23",5);W.notion.at={start:"2026-11-23",dur:"5 set",link:W.link(F)};
   W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(n.g),start:"2027-01-04",weeks:6});ok(/04\/01\/2027/.test(W.head(n))&&/23\/11\/2026/.test(W.head(s)),"5 scritta la data su DA DEFINIRE, la vecchia non cambia");ok(W.notion.at.start==="2027-01-04","5 Notion")}
+{ // 6 · anno sbagliato in un foglio vecchio (28/09/2926): non è una scheda futura e non finisce in Notion
+  const W=world("2026-12-31"),s=W.tab(F,"S2","2026-11-16",6),v=W.tab(F,"Vecchia","2926-09-28",6);W.notion.at={start:"2026-11-16",dur:"9 set",link:W.link(F)};
+  const h=W.head(v),r=W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(s.g),start:"2026-11-23",weeks:9,oldStart:"2026-11-16",oldWeeks:9});
+  ok(W.notion.at.start==="2026-11-23"&&W.notion.at.dur==="9 set"&&!r.moved.length&&W.head(v)===h,"6 anno impossibile ignorato: Notion "+W.notion.at.start);ok(!W.load().next,"6 il cliente non vede schede inventate")}
+{ // 7 · Notion dice 8 settimane, il foglio 6: rimandando di una settimana la successiva si sposta di 7 giorni, non di 21
+  const W=world("2026-12-31"),n=W.tab(F,"Nuova","2027-01-11",6),s=W.tab(F,"S1","2026-11-16",6);W.notion.at={start:"2026-11-16",dur:"8 set",link:W.link(F)};W.draft(F,n,"2027-01-11",6,false);
+  W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(s.g),start:"2026-11-23",weeks:8,oldStart:"2026-11-16",oldWeeks:8});
+  ok(/18\/01\/2027/.test(W.head(n)),"7 la successiva slitta di 7 giorni: "+W.head(n));ok(/^8 settimane.*23\/11\/2026/.test(W.head(s))&&W.notion.at.start==="2026-11-23","7 foglio e Notion riallineati")}
 console.log(fails?fails+" PROVE FALLITE":"TUTTO OK");process.exit(fails?1:0);

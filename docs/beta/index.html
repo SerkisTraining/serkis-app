@@ -1540,7 +1540,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.11";
+const VERSION="3.11.2";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -3019,7 +3019,7 @@ function planCard(a,x,P){
   const st=ed?ed.start:x.st,wks=ed?ed.weeks:x.weeks,end=st&&wks?addDays(st,wks*7-1):null,fut=x.st&&x.st>today(),W=!fut?weekInfo(x.st,x.weeks):null;
   const minW=isCur&&!fut?Math.max(1,Math.min(W&&W.week||1,x.weeks||1)):1;
   const running=isCur&&!fut,wk0=W?Math.min(W.week,x.weeks||W.week):0;
-  let h=`<section class="pc"><h3>${running?"Scheda in corso":"Prossima scheda"}</h3><p>${running?(wk0?`Settimana <b>${wk0} di ${x.weeks||"?"}</b>`:"Data da definire")+(end?(end<today()?", finita il ":", finisce il ")+fd(end):""):st?`Parte il <b>${fd(st)}</b>${wks?", "+wks+" settimane":""}`:"Data da definire"}</p>`;
+  let h=`<section class="pc"><h3>${running?(end&&end<today()?"Ultima scheda":"Scheda in corso"):"Prossima scheda"}</h3><p>${running?(wk0?`Settimana <b>${wk0} di ${x.weeks||"?"}</b>`:"Data da definire")+(end?(end<today()?", finita il ":", finisce il ")+fd(end):""):st?`Parte il <b>${fd(st)}</b>${wks?", "+wks+" settimane":""}`:"Data da definire"}</p>`;
   const sheetL=`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">Apri il foglio${x.name&&!x.loose?" ("+esc(x.name)+")":""}</a>`;
   if(can){
     if(running&&!ed)h+=`<button class="btn wide" type="button" data-pl="d+" data-gid="${x.gid}" ${busy}>Rimanda di una settimana</button>`;
@@ -3062,12 +3062,12 @@ function matrix(a){
   if(cs.sh.status==="error")return{h:errBox(cs.sh.err,"Google Sheets","reload-sheet")};
   const P=skOf(cs.sh);if(!P||!P.days.length)return{h:`<div class="empty">Questa scheda ha un formato vecchio: esercizi e feedback li trovi in <button class="lnk" type="button" data-tab="scheda">Scheda</button>.</div>`};
   const PL=planOf(a),x=[PL.cur].concat(PL.next).find(y=>y&&y.sheetId===cs.sh.id&&y.name===cs.sh.tab)||PL.cur;
-  const W=x?weekInfo(x.st,x.weeks):a.wk,dur=Math.min(16,x&&x.weeks||P.weeks||6),now=W&&!W.future?Math.min(W.week,dur):0,m=S.mxM||"pain",N=Array.from({length:dur},(_,i)=>i+1);
+  const W=x?weekInfo(x.st,x.weeks):a.wk,dur=Math.min(16,x&&x.weeks||P.weeks||6),now=W&&!W.future&&W.week<=dur?W.week:0,m=S.mxM||"pain",N=Array.from({length:dur},(_,i)=>i+1);
   const cell=(it,n)=>{const v=fbVals(SK.readFb(it.fb,n));
     if(m==="dose")return{t:doseShort(it.dose,n),k:""};if(!v)return{t:"–",k:"no"};if(v.skip)return{t:"salt.",k:"mid"};
     return m==="pain"?(v.txt?{t:"sì",k:"hot"}:v.p==null?{t:v.r!=null?"0":"·",k:""}:{t:String(v.p),k:v.p>=4?"hot":v.p>0?"mid":""}):{t:v.r==null?"·":String(v.r),k:v.r>=10?"hot":v.part?"mid":""}};
   const vk=a.id+cs.sh.id+cs.sh.tab;let sel=S.mxSel&&S.mxSel.vk===vk?S.mxSel:null;
-  if(!sel){let best=null;P.days.forEach((d,di)=>d.items.forEach((it,i)=>{for(let n=dur;n>=1;n--){const v=fbVals(SK.readFb(it.fb,n));if(!v)continue;const sc=n*10+(v.p>=4||v.txt?9:v.r>=10?8:v.p>0?5:v.skip||v.part?4:0);if(!best||sc>best.sc)best={sc,di,i,n};break}}));sel=Object.assign({vk},best||{di:0,i:0,n:Math.max(1,now)})}
+  if(!sel){let best=null;P.days.forEach((d,di)=>d.items.forEach((it,i)=>{for(let n=dur;n>=1;n--){const v=fbVals(SK.readFb(it.fb,n));if(!v)continue;const sc=n*10+(v.p>=4||v.txt?9:v.r>=10?8:v.p>0?5:v.skip||v.part?4:0);if(!best||sc>best.sc)best={sc,di,i,n};break}}));sel=Object.assign({vk},best||{di:0,i:0,n:now||(W&&!W.future?dur:1)})}
   if(!P.days[sel.di]||!P.days[sel.di].items[sel.i]||sel.n>dur)sel={vk,di:0,i:0,n:1};
   const seg=PL.next.length&&PL.cur?`<div class="sg" role="group" aria-label="Scheda">${[PL.cur].concat(PL.next).map(y=>`<button type="button" data-plview="${y.gid}" data-sid="${y.sheetId}" aria-pressed="${y===x}">${y===PL.cur&&!(y.st>today())?"In corso":"Dal "+fd(y.st)}</button>`).join("")}</div>`:"";
   const h=`<div class="ut">${[["pain","Dolore"],["rpe","RPE"],["dose","Carico"]].map(([k,l])=>`<button type="button" data-mxm="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}${seg}</div>
