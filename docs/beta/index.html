@@ -1228,6 +1228,7 @@ a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center
   .fg-2 .fgd.big{padding:14px}
 }
 .btn.wide{justify-content:center;min-height:44px;width:100%}.pc details summary{min-height:32px;cursor:pointer}.pc details>.pc-r{margin-top:8px}
+.pc-l>label{display:flex;align-items:center;gap:8px}.pc-l .inp{width:auto;max-width:210px;min-height:40px;background:var(--surface)}.pc-l .gseg{margin:0}.pc details>.lnk{display:inline-block;margin-top:8px}
 </style>
 </head><body>
 <header class="bar gut">
@@ -1525,7 +1526,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.9";
+const VERSION="3.10";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -2501,9 +2502,9 @@ async function doCreate(){
   }catch(e){S.createErr=(isNew?a.name+" è stato creato in Notion, ma il file no: ":"Non creato: ")+errText(e,"Google Drive")+(isNew?". Riprova: il cliente ora è nell'elenco.":"")}
   S.creating=false;S.creatingStep=null;render();
 }
-// Predefinito: il template nuovo (quello della scheda di Mattia Minischetti), poi il vecchio
+// Predefinito: il template nuovo, poi il vecchio
 function pickTpl(tpls){return tpls.find(t=>/template\s*b\b|giallo/i.test(t.title))||tpls.find(t=>/^Serkis Training Template$/i.test(t.title.trim()))||tpls[0]}
-function tplLabel(t){return /template\s*b\b|giallo/i.test(t.title)?"Template nuovo (come Mattia Minischetti)":/^Serkis Training Template$/i.test(t.title.trim())?"Template vecchio":t.title}
+function tplLabel(t){return /template\s*b\b|giallo/i.test(t.title)?"Template nuovo":/^Serkis Training Template$/i.test(t.title.trim())?"Template vecchio":t.title}
 
 /* ================= rendering ================= */
 function render(){
@@ -3003,13 +3004,15 @@ function planCard(a,x,P){
   const isCur=x===P.cur,busy=S.busySet===a.id||S.bzBusy?"disabled":"",can=S.adapter.caps.set&&(a.src==="coach"||x.loose),ed=S.stEd&&S.stEd.id===a.id&&S.stEd.gid===x.gid&&S.stEd.sheetId===x.sheetId?S.stEd:null;
   const st=ed?ed.start:x.st,wks=ed?ed.weeks:x.weeks,end=st&&wks?addDays(st,wks*7-1):null,fut=x.st&&x.st>today(),W=!fut?weekInfo(x.st,x.weeks):null;
   const minW=isCur&&!fut?Math.max(1,Math.min(W&&W.week||1,x.weeks||1)):1;
-  let h=`<section class="pc"><h3>${isCur&&!fut?"Scheda in corso":"Prossima scheda"}</h3><p>${st?"Dal "+fd(st)+(end?" al "+fd(end):""):"Data da definire"}${x.name&&!x.loose?`<br><small>${esc(x.name)}</small>`:""}</p>`;
+  const running=isCur&&!fut,wk0=W?Math.min(W.week,x.weeks||W.week):0;
+  let h=`<section class="pc"><h3>${running?"Scheda in corso":"Prossima scheda"}</h3><p>${running?(wk0?`Settimana <b>${wk0} di ${x.weeks||"?"}</b>`:"Data da definire")+(end?", finisce il "+fd(end):""):st?`Parte il <b>${fd(st)}</b>${wks?", "+wks+" settimane":""}`:"Data da definire"}</p>`;
+  const sheetL=`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">Apri il foglio${x.name&&!x.loose?" ("+esc(x.name)+")":""}</a>`;
   if(can){
-    const wk0=W?Math.min(W.week,x.weeks||W.week):0,dRow=`<div class="pc-r"><button class="btn sq" type="button" data-pl="d-" data-gid="${x.gid}" aria-label="Inizio una settimana prima" ${busy}>‹</button><label>Inizio <input class="inp" type="date" data-pldate="${x.gid}" value="${st?iso(st):""}" ${busy}></label><button class="btn sq" type="button" data-pl="d+" data-gid="${x.gid}" aria-label="Inizio una settimana dopo" ${busy}>›</button></div>`;
-    if(isCur&&!fut){
-      h+=`<p><b>${wks||"?"} settimane</b>${wk0?", ora è alla "+wk0:""}</p>${ed?"":`<button class="btn wide" type="button" data-pl="d+" data-gid="${x.gid}" ${busy}>Rimanda di una settimana</button>`}
-        <details${ed&&(ed.weeks!==x.weeks||+ed.start!==+addDays(x.st||ed.start,7))?" open":""}><summary>Altre modifiche</summary><div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span></div>${dRow}</details>`;
-    }else h+=`<div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span><button class="btn sq" type="button" data-pl="w+" data-gid="${x.gid}" aria-label="Aggiungi una settimana" ${busy}>+</button></div>${dRow}`;
+    if(running&&!ed)h+=`<button class="btn wide" type="button" data-pl="d+" data-gid="${x.gid}" ${busy}>Rimanda di una settimana</button>`;
+    const quick=ed&&running&&ed.weeks===x.weeks&&x.st&&+ed.start===+addDays(x.st,7);
+    h+=`<details${ed&&!quick?" open":""}><summary>Altre modifiche</summary>
+      <div class="pc-r"><button class="btn sq" type="button" data-pl="w-" data-gid="${x.gid}" aria-label="Togli una settimana" ${(wks||6)<=minW?"disabled":""} ${busy}>−</button><span>${wks||"?"} settimane</span>${running?"":`<button class="btn sq" type="button" data-pl="w+" data-gid="${x.gid}" aria-label="Aggiungi una settimana" ${busy}>+</button>`}</div>
+      <div class="pc-r"><button class="btn sq" type="button" data-pl="d-" data-gid="${x.gid}" aria-label="Inizio una settimana prima" ${busy}>‹</button><label>Inizio <input class="inp" type="date" data-pldate="${x.gid}" value="${st?iso(st):""}" ${busy}></label><button class="btn sq" type="button" data-pl="d+" data-gid="${x.gid}" aria-label="Inizio una settimana dopo" ${busy}>›</button></div>${sheetL}</details>`;
     if(ed){const oldEnd=x.st&&x.weeks?addDays(x.st,x.weeks*7):null,dl=oldEnd?Math.round((addDays(ed.start,ed.weeks*7)-oldEnd)/864e5):0,nx=P.next.filter(y=>y!==x&&y.st&&(!x.st||y.st>x.st)&&y.st>today())[0];
       const nw=weekInfo(ed.start,ed.weeks);h+=`<p class="pc-n">${isCur&&!fut&&+ed.start!==+x.st?(nw&&!nw.future?`L'atleta passa alla settimana <b>${Math.min(nw.week,ed.weeks)} di ${ed.weeks}</b>. `:`L'atleta riparte dalla prima il ${fd(ed.start)}. `):""}${nx&&dl?`La scheda dopo si sposta dal ${fd(nx.st)} al ${fd(new Date(Math.max(+addDays(nx.st,dl),+addDays(ed.start,ed.weeks*7))))}. `:""}I feedback già scritti restano al loro posto.</p><div class="ed-row"><button class="btn pri" type="button" data-act="pl-ok" ${busy}>${busy?"Aggiorno…":"Salva"}</button><button class="btn" type="button" data-act="sted-no" ${busy}>Annulla</button></div>`}
   }
@@ -3018,7 +3021,7 @@ function planCard(a,x,P){
     h+=`<button class="cl-sw" type="button" role="switch" aria-checked="${!x.hidden&&x.shown}" data-plvis="${x.gid}" data-on="${x.shown?"1":""}" ${busy}><span><b>Visibile all'atleta</b><br><small>${x.shown?"La vede già adesso, anche prima dell'inizio":x.hidden?"Per ora la vedi solo tu":"L'atleta sa solo quando parte"}</small></span><span class="tr${x.shown?" on":""}"><i></i></span></button>`;
     if(d&&!d.publishedAt&&shared(a))h+=`<div class="ft-c"><button type="button" class="ftk${d.mine?" on":""}" data-bz="mine" data-gid="${x.gid}" ${busy}>${d.mine?"✓":"○"} Mia parte finita</button><button type="button" class="ftk${d.simo?" on":""}" data-bz="simo" data-gid="${x.gid}" ${busy}>${d.simo?"✓":"○"} Parte di Simo finita</button></div>`;
   }
-  return h+`<a class="lnk" href="${esc(x.url)}" target="_blank" rel="noopener">Apri il foglio</a></section>`;
+  return h+(can?"":sheetL)+`</section>`;
 }
 function managePanel(a){
   const P=planOf(a),c=S.clients[a.id],cl=S.adapter.caps.client&&a.src==="coach";
@@ -3121,8 +3124,7 @@ function gestCard(a){
   if(!S.adapter.gestSet||a.src!=="coach"||isKineva(a))return"";
   if(S.clientsState!=="ok")return`<section class="gcard"><h3>Gestione</h3><p class="loading">Carico…</p></section>`;
   const g=gestOf(a)||{},sh=g.own==="simo",busy=S.gestBusy===a.id?"disabled":"";
-  return`<section class="gcard"><h3>Gestione</h3>
-    <div class="seg2 gseg" role="group" aria-label="Di chi è">${[["solo","Solo mia"],["simo","Con Simo"]].map(([k,l])=>`<button type="button" data-gown="${k}" class="${(g.own||"solo")===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
+  return`<section class="gcard"><div class="pc-l"><h3>Gestione</h3><div class="seg2 gseg" role="group" aria-label="Di chi è">${[["solo","Solo mia"],["simo","Con Simo"]].map(([k,l])=>`<button type="button" data-gown="${k}" class="${(g.own||"solo")===k?"on":""}" ${busy}>${l}</button>`).join("")}</div></div>
     ${sh?`<span class="glab">Chi ha mandato il link al cliente</span><div class="seg2 gseg" role="group" aria-label="Link mandato da">${[["me","Io"],["simo","Simo"]].map(([k,l])=>`<button type="button" data-glink="${k}" class="${g.linkBy===k?"on":""}" ${busy}>${l}</button>`).join("")}</div>
     <label class="glab" for="g-split">Come ci siamo divisi</label><textarea class="inp gsplit" id="g-split" rows="4" placeholder="Es. Io: forza e giornate A e C. Simo: mobilità, giornate B e D.">${esc(g.split||"")}</textarea><span class="hint">Si salva quando esci dal riquadro.</span>`:""}
   </section>`;
@@ -3163,12 +3165,10 @@ function clientPanel(a){
     <div class="cl-sws">${sw("active","Pagina attiva",c.active)}${sw("showFuture","Mostra le settimane future",c.showFuture)}${sw("notify","Email quando chiude una giornata",c.notify)}</div>
     <p class="hint">Il link è lo stesso per tutte le schede: quando aggiorni il link in Notion, la pagina passa da sola alla scheda nuova. <button class="lnk" type="button" data-act="client-renew">${S.renewArm?"Conferma: crea un link nuovo (il vecchio smette di funzionare)":"Crea un link nuovo"}</button></p></section>`;
 }
+// Segnale in una riga: automatico, oppure deciso da Serkis
 function sigHtml(a){
-  const s=signalOf(a),cs=coachSignal(a.id);
-  const b=(v,l)=>`<button type="button" data-sig="${v}" class="${(cs&&cs.signal===v)||(!cs&&v==="auto")?"on":""}">${l}</button>`;
-  return`<section class="sig ${s.level}" aria-label="Andamento"><div class="sig-h"><span class="dot ${s.level}"></span><strong>${LV[s.level]}</strong><span class="src">${s.manual?"segnale tuo · "+fd(anyDate(s.date)):"automatico dal feedback in scheda"}</span></div>
-    <ul>${s.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
-    <div class="sig-set">Imposta tu: ${b("ok","Va bene")}${b("warn","Da guardare")}${b("bad","Attenzione")}${b("auto","Automatico")}</div></section>`;
+  const s=signalOf(a),cs=coachSignal(a.id),cur=cs&&cs.signal!=="auto"?cs.signal:"auto",why=s.level==="ok"?"":s.reasons.join(" · ");
+  return`<section class="pc"><div class="pc-l"><label for="sig-s"><span class="dot ${s.level}"></span> <b>Stato</b></label><select class="inp" id="sig-s">${[["auto","Automatico"+(cur==="auto"?": "+LV[s.level].toLowerCase():"")],["ok",LV.ok],["warn",LV.warn],["bad",LV.bad]].map(([v,l])=>`<option value="${v}"${v===cur?" selected":""}>${esc(l)}</option>`).join("")}</select></div>${why?`<p><small>${esc(why)}</small></p>`:""}</section>`;
 }
 function tabBody(a){
   switch(S.tab){
@@ -3588,7 +3588,6 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.edit){startEdit(+t.dataset.edit,t.dataset.sheet);return}
   if(t.dataset.slot){startEdit(+t.dataset.slot,t.dataset.sheet);return}
   if(t.dataset.alt&&a){S.alt[a.id]={id:t.dataset.alt,title:t.dataset.title};S.tab="scheda";S.edit=null;render();return}
-  if(t.dataset.sig&&a){t.disabled=true;await addNote(a,{kind:"segnale",signal:t.dataset.sig,text:t.dataset.sig==="auto"?"":"Segnale impostato da te: "+LV[t.dataset.sig],week:a.wk&&!a.wk.future?a.wk.week:null});return}
   if(t.dataset.del){if(S.delArm!==t.dataset.del){S.delArm=t.dataset.del;render();return}const id=S.delArm;S.delArm=null;delNote(id);return}
   if(t.dataset.fbday!=null){S.fbView.day=+t.dataset.fbday;render();anim(".fb-list,.fb-ex-list","fade");return}
   if(t.dataset.fbmode){S.fbView.mode=t.dataset.fbmode;render();anim(".fb-list,.fb-ex-list","fade");return}
@@ -3666,6 +3665,7 @@ document.addEventListener("input",ev=>{
 });
 document.addEventListener("change",ev=>{
   const t=ev.target;
+  if(t.id==="sig-s"){const a=byId(S.sel),v=t.value;if(!a)return;t.disabled=true;addNote(a,{kind:"segnale",signal:v,text:v==="auto"?"":"Segnale impostato da te: "+LV[v],week:a.wk&&!a.wk.future?a.wk.week:null});return}
   if(t.id==="stato"){S.filter.stato=t.value;savePrefs();render();return}
   if(t.id==="sort"){S.sort=t.value;savePrefs();render();return}
   if(t.dataset&&t.dataset.ncp!=null&&S.nuovo&&S.nuovo.nc){S.nuovo.nc.props[t.dataset.ncp]=t.type==="checkbox"?t.checked:t.value;S.nuovo.nc.touched[t.dataset.ncp]=1;return}

@@ -501,7 +501,7 @@ function addDaysIso_(s, n) {
   return Utilities.formatDate(d, "Europe/Rome", "dd/MM/yyyy");
 }
 
-// "5 settimane   ·   16/11/2026 - 20/12/2026", come nella scheda di Mattia Minischetti
+// "5 settimane   ·   16/11/2026 - 20/12/2026"
 function periodo_(req) {
   const w = Number(req.weeks) || 6;
   return w + " settimane   ·   " + itDate_(req.startDate) + " - " + addDaysIso_(req.startDate, w * 7 - 1);
