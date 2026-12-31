@@ -25,7 +25,7 @@ const CONFIG = {
   VF_DS: "800b8a16-6f27-4a04-984f-3f9e2ce7f640",
   VF_DB: "d2f147fd8bc840c3ac5b78e509ef365f"
 };
-const VERSION = "2.7.1";
+const VERSION = "2.7.2";
 // Indirizzo della pagina cliente (il link che mandi agli atleti finisce con #t=CODICE)
 const CLIENT_PAGE = "https://serkistraining.github.io/serkis-app/c/";
 
@@ -890,6 +890,9 @@ function tabByDate_(id, notionStart, gidHint) {
   // 2.5 · schede in bozza (create dall'app, non ancora mostrate al cliente): il cliente non le vede
   const hid = hiddenGids_(id);
   tabs = tabs.filter(function (x) { return !hid[x.gid]; });
+  // un foglio "MODELLO" senza data non è mai la scheda nuova dell'atleta
+  const real = tabs.filter(function (x) { return x.start || !/^\s*(modello|template)\b/i.test(x.name); });
+  if (real.length) tabs = real;
   if (!tabs.length) return null;
   const dated = tabs.filter(function (x) { return x.start; }), undated = tabs.filter(function (x) { return !x.start; });
   const maxStart = dated.reduce(function (m, x) { return x.start > m ? x.start : m; }, "");
@@ -1855,6 +1858,20 @@ function periodSync_(sheetId, gid, tab, start, weeks) {
     const t = String(v[r][c] || "").trim();
     if (/\d{1,2}\s*settimane/i.test(t) && /\d{1,2}\/\d{1,2}\/\d{4}|definir/i.test(t) || /^N settimane/i.test(t)) { sh.getRange(r + 1, c + 1).setValue(txt); return done(); }
     if (t.toUpperCase() === "PERIODO" && c + 1 < lc) { sh.getRange(r + 1, c + 2).setValue(txt); return done(); }
+  }
+  // Altri formati: durata e data in celle separate ("6 settimane" e "16/11/2026", oppure "DATA: …" e "DURATA SCHEDA: 6 settimane")
+  let wc = null, dc = null; const day = itDate_(start);
+  for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
+    const t = String(v[r][c] || "").trim();
+    if (!wc && /^(durata[^:]*:\s*)?\d{1,2}\s*settimane$/i.test(t)) wc = [r + 1, c + 1, t.replace(/\d{1,2}\s*settimane/i, weeks + " settimane")];
+    if (!dc && /^(data[^:]*:\s*)?\d{1,2}\/\d{1,2}\/\d{4}$/i.test(t)) dc = [r + 1, c + 1, t.replace(/\d{1,2}\/\d{1,2}\/\d{4}/, day)];
+    if (!dc && /^data[^:]*:$/i.test(t)) dc = [r + 1, c + 1, t + " " + day];
+  }
+  if (wc && !dc) { sh.getRange(wc[0], wc[1]).setNumberFormat("@").setValue(txt); return done(); }
+  if (dc) { // testo, non data: così il formato del foglio non scambia giorno e mese
+    sh.getRange(dc[0], dc[1]).setNumberFormat("@").setValue(dc[2]);
+    if (wc) sh.getRange(wc[0], wc[1]).setNumberFormat("@").setValue(wc[2]);
+    return done();
   }
   return { ok: false, why: "riga del periodo non trovata" };
   function done() { SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(["tb3:" + sheetId, "sh:" + sheetId + "::", "sh:" + sheetId + "::" + String(sh.getSheetId())]); return { ok: true, tab: sh.getName() }; }

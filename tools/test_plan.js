@@ -64,4 +64,13 @@ const F="F".repeat(30),G="G".repeat(30);
   const W=world("2026-12-31"),n=W.tab(F,"Nuova","2027-01-11",6),s=W.tab(F,"S1","2026-11-16",6);W.notion.at={start:"2026-11-16",dur:"8 set",link:W.link(F)};W.draft(F,n,"2027-01-11",6,false);
   W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(s.g),start:"2026-11-23",weeks:8,oldStart:"2026-11-16",oldWeeks:8});
   ok(/18\/01\/2027/.test(W.head(n)),"7 la successiva slitta di 7 giorni: "+W.head(n));ok(/^8 settimane.*23\/11\/2026/.test(W.head(s))&&W.notion.at.start==="2026-11-23","7 foglio e Notion riallineati")}
+{ // 8 · template con durata e data in celle separate, e foglio MODELLO senza data (caso reale del 31/12/2026)
+  const W=world("2026-12-31"),m=W.tab(F,"MODELLO",null,6),s=W.tab(F,"P2","2026-11-16",6);m.v[1][3]="6 settimane";s.v[1][3]="6 settimane";s.v[1][4]="16/11/2026";W.notion.at={start:"2026-11-09",dur:"8 set",link:W.link(F)};
+  ok(W.load().sheet.tab==="P2","8 il MODELLO non si apre mai");
+  const r=W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(s.g),start:"2026-12-07",weeks:7,oldStart:"2026-11-09",oldWeeks:8}),d=W.load();
+  ok(r.header&&s.v[1][3]==="7 settimane"&&s.v[1][4]==="07/12/2026","8 celle separate aggiornate: "+s.v[1][3]+" "+s.v[1][4]);ok(d.sheet.tab==="P2"&&d.start==="2026-12-07"&&d.dur===7,"8 cliente: "+d.sheet.tab+" "+d.start)}
+{ // 9 · "DATA:" e "DURATA SCHEDA:"; durata senza data
+  const W=world("2026-12-31"),s=W.tab(F,"P1","2026-10-01",6);s.v[1][3]="DATA: 01/10/2026";s.v[1][4]="DURATA SCHEDA: 6 settimane";W.notion.at={start:"2026-10-01",dur:"6 set",link:W.link(F)};
+  W.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(s.g),start:"2026-12-07",weeks:5});ok(s.v[1][3]==="DATA: 07/12/2026"&&s.v[1][4]==="DURATA SCHEDA: 5 settimane","9 "+s.v[1][3]+" | "+s.v[1][4]);
+  const X=world("2026-12-31"),q=X.tab(F,"P1","2026-11-23",6);q.v[1][3]="6 settimane";X.notion.at={start:"2026-11-23",dur:"7 set",link:X.link(F)};X.A.planSet_({athleteId:"at",src:"coach",sheetId:F,gid:String(q.g),start:"2026-11-30",weeks:6});ok(/^6 settimane.*30\/11\/2026 - 10\/01\/2027/.test(q.v[1][3]),"9 senza data: "+q.v[1][3])}
 console.log(fails?fails+" PROVE FALLITE":"TUTTO OK");process.exit(fails?1:0);
