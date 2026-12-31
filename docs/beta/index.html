@@ -1229,6 +1229,7 @@ a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 }
 .btn.wide{justify-content:center;min-height:44px;width:100%}.pc details summary{min-height:32px;cursor:pointer}.pc details>.pc-r{margin-top:8px}
 .pc-l>label{display:flex;align-items:center;gap:8px}.pc-l .inp{width:auto;max-width:210px;min-height:40px;background:var(--surface)}.pc-l .gseg{margin:0}.pc details>.lnk{display:inline-block;margin-top:8px}
+.why{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
 </style>
 </head><body>
 <header class="bar gut">
@@ -1526,7 +1527,7 @@ if(typeof module!=="undefined")module.exports=SK;
 
 (function(){
 "use strict";
-const VERSION="3.10";
+const VERSION="3.10.1";
 const NOTES_ID="1jzW0uELNty_8Dx0AWhwJXzg7YObm6Nr_fYbNlP0Z3mo";
 const NOTES_URL="https://docs.google.com/spreadsheets/d/"+NOTES_ID+"/edit";
 const DS_COACH="collection://264112d7-0f3d-80c1-9340-000bfe370a29";
@@ -3167,8 +3168,8 @@ function clientPanel(a){
 }
 // Segnale in una riga: automatico, oppure deciso da Serkis
 function sigHtml(a){
-  const s=signalOf(a),cs=coachSignal(a.id),cur=cs&&cs.signal!=="auto"?cs.signal:"auto",why=s.level==="ok"?"":s.reasons.join(" · ");
-  return`<section class="pc"><div class="pc-l"><label for="sig-s"><span class="dot ${s.level}"></span> <b>Stato</b></label><select class="inp" id="sig-s">${[["auto","Automatico"+(cur==="auto"?": "+LV[s.level].toLowerCase():"")],["ok",LV.ok],["warn",LV.warn],["bad",LV.bad]].map(([v,l])=>`<option value="${v}"${v===cur?" selected":""}>${esc(l)}</option>`).join("")}</select></div>${why?`<p><small>${esc(why)}</small></p>`:""}</section>`;
+  const s=signalOf(a),cs=coachSignal(a.id),cur=cs&&cs.signal!=="auto"?cs.signal:"auto",why=s.level==="ok"?[]:s.reasons;
+  return`<section class="pc"><div class="pc-l"><label for="sig-s"><span class="dot ${s.level}"></span> <b>Stato</b></label><select class="inp" id="sig-s">${[["auto","Automatico"+(cur==="auto"?": "+LV[s.level].toLowerCase():"")],["ok",LV.ok],["warn",LV.warn],["bad",LV.bad]].map(([v,l])=>`<option value="${v}"${v===cur?" selected":""}>${esc(l)}</option>`).join("")}</select></div>${why.length?`<details><summary>Perché (${why.length})</summary><ul class="why">${why.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`:""}</section>`;
 }
 function tabBody(a){
   switch(S.tab){

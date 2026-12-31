@@ -1211,3 +1211,4 @@ a.mini{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 }
 .btn.wide{justify-content:center;min-height:44px;width:100%}.pc details summary{min-height:32px;cursor:pointer}.pc details>.pc-r{margin-top:8px}
 .pc-l>label{display:flex;align-items:center;gap:8px}.pc-l .inp{width:auto;max-width:210px;min-height:40px;background:var(--surface)}.pc-l .gseg{margin:0}.pc details>.lnk{display:inline-block;margin-top:8px}
+.why{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
